@@ -18,3 +18,32 @@ services:
         sync: false
       - key: PUBLIC_URL
         sync: false
+      - key: STAFF_ACCOUNTS
+        sync: false
+      - key: TRUST_PROXY
+        value: "1"
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_EMAIL
+        value: sheikhnoorabdullah02@gmail.com
+      - key: BREVO_SENDER_NAME
+        value: RisyLab
+      - key: MAIL_FROM
+        value: Imran
+      - key: CLOUDINARY_CLOUD_NAME
+        value: dj2orxdkg
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_FOLDER
+        value: risylab
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: AI_MODEL
+        value: openai/gpt-oss-20b
+      - key: GROQ_API_KEY
+        sync: false
+EOF
