@@ -40,14 +40,14 @@ jobs:
       - name: Start API
         run: |
           cd backend
-          cat > .env <<EOF
-          DATABASE_URL=${{ env.DATABASE_URL }}
-          JWT_SECRET=${{ env.JWT_SECRET }}
-          ADMIN_EMAIL=${{ env.ADMIN_EMAIL }}
-          ADMIN_PASSWORD=${{ env.ADMIN_PASSWORD }}
-          NODE_ENV=test
-          PORT=8787
-          EOF
+          {
+            printf 'DATABASE_URL=%s\n' "${{ env.DATABASE_URL }}"
+            printf 'JWT_SECRET=%s\n' "${{ env.JWT_SECRET }}"
+            printf 'ADMIN_EMAIL=%s\n' "${{ env.ADMIN_EMAIL }}"
+            printf 'ADMIN_PASSWORD=%s\n' "${{ env.ADMIN_PASSWORD }}"
+            printf 'NODE_ENV=test\n'
+            printf 'PORT=8787\n'
+          } > .env
           npm start &
           for i in $(seq 1 30); do curl -s http://127.0.0.1:8787/api/health >/dev/null && break; sleep 1; done
       - run: cd backend && npm run test:chat
