@@ -1,0 +1,27 @@
+{
+  "name": "risylab",
+  "private": true,
+  "version": "1.0.0",
+  "description": "RisyLab digital platform — frontend and backend",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace frontend",
+    "dev:api": "npm run dev --workspace backend",
+    "build": "npm run build --workspace frontend",
+    "start": "npm run start --workspace backend",
+    "lint": "npm run lint --workspace frontend",
+    "db:generate": "npm run db:generate --workspace backend",
+    "db:studio": "npm run db:studio --workspace backend",
+    "budget": "node tools/make-budget-xlsx.mjs",
+    "budget:pdf": "node tools/make-budget-pdf.mjs"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "devDependencies": {
+    "exceljs": "^4.4.0"
+  }
+}

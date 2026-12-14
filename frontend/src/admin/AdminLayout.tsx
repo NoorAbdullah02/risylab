@@ -1,0 +1,275 @@
+import React, { useEffect, useState } from 'react';
+import {
+  ArrowUpRight, BarChart3, Bell, BookOpen, CalendarClock, CalendarDays, ClipboardList, FileBadge, FileText, FlaskConical, FolderOpen,
+  GalleryHorizontal, Globe, LayoutDashboard, LogOut, Mail, Mailbox, Menu, MessageSquare, Settings,
+  ShieldCheck, Sparkles, Users, UserSquare2, X, BookMarked, ListChecks,
+} from 'lucide-react';
+import { Link, useRouter } from '../router';
+import { can, logout, Me, adminApi } from './api';
+
+type NavItem = { to: string; label: string; icon: React.ComponentType<{ className?: string }>; permission: string };
+
+const groups: { title: string; items: NavItem[] }[] = [
+  {
+    title: 'Overview',
+    items: [
+      { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, permission: 'dashboard.read' },
+      { to: '/admin/analytics', label: 'Analytics', icon: BarChart3, permission: 'analytics.read' },
+    ],
+  },
+  {
+    title: 'People',
+    items: [
+      { to: '/admin/applications', label: 'Applications', icon: ClipboardList, permission: 'applications.read' },
+      { to: '/admin/members', label: 'Members', icon: Users, permission: 'members.read' },
+      { to: '/admin/teams', label: 'Teams', icon: UserSquare2, permission: 'teams.read' },
+      { to: '/admin/certificates', label: 'Certificates', icon: FileBadge, permission: 'certificates.read' },
+    ],
+  },
+  {
+    title: 'Programmes',
+    items: [
+      { to: '/admin/webinars', label: 'Webinars', icon: CalendarDays, permission: 'webinars.read' },
+      { to: '/admin/series', label: 'Webinar series', icon: CalendarClock, permission: 'webinars.read' },
+      { to: '/admin/events', label: 'Events', icon: Sparkles, permission: 'events.read' },
+      { to: '/admin/registrations', label: 'Registrations', icon: ListChecks, permission: 'webinars.registrations' },
+      { to: '/admin/forms', label: 'Forms', icon: FileText, permission: 'forms.read' },
+      { to: '/admin/speakers', label: 'Speakers', icon: MessageSquare, permission: 'speakers.read' },
+    ],
+  },
+  {
+    title: 'Research',
+    items: [
+      { to: '/admin/projects', label: 'Projects', icon: FlaskConical, permission: 'projects.read' },
+      { to: '/admin/publications', label: 'Publications', icon: BookOpen, permission: 'publications.read' },
+      { to: '/admin/agents', label: 'AI agents', icon: Sparkles, permission: 'agents.read' },
+    ],
+  },
+  {
+    title: 'Content',
+    items: [
+      { to: '/admin/posts', label: 'News and blog', icon: FileText, permission: 'posts.read' },
+      { to: '/admin/resources', label: 'Resources', icon: FolderOpen, permission: 'resources.read' },
+      { to: '/admin/gallery', label: 'Gallery', icon: GalleryHorizontal, permission: 'gallery.read' },
+      { to: '/admin/departments', label: 'Departments', icon: BookMarked, permission: 'teams.read' },
+    ],
+  },
+  {
+    title: 'Inbox',
+    items: [
+      { to: '/admin/contacts', label: 'Messages', icon: Mail, permission: 'contact.read' },
+      { to: '/admin/newsletter', label: 'Newsletter', icon: Mailbox, permission: 'newsletter.read' },
+      { to: '/admin/outbox', label: 'Email outbox', icon: Mailbox, permission: 'email.send' },
+    ],
+  },
+  {
+    title: 'System',
+    items: [
+      { to: '/admin/staff', label: 'Staff and roles', icon: ShieldCheck, permission: 'users.read' },
+      { to: '/admin/settings', label: 'Site settings', icon: Settings, permission: 'settings.read' },
+      { to: '/admin/audit', label: 'Audit log', icon: ListChecks, permission: 'audit.read' },
+    ],
+  },
+];
+
+const initials = (name: string) =>
+  name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() || '').join('') || 'RL';
+
+export const AdminLayout: React.FC<{ me: Me; onSignOut: () => void; children: React.ReactNode }> = ({ me, onSignOut, children }) => {
+  const { path, navigate } = useRouter();
+  const [open, setOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [unread, setUnread] = useState(0);
+
+  const loadNotifications = async () => {
+    try {
+      const res = await adminApi<{ data: any[]; unread: number }>('/notifications');
+      setNotifications(res.data || []);
+      setUnread(res.unread || 0);
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    loadNotifications();
+    const timer = window.setInterval(loadNotifications, 15000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const markRead = async (n: any) => {
+    if (!n.readAt) {
+      try { await adminApi(`/notifications/${n.id}/read`, { method: 'PATCH' }); } catch {}
+      setNotifications((prev) => prev.map((x) => (x.id === n.id ? { ...x, readAt: new Date().toISOString() } : x)));
+      setUnread((u) => Math.max(0, u - 1));
+    }
+    if (n.link) navigate(n.link);
+    setNotifOpen(false);
+  };
+
+  const markAllRead = async () => {
+    try { await adminApi('/notifications/read-all', { method: 'POST' }); } catch {}
+    setNotifications((prev) => prev.map((x) => ({ ...x, readAt: x.readAt || new Date().toISOString() })));
+    setUnread(0);
+  };
+
+  // Close the phone drawer with Escape, and keep the page still while it is open.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, [open]);
+
+  const signOut = async () => {
+    await logout();
+    onSignOut();
+  };
+
+  const currentLabel = groups
+    .flatMap((group) => group.items)
+    .filter((item) => (item.to === '/admin' ? path === '/admin' : path.startsWith(item.to)))
+    .sort((a, b) => b.to.length - a.to.length)[0]?.label || 'Dashboard';
+
+  return (
+    <div className="min-h-screen bg-[#f6f5f1] text-slate-900">
+      {open && <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-sm lg:hidden" />}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex w-[272px] flex-col overflow-hidden border-r border-slate-200/80 bg-gradient-to-b from-white via-white to-slate-50/80 shadow-[0_0_40px_-24px_rgba(15,23,42,0.35)] backdrop-blur-xl transition-transform duration-300 ease-out lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}
+      >
+        <div className="h-1 w-full bg-gradient-to-r from-brand-strong via-brand to-gold" />
+        <div className="relative shrink-0 px-4 pb-4 pt-5">
+          <div className="relative flex items-center justify-between">
+            <Link to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2.5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-strong to-brand shadow-[0_8px_18px_-8px_rgba(37,99,235,0.6)] ring-1 ring-white/40">
+                <img src="/icon-192.png" alt="" className="h-9 w-9 rounded-xl object-cover" />
+              </span>
+              <span>
+                <span className="block text-sm font-black tracking-tight text-slate-900">Risy<span className="bg-gradient-to-r from-brand-strong to-brand bg-clip-text text-transparent">Lab</span></span>
+                <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Admin panel</span>
+              </span>
+            </Link>
+            <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 lg:hidden"><X className="h-5 w-5" /></button>
+          </div>
+        </div>
+
+        <nav className="admin-scroll min-h-0 flex-1 space-y-5 overflow-y-auto px-3 pb-4">
+          {groups.map((group) => {
+            const items = group.items.filter((item) => can(me, item.permission));
+            if (!items.length) return null;
+            return (
+              <div key={group.title}>
+                <p className="mb-1.5 flex items-center gap-2 px-2.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                  {group.title}
+                  <span className="h-px flex-1 bg-gradient-to-r from-slate-200 to-transparent" />
+                </p>
+                <ul className="space-y-0.5">
+                  {items.map((item) => {
+                    const active = path === item.to || (item.to !== '/admin' && path.startsWith(item.to));
+                    return (
+                      <li key={item.to}>
+                        <Link
+                          to={item.to}
+                          onClick={() => setOpen(false)}
+                          aria-current={active ? 'page' : undefined}
+                          className={`group relative flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition-all duration-200 ${
+                            active
+                              ? 'bg-gradient-to-r from-brand/15 via-brand/8 to-transparent font-semibold text-brand shadow-[0_2px_8px_-4px_rgba(37,99,235,0.4)] ring-1 ring-inset ring-brand/20'
+                              : 'text-slate-600 hover:translate-x-0.5 hover:bg-slate-50 hover:text-slate-900'
+                          }`}
+                        >
+                          {active && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-gradient-to-b from-brand-strong to-gold shadow-[0_0_8px_rgba(37,99,235,0.6)]" />}
+                          <item.icon className={`h-4 w-4 shrink-0 transition ${active ? 'text-brand' : 'text-slate-400 group-hover:text-brand'}`} />
+                          <span className="truncate">{item.label}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+        </nav>
+
+        <div className="shrink-0 space-y-3 border-t border-slate-200/80 bg-gradient-to-b from-white to-slate-50/80 p-3">
+          <Link to="/" onClick={() => setOpen(false)} className="flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-medium text-slate-500 transition hover:bg-white hover:text-brand hover:shadow-sm">
+            <span className="flex items-center gap-2"><Globe className="h-3.5 w-3.5" /> View public site</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+
+          <div className="flex items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-gradient-to-br from-white to-brand-soft/40 p-2.5 shadow-[0_4px_12px_-6px_rgba(37,99,235,0.25)]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-strong to-brand text-[11px] font-bold text-white shadow-[0_4px_10px_-4px_rgba(37,99,235,0.7)]">{initials(me.name)}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-xs font-semibold text-slate-900">{me.name}</span>
+              <span className="block truncate text-[10px] uppercase tracking-wide text-slate-400">{me.role.replace('_', ' ')}</span>
+            </span>
+            <button type="button" onClick={signOut} title="Sign out" aria-label="Sign out" className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <div className="lg:pl-[272px]">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/90 px-4 shadow-[0_1px_0_0_rgba(15,23,42,0.04)] backdrop-blur">
+          <div className="flex min-w-0 items-center gap-2">
+            <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" className="rounded-lg border border-slate-200 p-2 lg:hidden"><Menu className="h-4 w-4" /></button>
+            <p className="hidden min-w-0 items-center gap-1.5 text-xs text-slate-400 sm:flex">
+              <span>Admin</span>
+              <span className="text-slate-300">/</span>
+              <span className="truncate font-semibold text-slate-700">{currentLabel}</span>
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <button type="button" onClick={() => setNotifOpen((v) => !v)} aria-label="Notifications"
+                className="relative rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:border-brand hover:text-brand">
+                <Bell className="h-4 w-4" />
+                {unread > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{unread > 9 ? '9+' : unread}</span>
+                )}
+              </button>
+              {notifOpen && (
+                <>
+                  <button type="button" aria-label="Close" onClick={() => setNotifOpen(false)} className="fixed inset-0 z-30" />
+                  <div className="absolute right-0 z-40 mt-2 w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft-lg">
+                    <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2.5">
+                      <p className="text-xs font-bold uppercase tracking-wide text-slate-700">Notifications</p>
+                      {unread > 0 && (
+                        <button type="button" onClick={markAllRead} className="text-[11px] font-semibold text-brand hover:underline">Mark all read</button>
+                      )}
+                    </div>
+                    <div className="max-h-80 overflow-y-auto">
+                      {notifications.length === 0 && <p className="px-3 py-6 text-center text-xs text-slate-500">No notifications yet.</p>}
+                      {notifications.map((n) => (
+                        <button key={n.id} type="button" onClick={() => markRead(n)}
+                          className={`block w-full border-b border-slate-100 px-3 py-2.5 text-left transition hover:bg-slate-50 ${n.readAt ? 'opacity-60' : ''}`}>
+                          <p className="text-xs font-semibold text-slate-900">{n.title}</p>
+                          {n.body && <p className="mt-0.5 text-[11px] text-slate-500">{n.body}</p>}
+                          <p className="mt-1 text-[10px] text-slate-400">{n.createdAt}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+            <Link to="/admin/settings" className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:border-brand hover:text-brand">Settings</Link>
+            <button type="button" onClick={signOut} className="inline-flex items-center gap-1.5 rounded-lg bg-brand-strong px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand">
+              <LogOut className="h-3.5 w-3.5" /> Sign out
+            </button>
+          </div>
+        </header>
+        <main className="px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+      </div>
+    </div>
+  );
+};

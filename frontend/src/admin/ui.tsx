@@ -1,0 +1,78 @@
+import React from 'react';
+import { Loader2, X } from 'lucide-react';
+
+export const PageTitle: React.FC<{ title: string; subtitle?: string; actions?: React.ReactNode }> = ({ title, subtitle, actions }) => (
+  <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div className="min-w-0">
+      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-strong">Admin</p>
+      <h1 className="mt-1 text-2xl font-black tracking-tight text-slate-900">{title}</h1>
+      <span className="mt-1.5 block h-0.5 w-10 rounded-full bg-gradient-to-r from-brand to-brand-strong" />
+      {subtitle && <p className="mt-2 max-w-2xl text-sm text-slate-500">{subtitle}</p>}
+    </div>
+    {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+  </div>
+);
+
+export const Panel: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
+  <div className={`shadow-soft-lg rounded-2xl border border-slate-200/60 bg-white ring-1 ring-inset ring-slate-100/70 ${className}`}>{children}</div>
+);
+
+export const Btn: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'primary' | 'ghost' | 'danger'; busy?: boolean }> = ({
+  children, tone = 'primary', busy, className = '', ...rest
+}) => {
+  const tones = {
+    primary: 'bg-brand-strong text-white shadow-[0_10px_22px_-14px_rgba(59,110,168,0.9)] hover:bg-brand',
+    ghost: 'border border-slate-200 bg-white text-slate-700 hover:border-brand/50 hover:text-brand',
+    danger: 'bg-red-600 text-white hover:bg-red-700',
+  };
+  return (
+    <button type="button" {...rest} disabled={rest.disabled || busy}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-60 ${tones[tone]} ${className}`}>
+      {busy && <Loader2 className="h-4 w-4 animate-spin" />} {children}
+    </button>
+  );
+};
+
+export const Tag: React.FC<{ tone?: 'green' | 'amber' | 'red' | 'gray'; children: React.ReactNode }> = ({ tone = 'gray', children }) => {
+  const tones = {
+    green: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    amber: 'bg-amber-50 text-amber-700 border-amber-200',
+    red: 'bg-red-50 text-red-700 border-red-200',
+    gray: 'bg-slate-100 text-slate-600 border-slate-200',
+  };
+  const dots = { green: 'bg-emerald-500', amber: 'bg-amber-500', red: 'bg-red-500', gray: 'bg-slate-400' };
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${tones[tone]}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${dots[tone]}`} />{children}
+    </span>
+  );
+};
+
+export const Notice: React.FC<{ tone?: 'error' | 'success' | 'info'; children: React.ReactNode }> = ({ tone = 'info', children }) => {
+  const tones = {
+    error: 'border-red-200 bg-red-50 text-red-700',
+    success: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+    info: 'border-slate-200 bg-slate-50 text-slate-600',
+  };
+  return <div className={`rounded-xl border p-3 text-sm ${tones[tone]}`}>{children}</div>;
+};
+
+export const Modal: React.FC<{ title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }> = ({ title, onClose, children, wide }) => (
+  <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm sm:p-8">
+    <div className={`shadow-soft-lg w-full ${wide ? 'max-w-4xl' : 'max-w-2xl'} overflow-hidden rounded-2xl border border-slate-200 bg-white`}>
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-5 py-3.5 backdrop-blur">
+        <h2 className="text-sm font-bold tracking-tight text-slate-900">{title}</h2>
+        <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"><X className="h-4 w-4" /></button>
+      </div>
+      <div className="px-5 py-4">{children}</div>
+    </div>
+  </div>
+);
+
+export const Loading: React.FC = () => (
+  <div className="flex items-center gap-2.5 px-4 py-10 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin text-brand" /> Loading…</div>
+);
+
+export const EmptyRow: React.FC<{ text: string }> = ({ text }) => (
+  <div className="px-4 py-12 text-center text-sm text-slate-500">{text}</div>
+);

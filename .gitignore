@@ -1,0 +1,22 @@
+node_modules/
+dist/
+build/
+coverage/
+.DS_Store
+*.log
+
+# Runtime data (database, uploads, generated secrets)
+data/
+storage/
+
+# Environment files (keep the examples)
+.env
+.env.*
+!.env.example
+
+# Tool output
+tools/*.tmp
+
+# Reference project kept only for reading (not part of this app)
+bauet-ict-club/
+index.zip
