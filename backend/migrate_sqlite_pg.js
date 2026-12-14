@@ -9,7 +9,8 @@ const sqlitePath = join(here, '..', 'data', 'risy.db');
 
 const sqlite = new Database(sqlitePath, { readonly: true });
 const validUserIds = new Set(sqlite.prepare('SELECT id FROM users').all().map(r=>r.id));
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
+const isLocalDb = /localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL || '');
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: isLocalDb ? false : { rejectUnauthorized: false } });
 
 const SKIP = new Set(['migrations', '__drizzle_migrations']);
 

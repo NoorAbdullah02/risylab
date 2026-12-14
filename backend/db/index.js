@@ -26,9 +26,10 @@ if (!DATABASE_URL) {
   process.exit(1);
 }
 
+const isLocalDb = /localhost|127\.0\.0\.1/.test(DATABASE_URL || '');
 export const pool = new Pool({
   connectionString: DATABASE_URL,
-  ssl: { rejectUnauthorized: false },
+  ssl: isLocalDb ? false : { rejectUnauthorized: false },
   max: 10,
 });
 
