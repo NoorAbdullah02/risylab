@@ -23,10 +23,10 @@ const staffResult = await ensureStaffAccounts();
 
 const isProd = process.env.NODE_ENV === 'production';
 const PORT = Number(process.env.PORT) || (isProd ? 3000 : 8787);
-const HOST = process.env.HOST || '127.0.0.1';
+const HOST = process.env.HOST || (isProd ? '0.0.0.0' : '127.0.0.1');
 
 const app = express();
-app.set('trust proxy', process.env.TRUST_PROXY === '1' ? 1 : false);
+app.set('trust proxy', process.env.TRUST_PROXY ? (process.env.TRUST_PROXY === '1' ? 1 : process.env.TRUST_PROXY) : (isProd ? 1 : false));
 app.disable('x-powered-by');
 
 app.use(
