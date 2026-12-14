@@ -63,7 +63,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenVolunteerModal, nextWebinar, s
             loading="eager"
             fetchPriority="high"
             decoding="async"
-            className="h-full w-full object-cover object-center"
+            className="h-full w-full object-cover object-center md:brightness-90"
             style={{
               ...(slides[currentSlide].position ? { objectPosition: slides[currentSlide].position } : {}),
               ...(slides[currentSlide].shiftUp
@@ -79,6 +79,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenVolunteerModal, nextWebinar, s
       <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-[#faf6ef]/85 via-[#faf6ef]/40 to-transparent" />
       <div className="pointer-events-none absolute -left-24 top-1/4 z-10 h-72 w-72 rounded-full bg-brand/15 blur-3xl" />
       <div className="pointer-events-none absolute -right-10 bottom-10 z-10 h-56 w-56 rounded-full bg-gold/10 blur-3xl" />
+      <div className="pointer-events-none absolute inset-0 z-10 hidden bg-slate-900/15 md:block" />
 
       <Container className="relative z-20 pb-12 pt-10 sm:pb-16">
         <div className="max-w-2xl text-slate-900">
