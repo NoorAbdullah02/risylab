@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: risylab
+          POSTGRES_PASSWORD: risylab
+          POSTGRES_DB: risylab
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U risylab"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://risylab:risylab@localhost:5432/risylab
+      JWT_SECRET: ci-secret-key-for-testing-only-32chars
+      ADMIN_EMAIL: admin@gmail.com
+      ADMIN_PASSWORD: admin123
+      NODE_ENV: test
+      PORT: 8787
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - run: npm run build
+      - name: Start API
+        run: |
+          cd backend
+          cat > .env <<EOF
+          DATABASE_URL=${{ env.DATABASE_URL }}
+          JWT_SECRET=${{ env.JWT_SECRET }}
+          ADMIN_EMAIL=${{ env.ADMIN_EMAIL }}
+          ADMIN_PASSWORD=${{ env.ADMIN_PASSWORD }}
+          NODE_ENV=test
+          PORT=8787
+          EOF
+          npm start &
+          for i in $(seq 1 30); do curl -s http://127.0.0.1:8787/api/health >/dev/null && break; sleep 1; done
+      - run: cd backend && npm run test:chat
+      - run: cd backend && npm run test:public
+      - run: cd backend && npm run test:admin
