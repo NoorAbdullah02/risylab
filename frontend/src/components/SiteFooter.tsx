@@ -47,7 +47,7 @@ export const SiteFooter: React.FC = () => {
         <div className="flex flex-col items-start justify-between gap-4 border-b border-slate-200 py-5 sm:flex-row sm:items-center dark:border-slate-800">
           <div className="flex items-center gap-3">
             <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl ring-1 ring-slate-200 sm:h-16 sm:w-16 dark:ring-slate-700">
-              <img src={founderPhoto} alt="Sabbir H. Mitul, founder of RisyLab" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+              <img src={founderPhoto} alt="Sabbir H. Mitul, founder of RisyLab" loading="eager" decoding="async" className="h-full w-full object-cover" />
             </div>
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-strong">Founder</p>
