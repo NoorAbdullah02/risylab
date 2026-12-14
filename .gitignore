@@ -6,7 +6,7 @@ coverage/
 *.log
 
 # Runtime data (database, uploads, generated secrets)
-data/
+/data/
 storage/
 
 # Environment files (keep the examples)
