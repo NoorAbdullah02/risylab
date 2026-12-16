@@ -101,12 +101,14 @@ export async function retryFailedEmails() {
   const rows = await db.select().from(emailOutbox).where(eq(emailOutbox.status, 'failed'));
   let sent = 0;
   let failed = 0;
+  let skipped = 0;
   for (const row of rows) {
     const result = await deliverOutboxRow(row);
     if (result.sent) sent += 1;
+    else if (result.reason === 'no_provider') skipped += 1;
     else failed += 1;
   }
-  return { total: rows.length, sent, failed };
+  return { total: rows.length, sent, failed, skipped };
 }
 
 export function emailTemplate(title, lines, action) {
