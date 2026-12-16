@@ -215,7 +215,7 @@ button, a {
 }
 
 button:active:not(:disabled) {
-  transform: scale(0.97);
+  opacity: 0.88;
 }
 
 /* Thin, themed scrollbars. */
