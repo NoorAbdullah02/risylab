@@ -180,7 +180,7 @@ const SignupBox: React.FC<SignupProps> = ({ endpoint, label, fee = 0 }) => {
 
         {price > 0 && (
           <div className="space-y-3">
-            <button type="button" onClick={() => setPayOpen((v) => !v)}
+            <button type="button" onClick={() => setPayOpen((v) => !v)} aria-expanded={payOpen} aria-controls="payment-details"
               className="flex w-full items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/60 px-4 py-3 text-left shadow-soft transition hover:border-amber-300 dark:border-amber-500/30 dark:from-amber-500/10 dark:to-orange-500/5">
               <span className="flex items-center gap-2 text-sm font-bold text-amber-900 dark:text-amber-200">
                 <Receipt className="h-4 w-4" /> Pay ৳{price} first
@@ -192,7 +192,7 @@ const SignupBox: React.FC<SignupProps> = ({ endpoint, label, fee = 0 }) => {
             </button>
 
             {payOpen && (
-              <div className="rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/60 p-5 shadow-soft dark:border-amber-500/30 dark:from-amber-500/10 dark:to-orange-500/5">
+              <div id="payment-details" className="rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/60 p-5 shadow-soft dark:border-amber-500/30 dark:from-amber-500/10 dark:to-orange-500/5">
                 <div className="space-y-2">
                   {bkash && <CopyChip label="bKash (personal)" value={bkash} />}
                   {nagad && <CopyChip label="Nagad" value={nagad} />}
