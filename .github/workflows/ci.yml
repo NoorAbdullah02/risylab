@@ -56,3 +56,4 @@ jobs:
       - run: cd backend && npm run test:admin
       - run: cd backend && npm run test:registration
       - run: cd backend && npm run test:paid-webinar
+      - run: cd backend && npm run test:outbox-retry
