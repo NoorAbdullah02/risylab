@@ -707,6 +707,7 @@ export const Outbox: React.FC = () => {
   const { data, loading, error, reload } = useAdminApi<{ data: any[]; stats: any }>('/outbox');
   const [testState, setTestState] = useState<'idle' | 'busy'>('idle');
   const [testMessage, setTestMessage] = useState('');
+  const [failedOnly, setFailedOnly] = useState(false);
 
   const sendTest = async () => {
     setTestState('busy');
@@ -729,7 +730,12 @@ export const Outbox: React.FC = () => {
   return (
     <>
       <PageTitle title="Email outbox" subtitle="Every message the platform queued, with its delivery status."
-        actions={<Btn busy={testState === 'busy'} onClick={sendTest}>Send test email</Btn>} />
+        actions={
+          <>
+            <Btn tone="ghost" onClick={() => setFailedOnly((v) => !v)}>{failedOnly ? 'Show all' : 'Show failed only'}</Btn>
+            <Btn busy={testState === 'busy'} onClick={sendTest}>Send test email</Btn>
+          </>
+        } />
 
       {testMessage && <div className="mb-3"><Notice tone={testMessage.startsWith('Test email sent') ? 'success' : 'error'}>{testMessage}</Notice></div>}
       <AutomationPanel />
@@ -746,13 +752,14 @@ export const Outbox: React.FC = () => {
         {error && <div className="p-4"><Notice tone="error">{error}</Notice></div>}
         <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-left text-sm">
           <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
-            <tr>{['To', 'Subject', 'Category', 'Status', 'Created'].map((head) => <th key={head} className="px-3 py-2.5 font-semibold">{head}</th>)}</tr>
+            <tr>{['To', 'Subject', 'Category', 'Status', 'Error', 'Created'].map((head) => <th key={head} className="px-3 py-2.5 font-semibold">{head}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {(data?.data || []).map((row) => (
+            {(data?.data || []).filter((row) => !failedOnly || row.status === 'failed').map((row) => (
               <tr key={row.id}><td className="px-3 py-2.5">{row.toEmail}</td><td className="max-w-[320px] truncate px-3 py-2.5">{row.subject}</td>
                 <td className="px-3 py-2.5 text-xs">{row.category}</td>
                 <td className="px-3 py-2.5"><Tag tone={statusTone(row.status) as any}>{row.status}</Tag></td>
+                <td className="max-w-[240px] truncate px-3 py-2.5 text-xs text-red-600">{row.error || ''}</td>
                 <td className="px-3 py-2.5 text-xs text-slate-500">{formatDateTime(row.createdAt)}</td></tr>
             ))}
           </tbody>

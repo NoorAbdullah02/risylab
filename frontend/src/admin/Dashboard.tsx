@@ -44,11 +44,19 @@ export const Dashboard: React.FC = () => {
         }
       />
 
-      {data?.mail && !data.mail.configured && (
+      {data?.mail?.provider && !data.mail.provider.configured && (
         <div className="mb-5">
           <Notice tone="info">
             No email provider is connected. Messages are stored in the outbox with status “skipped”.
             Set <code className="rounded bg-white px-1">BREVO_API_KEY</code> and <code className="rounded bg-white px-1">MAIL_FROM</code> (Brevo), or <code className="rounded bg-white px-1">RESEND_API_KEY</code>, or <code className="rounded bg-white px-1">SMTP_HOST</code>, <code className="rounded bg-white px-1">SMTP_USER</code>, <code className="rounded bg-white px-1">SMTP_PASS</code>.
+          </Notice>
+        </div>
+      )}
+
+      {data?.mail?.failed > 0 && (
+        <div className="mb-5">
+          <Notice tone="error">
+            {data.mail.failed} email{data.mail.failed === 1 ? '' : 's'} failed to send. Open <Link to="/admin/outbox" className="font-semibold underline">Email outbox</Link> to see the errors.
           </Notice>
         </div>
       )}

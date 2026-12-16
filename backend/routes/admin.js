@@ -391,7 +391,7 @@ router.get('/dashboard', wrap(async (req, res) => {
     },
     nextWebinar: nextWebinar ? { title: nextWebinar.title, startsAt: nextWebinar.startsAt, slug: nextWebinar.slug } : null,
     recentAudit,
-    mail: outboxStats().provider,
+    mail: outboxStats(),
     can: req.user.permissions,
   });
 }));
