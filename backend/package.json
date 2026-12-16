@@ -14,7 +14,8 @@
     "db:studio": "drizzle-kit studio",
     "test:chat": "node test_chat.mjs",
     "test:public": "node test_public.mjs",
-    "test:admin": "node test_admin.mjs"
+    "test:admin": "node test_admin.mjs",
+    "test:registration": "node test_registration.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -54,3 +54,4 @@ jobs:
       - run: cd backend && npm run test:chat
       - run: cd backend && npm run test:public
       - run: cd backend && npm run test:admin
+      - run: cd backend && npm run test:registration
