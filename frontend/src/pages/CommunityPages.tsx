@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  ArrowUpRight, Building2, CalendarClock, CalendarDays, CheckCircle2, ClipboardCheck, Clock, Download, ExternalLink, Globe, Info, Loader2, Lock, Mail, MapPin, Phone, PlayCircle, Receipt, ShieldCheck, User, Users,
+  ArrowUpRight, Building2, CalendarClock, CalendarDays, CheckCircle2, ClipboardCheck, Clock, Download, ExternalLink, Globe, Heart, Info, Loader2, Lock, Mail, MapPin, Phone, PlayCircle, Receipt, ShieldCheck, User, Users,
 } from 'lucide-react';
 import { AddToCalendar, Container, Section, PageHero, Badge, Card, Loading, Empty, ErrorBox, Prose, ShareBar, CtaBand, Countdown } from '../components/ui';
 import { Link } from '../router';
@@ -155,7 +155,7 @@ const SignupBox: React.FC<SignupProps> = ({ endpoint, label, fee = 0 }) => {
 
       <form onSubmit={submit} className="space-y-4 p-5">
         {price > 0 && (
-          <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 dark:border-amber-500/30 dark:bg-amber-500/10">
+          <div className="rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/60 p-5 shadow-soft dark:border-amber-500/30 dark:from-amber-500/10 dark:to-orange-500/5">
             <p className="flex items-center justify-between gap-2 text-sm font-bold text-amber-900 dark:text-amber-200">
               <span>Pay ৳{price} first</span>
               <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">Step 1</span>
@@ -352,6 +352,7 @@ export const WebinarsPage: React.FC = () => {
 };
 
 export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
+  const [liked, setLiked] = useState(false);
   const webinar = useApi<{ data: any }>(`/webinars/${slug}`);
   const data = webinar.data?.data;
   const closed = data && !['registration_open', 'upcoming'].includes(data.status);
@@ -372,7 +373,13 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
                 </span>
                 {seriesName && <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-300">{seriesName}</span>}
               </div>
-              <h1 className="mt-4 max-w-2xl text-[2rem] font-black leading-[1.08] tracking-tight text-slate-900 sm:text-[2.7rem]">{data.title}</h1>
+              <div className="mt-4 flex items-start justify-between gap-3">
+                <h1 className="max-w-2xl text-[2rem] font-black leading-[1.08] tracking-tight text-slate-900 sm:text-[2.7rem]">{data.title}</h1>
+                <button type="button" onClick={() => setLiked((v) => !v)} aria-pressed={liked} aria-label={liked ? 'Unlike' : 'Like'}
+                  className={`shrink-0 inline-flex h-11 w-11 items-center justify-center rounded-full border transition ${liked ? 'border-rose-300 bg-rose-50 text-rose-500 dark:border-rose-500/40 dark:bg-rose-500/10' : 'border-slate-200 bg-white text-slate-400 hover:border-rose-300 hover:text-rose-500 dark:border-slate-700 dark:bg-slate-900'}`}>
+                  <Heart className={`h-5 w-5 ${liked ? 'fill-rose-500' : ''}`} />
+                </button>
+              </div>
               {data.topic && <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-slate-600">{data.topic}</p>}
 
               <div className="mt-6 flex flex-wrap items-center gap-2 text-xs">
