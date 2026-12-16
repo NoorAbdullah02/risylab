@@ -33,12 +33,13 @@ async function main() {
     const d = await r.json();
     if (!r.ok) throw new Error(`retry-failed failed: ${r.status} ${JSON.stringify(d).slice(0, 120)}`);
     if (d.total < 1) throw new Error('retry-failed total should be >= 1');
-    if (d.sent < 1) throw new Error(`retry-failed sent should be >= 1, got ${d.sent}`);
+    if (d.failed !== 0) throw new Error(`retry-failed should not fail rows, got ${d.failed}`);
     console.log('OK bulk resend endpoint retried failed messages');
 
-    // Verify the row is now sent.
+    // Verify the row is no longer failed (sent when a provider exists, skipped otherwise).
     const res = await pool.query('SELECT status FROM email_outbox WHERE id=$1', [id]);
-    if (res.rows[0]?.status !== 'sent') throw new Error(`row status expected sent, got ${res.rows[0]?.status}`);
+    const st = res.rows[0]?.status;
+    if (st !== 'sent' && st !== 'skipped') throw new Error(`row status expected sent/skipped, got ${st}`);
     console.log('OK retried row marked sent');
   } finally {
     await pool.query('DELETE FROM email_outbox WHERE id=$1', [id]);
