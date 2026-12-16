@@ -71,6 +71,7 @@ const SignupBox: React.FC<SignupProps> = ({ endpoint, label, fee = 0 }) => {
   const bkashGatewayEnabled = !!config.data?.bkash?.enabled;
   const [form, setForm] = useState({ name: '', email: '', phone: '', organization: '' });
   const [paymentRef, setPaymentRef] = useState('');
+  const [payOpen, setPayOpen] = useState(false);
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
   const [bkashBusy, setBkashBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -154,23 +155,6 @@ const SignupBox: React.FC<SignupProps> = ({ endpoint, label, fee = 0 }) => {
       </div>
 
       <form onSubmit={submit} className="space-y-4 p-5">
-        {price > 0 && (
-          <div className="rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/60 p-5 shadow-soft dark:border-amber-500/30 dark:from-amber-500/10 dark:to-orange-500/5">
-            <p className="flex items-center justify-between gap-2 text-sm font-bold text-amber-900 dark:text-amber-200">
-              <span>Pay ৳{price} first</span>
-              <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">Step 1</span>
-            </p>
-            <div className="mt-2.5 space-y-2">
-              {bkash && <CopyChip label="bKash (personal)" value={bkash} />}
-              {nagad && <CopyChip label="Nagad" value={nagad} />}
-              {!bkash && !nagad && <p className="text-xs text-amber-800 dark:text-amber-200">Payment numbers are not set yet. Contact the team before you send money.</p>}
-            </div>
-            {payNote && <p className="mt-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200/90">{payNote}</p>}
-            <p className="mt-2 flex items-start gap-1.5 border-t border-amber-200/70 pt-2 text-[11px] font-semibold text-amber-900 dark:border-amber-500/30 dark:text-amber-200">
-              <ClipboardCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" /> Step 2: copy the TrxID from the bKash or Nagad message and paste it below.
-            </p>
-          </div>
-        )}
 
         <div className="grid gap-4 sm:grid-cols-2">
           {signupFields.filter((field) => allowed.includes(field.key)).map(({ key, label: fieldLabel, type, required, Icon, placeholder }) => (
@@ -193,6 +177,35 @@ const SignupBox: React.FC<SignupProps> = ({ endpoint, label, fee = 0 }) => {
             </div>
           ))}
         </div>
+
+        {price > 0 && (
+          <div className="space-y-3">
+            <button type="button" onClick={() => setPayOpen((v) => !v)}
+              className="flex w-full items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/60 px-4 py-3 text-left shadow-soft transition hover:border-amber-300 dark:border-amber-500/30 dark:from-amber-500/10 dark:to-orange-500/5">
+              <span className="flex items-center gap-2 text-sm font-bold text-amber-900 dark:text-amber-200">
+                <Receipt className="h-4 w-4" /> Pay ৳{price} first
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-900 dark:text-amber-200">Step 1</span>
+                <span className={`text-amber-900 transition dark:text-amber-200 ${payOpen ? 'rotate-180' : ''}`}>▾</span>
+              </span>
+            </button>
+
+            {payOpen && (
+              <div className="rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/60 p-5 shadow-soft dark:border-amber-500/30 dark:from-amber-500/10 dark:to-orange-500/5">
+                <div className="space-y-2">
+                  {bkash && <CopyChip label="bKash (personal)" value={bkash} />}
+                  {nagad && <CopyChip label="Nagad" value={nagad} />}
+                  {!bkash && !nagad && <p className="text-xs text-amber-800 dark:text-amber-200">Payment numbers are not set yet. Contact the team before you send money.</p>}
+                </div>
+                {payNote && <p className="mt-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200/90">{payNote}</p>}
+                <p className="mt-2 flex items-start gap-1.5 border-t border-amber-200/70 pt-2 text-[11px] font-semibold text-amber-900 dark:border-amber-500/30 dark:text-amber-200">
+                  <ClipboardCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" /> Step 2: send money, then paste the TrxID below.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
 
         {price > 0 && (
           <div>
