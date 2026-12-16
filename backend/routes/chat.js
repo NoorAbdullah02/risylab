@@ -3,6 +3,7 @@ import { and, asc, count, desc, eq, gte, inArray } from 'drizzle-orm';
 import { rateLimit } from '../lib/auth.js';
 import { wrap, text } from '../lib/util.js';
 import { db, schema } from '../db/index.js';
+import { getDataVersion } from '../lib/dataVersion.js';
 
 const router = Router();
 const { webinars, events, members, projects, publications, departments, agents, posts, resources, galleryItems } = schema;
@@ -76,7 +77,7 @@ const counts = async () => {
 
 const _factsCache = new Map();
 const facts = async (page = '') => {
-  const key = page || '';
+  const key = `${getDataVersion()}::${page || ''}`;
   const cached = _factsCache.get(key);
   if (cached && Date.now() - cached.at < 60_000) return cached.value;
   const value = await _buildFacts(page);
@@ -89,34 +90,34 @@ const _buildFacts = async (page = '') => { try {
   const c = await counts();
 
   const projectRows = await db.select({ title: projects.title, domain: projects.domain, status: projects.status, summary: projects.summary })
-    .from(projects).where(eq(projects.publish, true)).orderBy(asc(projects.sortOrder)).limit(40);
+    .from(projects).where(eq(projects.publish, true)).orderBy(asc(projects.sortOrder)).limit(15);
   const publicationRows = await db.select({ title: publications.title, venue: publications.venue, publishedOn: publications.publishedOn, domain: publications.domain })
-    .from(publications).where(eq(publications.publish, true)).orderBy(asc(publications.sortOrder)).limit(40);
+    .from(publications).where(eq(publications.publish, true)).orderBy(asc(publications.sortOrder)).limit(15);
   const eventRows = await db.select({ title: events.title, status: events.status, startsAt: events.startsAt, location: events.location })
-    .from(events).where(eq(events.publish, true)).orderBy(asc(events.startsAt)).limit(30);
+    .from(events).where(eq(events.publish, true)).orderBy(asc(events.startsAt)).limit(10);
   const webinarRows = await db.select({ title: webinars.title, status: webinars.status, startsAt: webinars.startsAt, fee: webinars.fee })
-    .from(webinars).where(eq(webinars.publish, true)).orderBy(asc(webinars.startsAt)).limit(30);
+    .from(webinars).where(eq(webinars.publish, true)).orderBy(asc(webinars.startsAt)).limit(10);
   const resourceRows = await db.select({ title: resources.title, category: resources.category, description: resources.description })
-    .from(resources).where(eq(resources.publish, true)).orderBy(asc(resources.createdAt)).limit(30);
+    .from(resources).where(eq(resources.publish, true)).orderBy(asc(resources.createdAt)).limit(10);
   const memberRows = await db.select({ name: members.fullName, category: members.category, position: members.position, institution: members.institution })
-    .from(members).orderBy(asc(members.fullName)).limit(60);
+    .from(members).orderBy(asc(members.fullName)).limit(20);
   const departmentRows = await db.select({ name: departments.name }).from(departments).orderBy(asc(departments.name)).limit(40);
   const agentRows = await db.select({ name: agents.name, description: agents.description, category: agents.category })
-    .from(agents).where(eq(agents.published, true)).limit(20);
+    .from(agents).where(eq(agents.published, true)).limit(10);
   const postRows = await db.select({ title: posts.title, type: posts.type, excerpt: posts.excerpt, publishedAt: posts.publishAt })
-    .from(posts).where(eq(posts.status, 'published')).orderBy(desc(posts.publishAt)).limit(20);
+    .from(posts).where(eq(posts.status, 'published')).orderBy(desc(posts.publishAt)).limit(10);
 
   const list = (rows, fn) => rows.map(fn).filter(Boolean).join('\n');
 
-  const projectLines = list(projectRows, (r) => `- ${r.title}${r.domain ? ` (${r.domain})` : ''}${r.status ? ` [${r.status}]` : ''}${r.summary ? `: ${short(r.summary, 100)}` : ''}`);
+  const projectLines = list(projectRows, (r) => `- ${r.title}${r.domain ? ` (${r.domain})` : ''}${r.status ? ` [${r.status}]` : ''}${r.summary ? `: ${short(r.summary, 60)}` : ''}`);
   const publicationLines = list(publicationRows, (r) => `- ${r.title}${r.venue ? ` — ${r.venue}` : ''}${r.publishedOn ? ` (${String(r.publishedOn).slice(0, 4)})` : ''}${r.domain ? ` [${r.domain}]` : ''}`);
   const eventLines = list(eventRows, (r) => `- ${r.title}${r.startsAt ? ` on ${when(r.startsAt)}` : ''}${r.status ? ` [${r.status}]` : ''}${r.location ? ` @ ${r.location}` : ''}`);
   const webinarLines = list(webinarRows, (r) => `- ${r.title}${r.startsAt ? ` on ${when(r.startsAt)}` : ''}${Number(r.fee || 0) > 0 ? ` (fee ৳${r.fee})` : ' (free)'}${r.status ? ` [${r.status}]` : ''}`);
-  const resourceLines = list(resourceRows, (r) => `- ${r.title}${r.category ? ` [${r.category}]` : ''}${r.description ? `: ${short(r.description, 80)}` : ''}`);
+  const resourceLines = list(resourceRows, (r) => `- ${r.title}${r.category ? ` [${r.category}]` : ''}${r.description ? `: ${short(r.description, 60)}` : ''}`);
   const memberLines = list(memberRows, (r) => `- ${r.name}${r.category ? ` (${r.category})` : ''}${r.position ? ` — ${r.position}` : ''}${r.institution ? `, ${r.institution}` : ''}`);
   const departmentLines = departmentRows.map((r) => r.name).filter(Boolean).join(', ');
-  const agentLines = list(agentRows, (r) => `- ${r.name}${r.category ? ` [${r.category}]` : ''}${r.description ? `: ${short(r.description, 80)}` : ''}`);
-  const postLines = list(postRows, (r) => `- ${r.title}${r.type ? ` [${r.type}]` : ''}${r.publishedAt ? ` (${String(r.publishedAt).slice(0, 10)})` : ''}${r.excerpt ? `: ${short(r.excerpt, 90)}` : ''}`);
+  const agentLines = list(agentRows, (r) => `- ${r.name}${r.category ? ` [${r.category}]` : ''}${r.description ? `: ${short(r.description, 60)}` : ''}`);
+  const postLines = list(postRows, (r) => `- ${r.title}${r.type ? ` [${r.type}]` : ''}${r.publishedAt ? ` (${String(r.publishedAt).slice(0, 10)})` : ''}${r.excerpt ? `: ${short(r.excerpt, 60)}` : ''}`);
 
   const pageLine = page ? `The visitor is currently on: ${page}.` : '';
   return `
@@ -344,7 +345,7 @@ async function askModel(messages, page = '') {
       body: JSON.stringify({
         model,
         temperature: 0.4,
-        max_tokens: 400,
+        max_tokens: 320,
         messages: [{ role: 'system', content: await SYSTEM_PROMPT(page) }, ...messages],
       }),
       signal: controller.signal,

@@ -17,9 +17,21 @@ import { certificatePdf, memberCardPdf, publicUrl } from '../lib/documents.js';
 import { emailTemplate, mailerStatus, outboxStats, retryFailedEmails, sendMail } from '../lib/mail.js';
 import { automationStatus, runAutomation } from '../lib/automation.js';
 import { mediaUpload, resourceUpload } from '../lib/upload.js';
+import { bumpDataVersion } from '../lib/dataVersion.js';
 import { cloudinaryConfigured, cloudinaryPublicId, destroyFromCloudinary, uploadToCloudinary } from '../lib/cloudinary.js';
 
 const router = Router();
+
+// Bump the chatbot facts cache version whenever an admin mutates data.
+router.use((req, res, next) => {
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+    res.on('finish', () => {
+      if (res.statusCode >= 200 && res.statusCode < 400) bumpDataVersion();
+    });
+  }
+  next();
+});
+
 const {
   members, departments, teams, teamMembers, projects, projectMembers, publications, agents, agentVersions,
   speakers, webinars, webinarSeries, webinarSpeakers, webinarRegistrations, events, eventRegistrations,
