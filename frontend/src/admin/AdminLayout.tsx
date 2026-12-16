@@ -139,7 +139,7 @@ export const AdminLayout: React.FC<{ me: Me; onSignOut: () => void; children: Re
     .sort((a, b) => b.to.length - a.to.length)[0]?.label || 'Dashboard';
 
   return (
-    <div className="min-h-screen bg-[#f6f5f1] text-slate-900">
+    <div className="min-h-screen bg-[#f6f5f1] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {open && <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-sm lg:hidden" />}
 
       <aside
