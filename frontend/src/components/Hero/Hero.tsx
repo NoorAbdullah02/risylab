@@ -176,11 +176,11 @@ export const Hero: React.FC<HeroProps> = ({ onOpenVolunteerModal, nextWebinar, s
           </div>
           <div className="flex items-center gap-1">
             <button onClick={prevSlide} aria-label="Previous slide"
-              className="rounded-full border border-slate-200 bg-white/85 p-2.5 text-slate-700 backdrop-blur transition hover:bg-white">
+              className="rounded-full border border-slate-200 bg-white/85 p-2.5 text-slate-700 backdrop-blur transition hover:bg-white dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-900">
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
             <button onClick={nextSlide} aria-label="Next slide"
-              className="rounded-full border border-slate-200 bg-white/85 p-2.5 text-slate-700 backdrop-blur transition hover:bg-white">
+              className="rounded-full border border-slate-200 bg-white/85 p-2.5 text-slate-700 backdrop-blur transition hover:bg-white dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-900">
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>

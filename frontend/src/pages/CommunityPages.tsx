@@ -362,7 +362,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
   return (
     <>
       {data ? (
-        <header className="relative isolate overflow-hidden border-b border-slate-200 bg-[linear-gradient(160deg,#f3f7fb_0%,#faf7f0_100%)] pb-12 pt-28 dark:border-slate-800 sm:pt-32">
+        <header className="relative isolate overflow-hidden border-b border-slate-200 bg-[linear-gradient(160deg,#f3f7fb_0%,#faf7f0_100%)] pb-12 pt-28 dark:border-slate-800 dark:bg-[linear-gradient(160deg,#0f172a_0%,#020617_100%)] sm:pt-32">
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(110%_90%_at_100%_0%,rgba(59,110,168,0.10),transparent_58%),radial-gradient(80%_80%_at_0%_100%,rgba(201,154,63,0.10),transparent_60%)]" />
           <Container className="relative grid items-center gap-8 lg:grid-cols-[1fr_380px]">
             <div>

@@ -55,7 +55,10 @@ body {
 
 .dark body {
   @apply bg-slate-950 text-slate-200;
-  background-image: none;
+  background-image:
+    radial-gradient(1200px 600px at 15% -10%, rgba(59, 110, 168, 0.18), transparent 60%),
+    radial-gradient(900px 500px at 85% 10%, rgba(201, 154, 63, 0.10), transparent 60%);
+  background-attachment: fixed;
 }
 
 /* Dark mode safety net.

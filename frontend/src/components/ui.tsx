@@ -18,7 +18,7 @@ export const PageHero: React.FC<{ eyebrow?: string; title: string; subtitle?: st
 }) => {
   const violet = accent === 'violet';
   return (
-    <header className={`relative isolate overflow-hidden border-b border-slate-200/70 pt-28 pb-14 sm:pt-32 sm:pb-16 ${violet ? 'bg-[linear-gradient(160deg,#f4f1ff_0%,#faf7f0_100%)]' : 'bg-[linear-gradient(160deg,#f3f7fb_0%,#faf7f0_100%)]'}`}>
+    <header className={`relative isolate overflow-hidden border-b border-slate-200/70 pt-28 pb-14 sm:pt-32 sm:pb-16 ${violet ? 'bg-[linear-gradient(160deg,#f4f1ff_0%,#faf7f0_100%)] dark:bg-[linear-gradient(160deg,#1e1b2e_0%,#0f0d1a_100%)]' : 'bg-[linear-gradient(160deg,#f3f7fb_0%,#faf7f0_100%)] dark:bg-[linear-gradient(160deg,#0f172a_0%,#020617_100%)]'}`}>
       <div className={`pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(120%_100%_at_100%_0%,${violet ? 'rgba(124,58,237,0.12)' : 'rgba(59,110,168,0.10)'},transparent_55%),radial-gradient(90%_90%_at_0%_100%,rgba(201,154,63,0.10),transparent_60%)]`} />
       <Container className="relative">
         {eyebrow && (
@@ -26,8 +26,8 @@ export const PageHero: React.FC<{ eyebrow?: string; title: string; subtitle?: st
             <span className={`h-px w-5 ${violet ? 'bg-[#7c3aed]/60' : 'bg-brand/60'}`} /> {eyebrow}
           </p>
         )}
-        <h1 className="max-w-4xl text-[1.85rem] font-black leading-[1.06] tracking-tight text-slate-900 sm:text-4xl lg:text-[3.2rem]">{title}</h1>
-        {subtitle && <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-slate-600 sm:text-base">{subtitle}</p>}
+        <h1 className="max-w-4xl text-[1.85rem] font-black leading-[1.06] tracking-tight text-slate-900 sm:text-4xl lg:text-[3.2rem] dark:text-white">{title}</h1>
+        {subtitle && <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">{subtitle}</p>}
         <div className="mt-6 flex items-center gap-2">
           <span className={`h-1 w-14 rounded-full bg-gradient-to-r ${violet ? 'from-[#7c3aed] to-[#a78bfa]' : 'from-brand to-gold'}`} />
           <span className="h-1 w-1.5 rounded-full bg-slate-300" />
