@@ -391,7 +391,7 @@ router.get('/dashboard', wrap(async (req, res) => {
     },
     nextWebinar: nextWebinar ? { title: nextWebinar.title, startsAt: nextWebinar.startsAt, slug: nextWebinar.slug } : null,
     recentAudit,
-    mail: outboxStats(),
+    mail: await outboxStats(),
     can: req.user.permissions,
   });
 }));
@@ -851,7 +851,7 @@ router.post('/outbox/test', requirePermission('email.send'), wrap(async (req, re
 
 router.get('/outbox', requirePermission('email.send'), wrap(async (_req, res) => {
   const rows = await db.select().from(emailOutbox).orderBy(desc(emailOutbox.createdAt)).limit(200);
-  res.json({ data: rows, stats: outboxStats() });
+  res.json({ data: rows, stats: await outboxStats() });
 }));
 
 /* ------------------------------------------------------------------ *
@@ -1094,7 +1094,7 @@ router.get('/health/deep', wrap(async (req, res) => {
     ok: true,
     user: { id: req.user.id, role: req.user.role },
     tables: Object.keys(schema).length,
-    mail: outboxStats(),
+    mail: await outboxStats(),
   });
 }));
 
