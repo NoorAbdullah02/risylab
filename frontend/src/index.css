@@ -197,6 +197,47 @@ h1, h2, h3 { text-wrap: balance; }
 .prose-lite p { margin-bottom: 0.9rem; line-height: 1.75; }
 .prose-lite p:last-child { margin-bottom: 0; }
 
+/* --------------------------- global polish --------------------------- */
+
+html { scroll-behavior: smooth; }
+
+::selection { background: rgba(59, 110, 168, 0.28); color: inherit; }
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #3b6ea8;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+button, a {
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Thin, themed scrollbars. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.dark * {
+  scrollbar-color: #334155 transparent;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.dark ::-webkit-scrollbar-thumb { background: #334155; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+.dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
 /* ------------------------------- motion ------------------------------- */
 
 @keyframes rise {
