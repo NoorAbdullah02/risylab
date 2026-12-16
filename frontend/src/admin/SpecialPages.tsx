@@ -337,12 +337,34 @@ const IssueCertificate: React.FC<{ onClose: () => void; onSaved: (message: strin
 export const Registrations: React.FC = () => {
   const [kind, setKind] = useState<'webinar' | 'event'>('webinar');
   const { data, loading, error, reload } = useAdminApi<{ data: any[] }>(`/registrations?kind=${kind}`, [kind]);
+  React.useEffect(() => { setSelected(new Set()); }, [kind, data]);
 
   // Refresh automatically so new registrations show up without a manual reload.
   React.useEffect(() => {
     const timer = window.setInterval(() => reload(), 15000);
     return () => window.clearInterval(timer);
   }, [reload]);
+
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const toggle = (id: string) => setSelected((current) => {
+    const next = new Set(current);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
+  const toggleAll = () => setSelected((current) => {
+    if (current.size === (data?.data?.length || 0)) return new Set();
+    return new Set((data?.data || []).map((row: any) => row.id));
+  });
+  const bulkUpdate = async (status: 'attended' | 'registered') => {
+    if (selected.size === 0) return;
+    try {
+      await adminApi(`/registrations/${kind}/bulk`, { method: 'PATCH', body: JSON.stringify({ ids: [...selected], status }) });
+      setSelected(new Set());
+      reload();
+    } catch (problem: any) {
+      window.alert(problem.message);
+    }
+  };
 
   const update = async (row: any, status: string, paymentStatus?: string) => {
     try {
@@ -356,11 +378,18 @@ export const Registrations: React.FC = () => {
   return (
     <>
       <PageTitle title="Registrations" subtitle="People registered for webinars and events, with attendance marks." />
-      <div className="mb-3 flex gap-1.5">
+      <div className="mb-3 flex flex-wrap items-center gap-1.5">
         {(['webinar', 'event'] as const).map((value) => (
           <button key={value} type="button" onClick={() => setKind(value)}
             className={`rounded-full border px-3 py-2 text-xs font-semibold capitalize ${kind === value ? 'border-brand bg-brand-strong text-white' : 'border-slate-300 bg-white text-slate-600'}`}>{value}s</button>
         ))}
+        {selected.size > 0 && (
+          <>
+            <span className="text-xs text-slate-500">{selected.size} selected</span>
+            <Btn tone="ghost" onClick={() => bulkUpdate('attended')}>Mark attended</Btn>
+            <Btn tone="ghost" onClick={() => bulkUpdate('registered')}>Mark registered</Btn>
+          </>
+        )}
       </div>
       <Panel>
         {loading && <Loading />}
@@ -371,6 +400,7 @@ export const Registrations: React.FC = () => {
             {data.data.map((row) => (
               <li key={row.id} className="p-3">
                 <div className="flex items-start justify-between gap-2">
+                  <input type="checkbox" checked={selected.has(row.id)} onChange={() => toggle(row.id)} className="mt-1" />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-slate-900">{row.name}</p>
                     <p className="truncate text-xs text-slate-500">{row.email}</p>
@@ -407,11 +437,15 @@ export const Registrations: React.FC = () => {
           <div className="hidden overflow-x-auto sm:block">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
-                <tr>{['Session', 'Name', 'Email', 'Status', ...(kind === 'webinar' ? ['Payment'] : []), 'Registered', 'Mark'].map((head) => <th key={head} className="px-3 py-2.5 font-semibold">{head}</th>)}</tr>
+                <tr>
+                  <th className="px-3 py-2.5 font-semibold"><input type="checkbox" checked={selected.size === (data?.data?.length || 0) && (data?.data?.length || 0) > 0} onChange={toggleAll} /></th>
+                  {['Session', 'Name', 'Email', 'Status', ...(kind === 'webinar' ? ['Payment'] : []), 'Registered', 'Mark'].map((head) => <th key={head} className="px-3 py-2.5 font-semibold">{head}</th>)}
+                </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {data.data.map((row) => (
                   <tr key={row.id}>
+                    <td className="px-3 py-2.5"><input type="checkbox" checked={selected.has(row.id)} onChange={() => toggle(row.id)} /></td>
                     <td className="max-w-[240px] truncate px-3 py-2.5">{row.eventTitle}</td>
                     <td className="px-3 py-2.5 font-medium">{row.name}</td>
                     <td className="px-3 py-2.5 text-slate-500">{row.email}</td>

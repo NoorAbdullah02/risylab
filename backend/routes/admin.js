@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { and, asc, count, desc, eq, gte, like, or, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, inArray, like, or, sql } from 'drizzle-orm';
 import { existsSync, mkdirSync, renameSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -653,6 +653,21 @@ router.get('/registrations', wrap(async (req, res) => {
     kind,
     data: rows.map((row) => ({ ...row, eventTitle: titles[kind === 'event' ? row.eventId : row.webinarId] || '' })),
   });
+}));
+
+router.patch('/registrations/:kind/bulk', wrap(async (req, res) => {
+  const kind = req.params.kind === 'event' ? 'event' : 'webinar';
+  if (!can(req.user, kind === 'event' ? 'events.attendance' : 'webinars.attendance')) {
+    return res.status(403).json({ error: 'You do not have permission for this action.' });
+  }
+  const status = oneOf(req.body.status, ['registered', 'attended'], 'Status');
+  const ids = Array.isArray(req.body.ids) ? req.body.ids.map(String).filter(Boolean) : [];
+  if (!ids.length) throw bad('Select at least one registration.');
+  const table = kind === 'event' ? eventRegistrations : webinarRegistrations;
+  const column = kind === 'event' ? 'checkedInAt' : 'attendedAt';
+  await db.update(table).set({ status, [column]: status === 'attended' ? now() : null }).where(inArray(table.id, ids));
+  audit(req, 'registration.bulk', kind, ids.length, status);
+  res.json({ ok: true, updated: ids.length });
 }));
 
 router.patch('/registrations/:kind/:recordId', wrap(async (req, res) => {
