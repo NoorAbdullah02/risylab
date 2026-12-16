@@ -117,7 +117,7 @@ const SignupBox: React.FC<SignupProps> = ({ endpoint, label, fee = 0 }) => {
 
   if (state === 'done') {
     return (
-      <Card className="overflow-hidden">
+      <Card className="overflow-hidden rise">
         <div className={`px-5 py-3 text-white ${price > 0 ? 'bg-amber-500' : 'bg-emerald-500'}`}>
           <p className="flex items-center gap-2 text-sm font-bold">
             {price > 0 ? <><Receipt className="h-4 w-4" /> Payment under review</> : <><CheckCircle2 className="h-4 w-4" /> Seat confirmed</>}
@@ -181,18 +181,19 @@ const SignupBox: React.FC<SignupProps> = ({ endpoint, label, fee = 0 }) => {
         {price > 0 && (
           <div className="space-y-3">
             <button type="button" onClick={() => setPayOpen((v) => !v)} aria-expanded={payOpen} aria-controls="payment-details"
-              className="flex w-full items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/60 px-4 py-3 text-left shadow-soft transition hover:border-amber-300 dark:border-amber-500/30 dark:from-amber-500/10 dark:to-orange-500/5">
+              className="flex w-full items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/60 px-4 py-3 text-left shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-md dark:border-amber-500/30 dark:from-amber-500/10 dark:to-orange-500/5">
               <span className="flex items-center gap-2 text-sm font-bold text-amber-900 dark:text-amber-200">
                 <Receipt className="h-4 w-4" /> Pay ৳{price} first
               </span>
               <span className="inline-flex items-center gap-2">
                 <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-900 dark:text-amber-200">Step 1</span>
-                <span className={`text-amber-900 transition dark:text-amber-200 ${payOpen ? 'rotate-180' : ''}`}>▾</span>
+                <span className={`text-amber-900 transition-transform duration-300 dark:text-amber-200 ${payOpen ? 'rotate-180' : ''}`}>▾</span>
               </span>
             </button>
 
-            {payOpen && (
-              <div id="payment-details" className="rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/60 p-5 shadow-soft dark:border-amber-500/30 dark:from-amber-500/10 dark:to-orange-500/5">
+            <div id="payment-details" aria-hidden={!payOpen}
+              className={`overflow-hidden transition-all duration-300 ease-out ${payOpen ? 'max-h-[520px] opacity-100' : 'max-h-0 opacity-0'}`}>
+              <div className="mt-3 rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/60 p-5 shadow-soft dark:border-amber-500/30 dark:from-amber-500/10 dark:to-orange-500/5">
                 <div className="space-y-2">
                   {bkash && <CopyChip label="bKash (personal)" value={bkash} />}
                   {nagad && <CopyChip label="Nagad" value={nagad} />}
@@ -203,7 +204,7 @@ const SignupBox: React.FC<SignupProps> = ({ endpoint, label, fee = 0 }) => {
                   <ClipboardCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" /> Step 2: send money, then paste the TrxID below.
                 </p>
               </div>
-            )}
+            </div>
           </div>
         )}
 
