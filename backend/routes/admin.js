@@ -14,7 +14,7 @@ import {
   oneOf, paged, pagination, sendCsv, text, wrap,
 } from '../lib/util.js';
 import { certificatePdf, memberCardPdf, publicUrl } from '../lib/documents.js';
-import { emailTemplate, mailerStatus, outboxStats, sendMail } from '../lib/mail.js';
+import { emailTemplate, mailerStatus, outboxStats, retryFailedEmails, sendMail } from '../lib/mail.js';
 import { automationStatus, runAutomation } from '../lib/automation.js';
 import { mediaUpload, resourceUpload } from '../lib/upload.js';
 import { cloudinaryConfigured, cloudinaryPublicId, destroyFromCloudinary, uploadToCloudinary } from '../lib/cloudinary.js';
@@ -852,6 +852,12 @@ router.post('/outbox/test', requirePermission('email.send'), wrap(async (req, re
 router.get('/outbox', requirePermission('email.send'), wrap(async (_req, res) => {
   const rows = await db.select().from(emailOutbox).orderBy(desc(emailOutbox.createdAt)).limit(200);
   res.json({ data: rows, stats: await outboxStats() });
+}));
+
+router.post('/outbox/retry-failed', requirePermission('email.send'), wrap(async (req, res) => {
+  const result = await retryFailedEmails();
+  audit(req, 'email.retry_failed', 'outbox', '', `${result.sent}/${result.total}`);
+  res.json({ ok: true, ...result, stats: await outboxStats() });
 }));
 
 /* ------------------------------------------------------------------ *

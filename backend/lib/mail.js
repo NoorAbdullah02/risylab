@@ -29,23 +29,18 @@ function parseAddress(value) {
   return { name: process.env.BREVO_SENDER_NAME || 'RisyLab', email: text };
 }
 
-export async function sendMail({ to, subject, body, category = 'transactional' }) {
-  const mailId = id();
-  await db.insert(emailOutbox)
-    .values({ id: mailId, toEmail: to, subject, body, category, status: 'queued' })
-    ;
+async function deliverOutboxRow(row) {
   const status = mailerStatus();
 
   if (!status.configured) {
     await db.update(emailOutbox)
       .set({
         status: 'skipped',
-        attempts: 1,
+        attempts: (row.attempts || 0) + 1,
         error: 'No email provider configured. Set BREVO_API_KEY and MAIL_FROM, or RESEND_API_KEY, or SMTP_HOST, SMTP_USER, SMTP_PASS.',
       })
-      .where(eq(emailOutbox.id, mailId))
-      ;
-    return { id: mailId, sent: false, reason: 'no_provider' };
+      .where(eq(emailOutbox.id, row.id));
+    return { sent: false, reason: 'no_provider' };
   }
 
   try {
@@ -59,14 +54,14 @@ export async function sendMail({ to, subject, body, category = 'transactional' }
           'content-type': 'application/json',
           accept: 'application/json',
         },
-        body: JSON.stringify({ sender, to: [{ email: to }], subject, htmlContent: body }),
+        body: JSON.stringify({ sender, to: [{ email: row.toEmail }], subject: row.subject, htmlContent: row.body }),
       });
       if (!response.ok) throw new Error(`Brevo responded ${response.status}: ${await response.text()}`);
     } else if (status.provider === 'resend') {
       const response = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: status.from, to: [to], subject, html: body }),
+        body: JSON.stringify({ from: status.from, to: [row.toEmail], subject: row.subject, html: row.body }),
       });
       if (!response.ok) throw new Error(`Resend responded ${response.status}: ${await response.text()}`);
     } else {
@@ -78,21 +73,40 @@ export async function sendMail({ to, subject, body, category = 'transactional' }
         secure: port === 465,
         auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
       });
-      await transport.sendMail({ from: status.from, to, subject, html: body });
+      await transport.sendMail({ from: status.from, to: row.toEmail, subject: row.subject, html: row.body });
     }
     await db.update(emailOutbox)
-      .set({ status: 'sent', sentAt: sql`now()::text`, attempts: 1 })
-      .where(eq(emailOutbox.id, mailId))
-      ;
-    return { id: mailId, sent: true };
+      .set({ status: 'sent', sentAt: sql`now()::text`, attempts: (row.attempts || 0) + 1, error: '' })
+      .where(eq(emailOutbox.id, row.id));
+    return { id: row.id, sent: true };
   } catch (error) {
     await db.update(emailOutbox)
-      .set({ status: 'failed', error: String(error.message).slice(0, 500), attempts: 1 })
-      .where(eq(emailOutbox.id, mailId))
-      ;
+      .set({ status: 'failed', error: String(error.message).slice(0, 500), attempts: (row.attempts || 0) + 1 })
+      .where(eq(emailOutbox.id, row.id));
     console.error('[mail] send failed', error.message);
-    return { id: mailId, sent: false, reason: error.message };
+    return { id: row.id, sent: false, reason: error.message };
   }
+}
+
+export async function sendMail({ to, subject, body, category = 'transactional' }) {
+  const mailId = id();
+  await db.insert(emailOutbox)
+    .values({ id: mailId, toEmail: to, subject, body, category, status: 'queued' });
+  const row = { id: mailId, toEmail: to, subject, body, attempts: 0 };
+  const result = await deliverOutboxRow(row);
+  return { id: mailId, sent: result.sent, reason: result.reason };
+}
+
+export async function retryFailedEmails() {
+  const rows = await db.select().from(emailOutbox).where(eq(emailOutbox.status, 'failed'));
+  let sent = 0;
+  let failed = 0;
+  for (const row of rows) {
+    const result = await deliverOutboxRow(row);
+    if (result.sent) sent += 1;
+    else failed += 1;
+  }
+  return { total: rows.length, sent, failed };
 }
 
 export function emailTemplate(title, lines, action) {

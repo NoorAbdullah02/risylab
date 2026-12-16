@@ -10,6 +10,7 @@ import chatRoutes from './routes/chat.js';
 import { ensureStaffAccounts, ensureSuperAdmin, seed } from './seed.js';
 import { HttpError } from './lib/util.js';
 import { automationStatus, startAutomation } from './lib/automation.js';
+import { mailerStatus, retryFailedEmails } from './lib/mail.js';
 
 import authRoutes from './routes/auth.js';
 import adminRoutes from './routes/admin.js';
@@ -148,6 +149,11 @@ app.use((error, req, res, _next) => {
 const server = app.listen(PORT, HOST, () => {
   console.log(`[risylab] API on http://${HOST}:${PORT}`);
   startAutomation(10);
+  if (mailerStatus().configured) {
+    retryFailedEmails()
+      .then((r) => { if (r.total) console.log(`[mail] auto-retry: ${r.sent}/${r.total} sent`); })
+      .catch((e) => console.error('[mail] auto-retry failed', e.message));
+  }
   if (!seedResult.skipped) {
     console.log(`[risylab] database seeded (${seedResult.images} images copied)`);
     if (seedResult.generatedPassword) console.log('[risylab] admin password written to data/admin-credentials.txt');
