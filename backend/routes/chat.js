@@ -1,11 +1,11 @@
 import { Router } from 'express';
-import { and, asc, count, eq, gte, inArray } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, inArray } from 'drizzle-orm';
 import { rateLimit } from '../lib/auth.js';
 import { wrap, text } from '../lib/util.js';
 import { db, schema } from '../db/index.js';
 
 const router = Router();
-const { webinars, events, members, projects, publications } = schema;
+const { webinars, events, members, projects, publications, departments, agents, posts, resources, galleryItems } = schema;
 
 /**
  * The assistant answers from two sources:
@@ -52,21 +52,72 @@ const eventLine = (row) => {
   return `Next event: ${row.title} on ${when(row.startsAt)}. Details: /events/${row.slug}`;
 };
 
+const short = (value, limit = 120) => {
+  const text = String(value || '').replace(/\s+/g, ' ').trim();
+  return text.length <= limit ? text : text.slice(0, limit - 1).trim() + '…';
+};
+
 const counts = async () => {
-  const [m, p, pub, w, e] = await Promise.all([
+  const run = async (fn) => { try { return await fn(); } catch (error) { console.error('[chat]', error && error.message ? error.message : error); return [{ n: 0 }]; } };
+  const [m, p, pub, w, e, r, a, post, g, d] = await Promise.all([
     db.select({ n: count() }).from(members),
     db.select({ n: count() }).from(projects).where(eq(projects.publish, true)),
     db.select({ n: count() }).from(publications).where(eq(publications.publish, true)),
     db.select({ n: count() }).from(webinars).where(eq(webinars.publish, true)),
     db.select({ n: count() }).from(events).where(eq(events.publish, true)),
+    db.select({ n: count() }).from(resources).where(eq(resources.publish, true)),
+    db.select({ n: count() }).from(agents).where(eq(agents.published, true)),
+    db.select({ n: count() }).from(posts).where(eq(posts.status, 'published')),
+    db.select({ n: count() }).from(galleryItems),
+    db.select({ n: count() }).from(departments),
   ]);
-  return { members: m[0].n, projects: p[0].n, publications: pub[0].n, webinars: w[0].n, events: e[0].n };
+  return { members: m[0].n, projects: p[0].n, publications: pub[0].n, webinars: w[0].n, events: e[0].n, resources: r[0].n, agents: a[0].n, posts: post[0].n, gallery: g[0].n, departments: d[0].n };
 };
 
+const _factsCache = new Map();
 const facts = async (page = '') => {
+  const key = page || '';
+  const cached = _factsCache.get(key);
+  if (cached && Date.now() - cached.at < 60_000) return cached.value;
+  const value = await _buildFacts(page);
+  _factsCache.set(key, { at: Date.now(), value });
+  return value;
+};
+const _buildFacts = async (page = '') => { try {
   const { webinar, event } = await nextUp();
   const { email, phone } = site();
   const c = await counts();
+
+  const projectRows = await db.select({ title: projects.title, domain: projects.domain, status: projects.status, summary: projects.summary })
+    .from(projects).where(eq(projects.publish, true)).orderBy(asc(projects.sortOrder)).limit(40);
+  const publicationRows = await db.select({ title: publications.title, venue: publications.venue, publishedOn: publications.publishedOn, domain: publications.domain })
+    .from(publications).where(eq(publications.publish, true)).orderBy(asc(publications.sortOrder)).limit(40);
+  const eventRows = await db.select({ title: events.title, status: events.status, startsAt: events.startsAt, location: events.location })
+    .from(events).where(eq(events.publish, true)).orderBy(asc(events.startsAt)).limit(30);
+  const webinarRows = await db.select({ title: webinars.title, status: webinars.status, startsAt: webinars.startsAt, fee: webinars.fee })
+    .from(webinars).where(eq(webinars.publish, true)).orderBy(asc(webinars.startsAt)).limit(30);
+  const resourceRows = await db.select({ title: resources.title, category: resources.category, description: resources.description })
+    .from(resources).where(eq(resources.publish, true)).orderBy(asc(resources.createdAt)).limit(30);
+  const memberRows = await db.select({ name: members.fullName, category: members.category, position: members.position, institution: members.institution })
+    .from(members).orderBy(asc(members.fullName)).limit(60);
+  const departmentRows = await db.select({ name: departments.name }).from(departments).orderBy(asc(departments.name)).limit(40);
+  const agentRows = await db.select({ name: agents.name, description: agents.description, category: agents.category })
+    .from(agents).where(eq(agents.published, true)).limit(20);
+  const postRows = await db.select({ title: posts.title, type: posts.type, excerpt: posts.excerpt, publishedAt: posts.publishAt })
+    .from(posts).where(eq(posts.status, 'published')).orderBy(desc(posts.publishAt)).limit(20);
+
+  const list = (rows, fn) => rows.map(fn).filter(Boolean).join('\n');
+
+  const projectLines = list(projectRows, (r) => `- ${r.title}${r.domain ? ` (${r.domain})` : ''}${r.status ? ` [${r.status}]` : ''}${r.summary ? `: ${short(r.summary, 100)}` : ''}`);
+  const publicationLines = list(publicationRows, (r) => `- ${r.title}${r.venue ? ` — ${r.venue}` : ''}${r.publishedOn ? ` (${String(r.publishedOn).slice(0, 4)})` : ''}${r.domain ? ` [${r.domain}]` : ''}`);
+  const eventLines = list(eventRows, (r) => `- ${r.title}${r.startsAt ? ` on ${when(r.startsAt)}` : ''}${r.status ? ` [${r.status}]` : ''}${r.location ? ` @ ${r.location}` : ''}`);
+  const webinarLines = list(webinarRows, (r) => `- ${r.title}${r.startsAt ? ` on ${when(r.startsAt)}` : ''}${Number(r.fee || 0) > 0 ? ` (fee ৳${r.fee})` : ' (free)'}${r.status ? ` [${r.status}]` : ''}`);
+  const resourceLines = list(resourceRows, (r) => `- ${r.title}${r.category ? ` [${r.category}]` : ''}${r.description ? `: ${short(r.description, 80)}` : ''}`);
+  const memberLines = list(memberRows, (r) => `- ${r.name}${r.category ? ` (${r.category})` : ''}${r.position ? ` — ${r.position}` : ''}${r.institution ? `, ${r.institution}` : ''}`);
+  const departmentLines = departmentRows.map((r) => r.name).filter(Boolean).join(', ');
+  const agentLines = list(agentRows, (r) => `- ${r.name}${r.category ? ` [${r.category}]` : ''}${r.description ? `: ${short(r.description, 80)}` : ''}`);
+  const postLines = list(postRows, (r) => `- ${r.title}${r.type ? ` [${r.type}]` : ''}${r.publishedAt ? ` (${String(r.publishedAt).slice(0, 10)})` : ''}${r.excerpt ? `: ${short(r.excerpt, 90)}` : ''}`);
+
   const pageLine = page ? `The visitor is currently on: ${page}.` : '';
   return `
 RisyLab = Research and Innovation Society for Youth. A youth-led research organisation in Bangladesh.
@@ -75,23 +126,54 @@ Membership is free. Students, researchers, executives, volunteers and alumni can
 Weekly Research Hour: an online webinar every Saturday at 20:00 Asia/Dhaka for 60 minutes.
 ${webinarLine(webinar)}
 ${eventLine(event)}
-Numbers: ${c.members} members, ${c.projects} published projects, ${c.publications} publications, ${c.webinars} webinars, ${c.events} events.
+Numbers: ${c.members} members, ${c.projects} published projects, ${c.publications} publications, ${c.webinars} webinars, ${c.events} events, ${c.resources} resources, ${c.agents} AI agents, ${c.posts} posts, ${c.gallery} gallery items, ${c.departments} departments.
 Verification: every member card and certificate has a code that anyone can check at /verify.
 Contact: ${email}, WhatsApp ${phone}.
 Pages: /join, /webinars, /events, /members, /projects, /publications, /resources, /verify, /contact, /faq, /newsletter.
 ${pageLine}
+
+--- DEPARTMENTS ---
+${departmentLines || '(none)'}
+
+--- PUBLISHED PROJECTS ---
+${projectLines || '(none)'}
+
+--- PUBLICATIONS ---
+${publicationLines || '(none)'}
+
+--- EVENTS ---
+${eventLines || '(none)'}
+
+--- WEBINARS ---
+${webinarLines || '(none)'}
+
+--- RESOURCES ---
+${resourceLines || '(none)'}
+
+--- AI AGENTS ---
+${agentLines || '(none)'}
+
+--- POSTS (NEWS/BLOG) ---
+${postLines || '(none)'}
+
+--- MEMBERS (sample) ---
+${memberLines || '(none)'}
 `.trim();
+} catch (error) { console.error('[chat]', error && error.message ? error.message : error); return 'RisyLab data temporarily unavailable.'; }
 };
 
 const SYSTEM_PROMPT = async (page = '') => `You are the RisyLab website assistant. Answer in the language of the user (Bangla or English), short and friendly.
-Use only these facts:
+
+You have two kinds of knowledge:
+1. RisyLab data (below) — the source of truth for anything about RisyLab. Use it for members, projects, publications, events, webinars, resources, agents, posts, departments and counts. Never invent RisyLab-specific details (dates, prices, names, counts, titles). If a RisyLab fact is not in the data, say you do not know and point to /contact.
+2. Your own general knowledge — use it freely for general questions (science, technology, research methods, writing, etc.) that are not about RisyLab.
+
+RisyLab data:
 ${await facts(page)}
 Rules:
-- Never invent dates, prices, names or promises. Use the facts above for the next session.
 - For joining, explain that an admin approves the application, then point to /join.
 - For a document check, point to /verify.
-- For anything you do not know, say so and give /contact.
-- Keep answers under 80 words. Use at most two links. Write links as plain paths like /join.`;
+- Keep answers under 120 words. Use at most two links. Write links as plain paths like /join.`;
 
 const PROVIDERS = () => ({
   key: process.env.AI_API_KEY || process.env.OPENAI_API_KEY || process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY || '',
@@ -261,8 +343,8 @@ async function askModel(messages, page = '') {
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
       body: JSON.stringify({
         model,
-        temperature: 0.3,
-        max_tokens: 320,
+        temperature: 0.4,
+        max_tokens: 400,
         messages: [{ role: 'system', content: await SYSTEM_PROMPT(page) }, ...messages],
       }),
       signal: controller.signal,
@@ -308,7 +390,7 @@ router.post(
       const suggestions = rule ? (await rule.reply()).suggestions : DEFAULT_SUGGESTIONS;
       return res.json({ reply, suggestions, source: 'ai' });
     } catch (error) {
-      console.error('[chat]', error.message);
+      console.error('[chat]', error && error.message ? error.message : error);
       const answer = await fallback(message);
       return res.json({ ...answer, source: 'rules' });
     }
