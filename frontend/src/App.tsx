@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, Suspense, lazy } from 'react';
 import { RouterProvider, matches, useRouter } from './router';
 import { SiteHeader } from './components/SiteHeader';
 import { SiteFooter } from './components/SiteFooter';
@@ -8,8 +8,14 @@ import { ResearchAreasPage, ProjectsPage, ProjectPage, PublicationsPage, Publica
 import { WebinarsPage, WebinarPage, WebinarRegisterPage, EventsPage, EventPage, ResourcesPage, GalleryPage } from './pages/CommunityPages';
 import { PostsPage, PostPage } from './pages/ContentPages';
 import { ContactPage, JoinPage, FormPage, NewsletterConfirmPage, FaqPage, VerifyPage, SearchPage, LegalPage, NotFoundPage, ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage, BkashResultPage } from './pages/MiscPages';
-import { AdminApp } from './admin/AdminApp';
-import { ChatWidget } from './components/ChatWidget';
+const AdminApp = lazy(() => import('./admin/AdminApp').then((m) => ({ default: m.AdminApp })));
+const ChatWidget = lazy(() => import('./components/ChatWidget').then((m) => ({ default: m.ChatWidget })));
+
+const LazyFallback = () => (
+  <div className="flex min-h-[40vh] items-center justify-center">
+    <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+  </div>
+);
 
 /** Kept for the legacy Navbar/Footer components. */
 export type Page = 'home' | 'research' | 'team' | 'publication' | 'news';
@@ -130,7 +136,7 @@ const Shell: React.FC = () => {
   }, [path]);
 
   if (path.startsWith('/admin')) {
-    return <PageBoundary path={path}><AdminApp /></PageBoundary>;
+    return <PageBoundary path={path}><Suspense fallback={<LazyFallback />}><AdminApp /></Suspense></PageBoundary>;
   }
 
   return (
@@ -142,7 +148,7 @@ const Shell: React.FC = () => {
         </div>
       </main>
       <SiteFooter />
-      <ChatWidget />
+      <Suspense fallback={null}><ChatWidget /></Suspense>
     </div>
   );
 };

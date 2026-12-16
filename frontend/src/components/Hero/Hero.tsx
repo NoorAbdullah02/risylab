@@ -113,15 +113,15 @@ export const Hero: React.FC<HeroProps> = ({ onOpenVolunteerModal, nextWebinar, s
 
           <div className="mt-6 flex flex-wrap items-center gap-2.5">
             <button type="button" onClick={onOpenVolunteerModal}
-              className=" inline-flex items-center gap-1.5 rounded-full bg-brand-strong px-5 py-3 text-sm font-semibold text-white shadow-[0_14px_30px_-16px_rgba(59,110,168,0.95)] transition hover:-translate-y-0.5 hover:bg-brand">
+              className="inline-flex items-center gap-1.5 rounded-full bg-brand-strong px-5 py-3 text-sm font-semibold text-white shadow-[0_14px_30px_-16px_rgba(59,110,168,0.95)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand hover:shadow-[0_18px_36px_-16px_rgba(59,110,168,1)] active:scale-95">
               Join RisyLab <ArrowUpRight className="h-4 w-4" />
             </button>
             <Link to="/research-areas"
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white/85 px-5 py-3 text-sm font-semibold text-slate-800 backdrop-blur transition hover:border-brand/50 hover:bg-white dark:border-slate-600 dark:bg-slate-900/70 dark:text-slate-100">
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white/85 px-5 py-3 text-sm font-semibold text-slate-800 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/50 hover:bg-white hover:shadow-soft dark:border-slate-600 dark:bg-slate-900/70 dark:text-slate-100">
               Explore research
             </Link>
             <Link to="/webinars" className="inline-flex items-center gap-1.5 px-2 py-3 text-sm font-semibold text-slate-700 transition hover:text-brand-strong">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-300"><Play className="h-3 w-3" /></span>
+              <span className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-300 transition hover:border-brand hover:text-brand"><Play className="h-3 w-3" /></span>
               Weekly webinars
             </Link>
           </div>
