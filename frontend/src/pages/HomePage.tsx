@@ -90,6 +90,7 @@ export const HomePage: React.FC = () => {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Badge tone={webinar.status === 'registration_open' ? 'green' : 'brand'}>{webinar.status.replaceAll('_', ' ')}</Badge>
+                      {Number(webinar.fee) > 0 && <Badge tone="amber">Paid · ৳{webinar.fee}</Badge>}
                       <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand"><Clock className="h-3 w-3" /> <Countdown value={webinar.startsAt} className="text-[11px] font-semibold text-brand" /></span>
                     </div>
                     <h3 className="mt-1.5 truncate text-base font-bold text-slate-900 dark:text-white">{webinar.title}</h3>
@@ -101,6 +102,11 @@ export const HomePage: React.FC = () => {
                       Details and registration <ArrowUpRight className="h-3.5 w-3.5" />
                     </Link>
                   </div>
+                  {webinar.poster && (
+                    <div className="hidden h-20 w-28 shrink-0 overflow-hidden rounded-xl sm:block">
+                      <img src={webinar.poster} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                    </div>
+                  )}
                 </article>
               );
             })}
