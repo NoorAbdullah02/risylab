@@ -495,10 +495,11 @@ router.post('/webinars/:slug/register', rateLimit({ windowMs: 60 * 60_000, max: 
     return res.json({ ok: true, message: 'You are already registered. Check your email for the join link.', token: existing.token });
   }
 
-  const taken = await db
+  const takenRows = await db
     .select({ n: count() })
     .from(webinarRegistrations)
-    .where(and(eq(webinarRegistrations.webinarId, webinar.id), inArray(webinarRegistrations.status, ['registered', 'attended'])))[0].n;
+    .where(and(eq(webinarRegistrations.webinarId, webinar.id), inArray(webinarRegistrations.status, ['registered', 'attended'])));
+  const taken = takenRows[0]?.n ?? 0;
   const full = webinar.capacity > 0 && taken >= webinar.capacity;
   const token = randomToken(18);
   const member = req.user ? (await db.select({ id: members.id }).from(members).where(eq(members.userId, req.user.id)))[0] : null;
@@ -613,15 +614,14 @@ router.post('/events/:slug/register', rateLimit({ windowMs: 60 * 60_000, max: 15
   const existing = (await db
     .select()
     .from(eventRegistrations)
-    .where(and(eq(eventRegistrations.eventId, event.id), eq(eventRegistrations.email, mail)))
-    [0]);
+    .where(and(eq(eventRegistrations.eventId, event.id), eq(eventRegistrations.email, mail))))[0];
   if (existing) return res.json({ ok: true, message: 'You are already registered for this event.', ticket: existing.ticketCode });
 
-  const taken = (await db
+  const takenRows = await db
     .select({ n: count() })
     .from(eventRegistrations)
-    .where(and(eq(eventRegistrations.eventId, event.id), inArray(eventRegistrations.status, ['registered', 'attended'])))
-    [0].n);
+    .where(and(eq(eventRegistrations.eventId, event.id), inArray(eventRegistrations.status, ['registered', 'attended'])));
+  const taken = takenRows[0]?.n ?? 0;
   const full = event.capacity > 0 && taken >= event.capacity;
   const ticket = `RISY-TKT-${randomToken(9).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10)}`;
   const member = req.user ? (await db.select({ id: members.id }).from(members).where(eq(members.userId, req.user.id)))[0] : null;
@@ -887,12 +887,11 @@ router.post('/contact', rateLimit({ windowMs: 60 * 60_000, max: 5 }), wrap(async
 /* ----------------------------- verification --------------------------- */
 
 router.get('/verify/card/:token', wrap(async (req, res) => {
-  const row = await db
+  const row = (await db
     .select({ m: members, d: departments })
     .from(members)
     .leftJoin(departments, eq(departments.id, members.departmentId))
-    .where(or(eq(members.cardToken, req.params.token), eq(members.memberNo, req.params.token)))
-    [0];
+    .where(or(eq(members.cardToken, req.params.token), eq(members.memberNo, req.params.token))))[0];
   if (!row) return res.json({ valid: false, type: 'member', reason: 'No member card matches this code.' });
 
   const member = row.m;
@@ -926,8 +925,7 @@ router.get('/verify/certificate/:certNo', wrap(async (req, res) => {
   const cert = (await db
     .select()
     .from(certificates)
-    .where(or(eq(certificates.certNo, req.params.certNo), eq(certificates.token, req.params.certNo)))
-    [0]);
+    .where(or(eq(certificates.certNo, req.params.certNo), eq(certificates.token, req.params.certNo))))[0];
   if (!cert) return res.json({ valid: false, type: 'certificate', reason: 'No certificate matches this ID.' });
   const related = cert.eventId
     ? (await db.select({ title: events.title }).from(events).where(eq(events.id, cert.eventId)))[0]
@@ -1075,19 +1073,18 @@ router.post('/forms/:slug/submit', rateLimit({ windowMs: 60 * 60_000, max: 6, me
   const name = clean.full_name || clean.name || 'Applicant';
   const mail = String(clean.email || '').toLowerCase();
   if (form.onePerEmail && mail) {
-    const duplicate = await db
+    const duplicate = (await db
       .select({ id: formSubmissions.id })
       .from(formSubmissions)
-      .where(and(eq(formSubmissions.formId, form.id), eq(formSubmissions.applicantEmail, mail), sql`${formSubmissions.status} IN ('pending','under_review','approved')`))
-      [0];
+      .where(and(eq(formSubmissions.formId, form.id), eq(formSubmissions.applicantEmail, mail), sql`${formSubmissions.status} IN ('pending','under_review','approved')`)))[0];
     if (duplicate) throw conflict('You already submitted this form. We will contact you by email.');
   }
 
-  const submitted = (await db
+  const submittedRows = await db
     .select({ n: count() })
     .from(formSubmissions)
-    .where(and(eq(formSubmissions.formId, form.id), sql`${formSubmissions.status} != 'rejected'`))
-    [0].n);
+    .where(and(eq(formSubmissions.formId, form.id), sql`${formSubmissions.status} != 'rejected'`));
+  const submitted = submittedRows[0]?.n ?? 0;
   if (form.maxSubmissions > 0 && submitted >= form.maxSubmissions) throw bad('This form has reached its submission limit.');
 
   const member = req.user ? (await db.select({ id: members.id }).from(members).where(eq(members.userId, req.user.id)))[0] : null;
