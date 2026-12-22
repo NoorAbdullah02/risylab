@@ -355,7 +355,7 @@ export const PageHero: React.FC<{ eyebrow?: string; title: string; subtitle?: st
       <div className="dots-grid pointer-events-none absolute inset-0 -z-10 opacity-70" aria-hidden="true" />
       <Container className="relative">
         {eyebrow && (
-          <p className={`mb-3 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] ${violet ? 'text-[#6d28d9]' : 'text-brand-strong'}`}>
+          <p className={`mb-3 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] ${violet ? 'text-[#6d28d9] dark:text-violet-300' : 'text-brand-strong'}`}>
             <span className={`h-px w-5 ${violet ? 'bg-[#7c3aed]/60' : 'bg-brand/60'}`} /> {eyebrow}
           </p>
         )}
@@ -434,7 +434,7 @@ export const Empty: React.FC<{ title: string; hint?: string; children?: React.Re
       <Search className="h-5 w-5 text-slate-400 dark:text-slate-500" />
     </span>
     <p className="relative mt-4 text-base font-semibold text-slate-700 dark:text-slate-200">{title}</p>
-    {hint && <p className="relative mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-500 dark:text-slate-400">{hint}</p>}
+    {hint && <p className="relative mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400">{hint}</p>}
     {children && <div className="relative mt-5">{children}</div>}
   </div>
 );

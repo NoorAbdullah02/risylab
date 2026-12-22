@@ -329,7 +329,7 @@ export const AgentPage: React.FC<{ slug: string }> = ({ slug }) => {
                   <Badge tone={data.integrationStatus === 'connected' ? 'green' : 'gray'}>API: {pretty(data.integrationStatus)}</Badge>
                 </div>
                 <Prose className="mt-5" text={data.description} />
-                {data.docs && <div className="mt-6 rounded-xl border border-slate-200 bg-[#f9f5ec] p-4 text-sm dark:border-slate-800 dark:bg-slate-900"><p className="mb-1 text-xs font-bold uppercase tracking-widest text-slate-500">Documentation</p><p className="text-slate-700 dark:text-slate-200">{data.docs}</p></div>}
+                {data.docs && <div className="mt-6 rounded-xl border border-slate-200 bg-[#f9f5ec] p-4 text-sm dark:border-slate-800 dark:bg-slate-900"><p className="mb-1 text-xs font-bold uppercase tracking-widest text-slate-600">Documentation</p><p className="text-slate-700 dark:text-slate-200">{data.docs}</p></div>}
                 {data.docsUrl && <a href={data.docsUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#6d28d9] hover:underline dark:text-violet-300">Read the documentation <ExternalLink className="h-4 w-4" /></a>}
 
                 {data.versions?.length > 0 && (
@@ -339,7 +339,7 @@ export const AgentPage: React.FC<{ slug: string }> = ({ slug }) => {
                       {data.versions.map((version: any, index: number) => (
                         <li key={index} className="relative">
                           <span className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-[#7c3aed]" />
-                          <p className="text-sm font-semibold text-slate-900 dark:text-white">v{version.version} <span className="ml-2 text-xs font-normal text-slate-500">{formatDate(version.releasedOn)}</span></p>
+                          <p className="text-sm font-semibold text-slate-900 dark:text-white">v{version.version} <span className="ml-2 text-xs font-normal text-slate-600">{formatDate(version.releasedOn)}</span></p>
                           <p className="text-sm text-slate-600 dark:text-slate-300">{version.notes}</p>
                         </li>
                       ))}
@@ -351,20 +351,20 @@ export const AgentPage: React.FC<{ slug: string }> = ({ slug }) => {
           </div>
           <div className="space-y-4">
             <Card className="p-5">
-              <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Availability</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-slate-600">Availability</p>
               {operational && data.accessUrl ? (
                 <a href={data.accessUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex w-full items-center justify-center gap-1 rounded-xl bg-[#7c3aed] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#6d28d9]">Open agent <ArrowUpRight className="h-4 w-4" /></a>
               ) : (
                 <>
                   <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">There is no public interface for this agent yet.</p>
-                  <p className="mt-2 flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400"><ShieldCheck className="h-4 w-4" /> Status: {pretty(data?.status || 'planned')}</p>
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-400"><ShieldCheck className="h-4 w-4" /> Status: {pretty(data?.status || 'planned')}</p>
                 </>
               )}
             </Card>
             <Card className="p-5 text-sm">
-              <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Owner</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-slate-600">Owner</p>
               <p className="mt-2 text-slate-700 dark:text-slate-200">{data?.developer || '—'}</p>
-              <p className="text-xs text-slate-500">Maintainer: {data?.maintainer || '—'}</p>
+              <p className="text-xs text-slate-600">Maintainer: {data?.maintainer || '—'}</p>
             </Card>
             <ShareBar title={data?.name || 'RisyLab AI agent'} />
           </div>

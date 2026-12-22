@@ -59,14 +59,14 @@ export const PostPage: React.FC<{ slug: string; type: 'news' | 'blog' }> = ({ sl
       <PageHero eyebrow={data?.category || type} title={data?.title || 'Article'} subtitle={data?.excerpt} />
       <Section>
         <Container className="max-w-3xl">
-          <Link to={type === 'blog' ? '/blog' : '/news'} className="mb-6 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-brand">
+          <Link to={type === 'blog' ? '/blog' : '/news'} className="mb-6 inline-flex items-center gap-1 text-sm text-slate-600 hover:text-brand">
             <ArrowLeft className="h-4 w-4" /> Back to {type}
           </Link>
           {post.loading && <Loading />}
           {post.error && <ErrorBox message={post.error} />}
           {data && (
             <article>
-              <div className="mb-4 flex flex-wrap items-center gap-4 text-xs text-slate-500">
+              <div className="mb-4 flex flex-wrap items-center gap-4 text-xs text-slate-600">
                 <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" /> {formatDate(data.publishedAt)}</span>
                 {data.author && <span className="inline-flex items-center gap-1"><User className="h-3.5 w-3.5" /> {data.author}</span>}
               </div>

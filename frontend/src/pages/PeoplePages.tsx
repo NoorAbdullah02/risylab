@@ -200,12 +200,12 @@ export const MemberPage: React.FC<{ id: string }> = ({ id }) => {
                   {data.photo ? <img loading="lazy" decoding="async" src={data.photo} alt={data.name} className="aspect-[4/5] w-full object-cover object-top" /> : null}
                 </div>
                 <Card className="mt-4 p-5">
-                  <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Membership</p>
+                  <p className="text-xs font-bold uppercase tracking-widest text-slate-600">Membership</p>
                   <div className="mt-2 space-y-2 text-sm">
-                    <p className="flex items-center justify-between"><span className="text-slate-500">ID</span><span className="font-semibold">{data.memberNo}</span></p>
-                    <p className="flex items-center justify-between"><span className="text-slate-500">Category</span><Badge tone="gray">{categoryLabel[data.category] || data.category}</Badge></p>
-                    <p className="flex items-center justify-between"><span className="text-slate-500">Status</span><Badge tone={statusTone(data.status) as any}>{data.status}</Badge></p>
-                    <p className="flex items-center justify-between"><span className="text-slate-500">Joined</span><span className="font-semibold">{formatDate(data.joinedOn)}</span></p>
+                    <p className="flex items-center justify-between"><span className="text-slate-600">ID</span><span className="font-semibold">{data.memberNo}</span></p>
+                    <p className="flex items-center justify-between"><span className="text-slate-600">Category</span><Badge tone="gray">{categoryLabel[data.category] || data.category}</Badge></p>
+                    <p className="flex items-center justify-between"><span className="text-slate-600">Status</span><Badge tone={statusTone(data.status) as any}>{data.status}</Badge></p>
+                    <p className="flex items-center justify-between"><span className="text-slate-600">Joined</span><span className="font-semibold">{formatDate(data.joinedOn)}</span></p>
                   </div>
                   <Link to="/verify" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline">
                     <BadgeCheck className="h-3.5 w-3.5" /> Verify this membership
@@ -219,7 +219,7 @@ export const MemberPage: React.FC<{ id: string }> = ({ id }) => {
               <div>
                 <h2 className="text-2xl font-black text-slate-900 dark:text-white">{data.name}</h2>
                 <p className="text-brand">{data.position}</p>
-                <p className="mt-1 flex flex-wrap items-center gap-3 text-sm text-slate-500">
+                <p className="mt-1 flex flex-wrap items-center gap-3 text-sm text-slate-600">
                   {data.institution && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {data.institution}</span>}
                   {data.email && <a className="inline-flex items-center gap-1 text-brand hover:underline" href={`mailto:${data.email}`}><Mail className="h-3.5 w-3.5" /> {data.email}</a>}
                 </p>
@@ -229,12 +229,12 @@ export const MemberPage: React.FC<{ id: string }> = ({ id }) => {
                 {(data.skills?.length > 0 || data.interests?.length > 0) && (
                   <div className="mt-6 grid gap-5 sm:grid-cols-2">
                     {data.skills?.length > 0 && (
-                      <div><p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500">Skills</p>
+                      <div><p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-600">Skills</p>
                         <div className="flex flex-wrap gap-1.5">{data.skills.map((skill: string) => <span key={skill} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-200">{skill}</span>)}</div>
                       </div>
                     )}
                     {data.interests?.length > 0 && (
-                      <div><p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500">Research interests</p>
+                      <div><p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-600">Research interests</p>
                         <div className="flex flex-wrap gap-1.5">{data.interests.map((interest: string) => <span key={interest} className="rounded-full bg-blue-50 px-2.5 py-1 text-xs text-brand-strong dark:bg-blue-500/10 dark:text-blue-300">{interest}</span>)}</div>
                       </div>
                     )}
@@ -245,15 +245,15 @@ export const MemberPage: React.FC<{ id: string }> = ({ id }) => {
                   <div className="mt-8 grid gap-5 sm:grid-cols-2">
                     {data.teams?.length > 0 && (
                       <Card className="p-5">
-                        <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Teams</p>
+                        <p className="text-xs font-bold uppercase tracking-widest text-slate-600">Teams</p>
                         <ul className="mt-2 space-y-1 text-sm">
-                          {data.teams.map((team: any) => <li key={team.slug}><Link className="text-slate-700 hover:text-brand dark:text-slate-200" to="/teams">{team.name}</Link> <span className="text-xs text-slate-500">· {team.role}</span></li>)}
+                          {data.teams.map((team: any) => <li key={team.slug}><Link className="text-slate-700 hover:text-brand dark:text-slate-200" to="/teams">{team.name}</Link> <span className="text-xs text-slate-600">· {team.role}</span></li>)}
                         </ul>
                       </Card>
                     )}
                     {data.projects?.length > 0 && (
                       <Card className="p-5">
-                        <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Projects</p>
+                        <p className="text-xs font-bold uppercase tracking-widest text-slate-600">Projects</p>
                         <ul className="mt-2 space-y-1 text-sm">
                           {data.projects.map((project: any) => <li key={project.slug}><Link className="text-slate-700 hover:text-brand dark:text-slate-200" to={`/projects/${project.slug}`}>{project.title}</Link></li>)}
                         </ul>
@@ -311,7 +311,7 @@ export const TeamsPage: React.FC<{ leadership?: boolean }> = ({ leadership }) =>
                         </div>
                         <div className="min-w-0">
                           <p className="truncate text-[15px] font-semibold text-slate-900 transition group-hover:text-brand dark:text-white">{member.name}</p>
-                          <p className="truncate text-xs text-slate-500">{member.teamRole || member.position}</p>
+                          <p className="truncate text-xs text-slate-600">{member.teamRole || member.position}</p>
                         </div>
                       </Link>
                     </Card>
