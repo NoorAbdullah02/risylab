@@ -387,7 +387,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-600">
                   <span className={`h-1.5 w-1.5 rounded-full ${data.status === 'registration_open' ? 'bg-emerald-500' : 'bg-slate-400'}`} /> {pretty(data.status)}
                 </span>
-                {seriesName && <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-300">{seriesName}</span>}
+                {seriesName && <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-strong dark:text-blue-300">{seriesName}</span>}
               </div>
               <div className="mt-4 flex items-start justify-between gap-3">
                 <h1 className="max-w-2xl text-[2rem] font-black leading-[1.08] tracking-tight text-slate-900 sm:text-[2.7rem]">{data.title}</h1>
@@ -399,9 +399,9 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
               {data.topic && <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-slate-600">{data.topic}</p>}
 
               <div className="mt-6 flex flex-wrap items-center gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-2 text-slate-600"><CalendarDays className="h-3.5 w-3.5 text-blue-300" /> {formatDateTime(data.startsAt, { bd: true })}</span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-2 text-slate-600"><Clock className="h-3.5 w-3.5 text-blue-300" /> {data.durationMin} min</span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-2 text-slate-600"><Globe className="h-3.5 w-3.5 text-blue-300" /> {data.timezone || 'Asia/Dhaka'}</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-2 text-slate-600"><CalendarDays className="h-3.5 w-3.5 text-brand-strong dark:text-blue-300" /> {formatDateTime(data.startsAt, { bd: true })}</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-2 text-slate-600"><Clock className="h-3.5 w-3.5 text-brand-strong dark:text-blue-300" /> {data.durationMin} min</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-2 text-slate-600"><Globe className="h-3.5 w-3.5 text-brand-strong dark:text-blue-300" /> {data.timezone || 'Asia/Dhaka'}</span>
               </div>
 
               {!closed && (
@@ -419,7 +419,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
                 <img loading="lazy" decoding="async" src={data.poster} alt={data.title} className="aspect-[16/10] w-full rounded-2xl object-cover shadow-soft ring-1 ring-slate-200" />
               ) : (
                 <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-soft dark:border-slate-800 dark:bg-slate-900">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-blue-300">Upcoming session</p>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-brand-strong dark:text-blue-300">{['registration_open', 'upcoming'].includes(data.status) ? 'Upcoming session' : 'Session date'}</p>
                   <p className="mt-3 text-6xl font-black leading-none">
                     {startsAtDate ? String(startsAtDate.getUTCDate()).padStart(2, '0') : '—'}
                   </p>
@@ -429,7 +429,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
                       : 'Date to be announced'}
                   </p>
                   <div className="mt-5 flex items-center justify-center gap-2 border-t border-slate-200 pt-4 text-xs text-slate-500">
-                    <Clock className="h-3.5 w-3.5 text-blue-300" /> {data.timezone || 'Asia/Dhaka'} · free to join
+                    <Clock className="h-3.5 w-3.5 text-brand-strong dark:text-blue-300" /> {data.timezone || 'Asia/Dhaka'} · {Number(data.fee || 0) > 0 ? `৳${data.fee}` : 'free to join'}
                   </div>
                 </div>
               )}
@@ -497,7 +497,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
                 )}
 
                 {data.recordingUrl && (
-                  <a href={data.recordingUrl} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white">
+                  <a href={data.recordingUrl} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white dark:bg-slate-800 dark:ring-1 dark:ring-slate-500">
                     <PlayCircle className="h-4 w-4" /> Watch the recording
                   </a>
                 )}
@@ -512,7 +512,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
                   <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">
                     <Info className="h-3.5 w-3.5 text-brand" /> Key details
                   </p>
-                  <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${data.status === 'registration_open' ? 'text-emerald-600' : 'text-slate-500'}`}>
+                  <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${data.status === 'registration_open' ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500'}`}>
                     <span className={`h-1.5 w-1.5 rounded-full ${data.status === 'registration_open' ? 'bg-emerald-500' : 'bg-slate-400'}`} /> {pretty(data.status)}
                   </span>
                 </div>
