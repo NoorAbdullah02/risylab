@@ -194,9 +194,12 @@ export const ChatWidget: React.FC = () => {
   const [nudge, setNudge] = useState(false);
   const [typing, setTyping] = useState(false);
   const [atBottom, setAtBottom] = useState(false);
+  // True when the full bubble would cover real content: it shrinks to an edge tab.
+  const [docked, setDocked] = useState(false);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<any>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -214,6 +217,60 @@ export const ChatWidget: React.FC = () => {
       window.removeEventListener('resize', check);
     };
   }, []);
+
+  // The floating bubble must never sit on top of page content. Before it shows
+  // at full size, look at what is under the spot it would occupy. If any text,
+  // link, button or image is there, it docks as a slim tab on the right edge.
+  // It re-checks after scrolling stops, so it expands again over empty space.
+  useEffect(() => {
+    if (open || typing || atBottom) return;
+    let idle = 0;
+    const INTERACTIVE = 'a, button, input, textarea, select, summary, label, img, picture, video, canvas';
+    const TEXT_TAGS = new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'LI', 'DT', 'DD', 'SPAN', 'STRONG', 'EM', 'SMALL', 'BLOCKQUOTE', 'FIGCAPTION', 'TD', 'TH', 'CODE', 'PRE']);
+    const isContent = (node: Element) => {
+      if (node.matches(INTERACTIVE) || !!node.closest('a, button, label, summary')) return true;
+      if (TEXT_TAGS.has(node.tagName) && (node.textContent || '').trim()) return true;
+      // A plain div or dd that holds its own text (not only child elements).
+      return [...node.childNodes].some((child) => child.nodeType === 3 && (child.textContent || '').trim());
+    };
+    const check = () => {
+      idle = 0;
+      const wide = window.innerWidth >= 640;
+      const margin = wide ? 24 : 16;
+      const width = wide ? 140 : 58;
+      const height = 54;
+      const left = window.innerWidth - margin - width;
+      const top = window.innerHeight - margin - height;
+      let hit = false;
+      // Sample a grid across the full bubble footprint.
+      for (const fx of [0.12, 0.35, 0.6, 0.88]) {
+        for (const fy of [0.18, 0.5, 0.82]) {
+          const stack = document.elementsFromPoint(left + width * fx, top + height * fy);
+          if (stack.some((node) => !node.closest('.chat-launcher') && isContent(node))) { hit = true; break; }
+        }
+        if (hit) break;
+      }
+      setDocked(hit);
+    };
+    const onScroll = () => {
+      // Step aside while the page moves, then re-check once it settles.
+      setDocked(true);
+      window.clearTimeout(idle);
+      idle = window.setTimeout(check, 140);
+    };
+    check();
+    const timers = [window.setTimeout(check, 800), window.setTimeout(check, 2200)];
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    window.addEventListener('load', onScroll);
+    return () => {
+      window.clearTimeout(idle);
+      timers.forEach((timer) => window.clearTimeout(timer));
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('load', onScroll);
+    };
+  }, [open, typing, atBottom, path]);
 
   useEffect(() => {
     try { sessionStorage.setItem('risy-chat', JSON.stringify(messages.slice(-20))); } catch { /* private mode */ }
@@ -321,19 +378,36 @@ export const ChatWidget: React.FC = () => {
 
   return (
     <>
-      {!open && !typing && !atBottom && (
+      {!open && !typing && !atBottom && !docked && (
         <button
+          ref={launcherRef}
           type="button"
           onClick={toggle}
           aria-label="Ask RisyLab, the website assistant"
           title="Ask RisyLab"
-          className="group launcher fixed bottom-5 right-4 z-30 inline-flex items-center gap-2 rounded-full bg-brand-strong py-3 pl-3.5 pr-4 text-sm font-semibold text-white shadow-[0_18px_40px_-16px_rgba(37,99,235,0.7)] transition hover:-translate-y-0.5 hover:bg-brand sm:bottom-6 sm:right-6"
+          className="chat-launcher group launcher fixed bottom-5 right-4 z-30 inline-flex items-center gap-2 rounded-full bg-brand-strong py-3 pl-3.5 pr-4 text-sm font-semibold text-white shadow-[0_18px_40px_-16px_rgba(37,99,235,0.7)] transition hover:-translate-y-0.5 hover:bg-brand sm:bottom-6 sm:right-6"
         >
           <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-white/15">
             <MessageSquare className="h-4 w-4" />
             {nudge && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-brand" />}
           </span>
           <span className="hidden sm:inline">Ask RisyLab</span>
+        </button>
+      )}
+
+      {!open && !typing && !atBottom && docked && (
+        <button
+          ref={launcherRef}
+          type="button"
+          onClick={toggle}
+          aria-label="Ask RisyLab, the website assistant"
+          title="Ask RisyLab"
+          className="chat-launcher group launcher fixed bottom-5 right-0 z-30 inline-flex h-14 w-7 items-center justify-center rounded-l-2xl border border-r-0 border-white/25 bg-brand-strong text-white shadow-[0_14px_30px_-16px_rgba(37,99,235,0.85)] transition hover:w-8 hover:bg-brand sm:bottom-6"
+        >
+          <span className="relative flex h-6 w-6 items-center justify-center">
+            <MessageSquare className="h-4 w-4" />
+            {nudge && <span className="absolute right-0 top-0 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-brand" />}
+          </span>
         </button>
       )}
 
