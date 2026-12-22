@@ -123,23 +123,25 @@ export const ProjectPage: React.FC<{ slug: string }> = ({ slug }) => {
           {data && (
             <div className="grid gap-10 lg:grid-cols-[1.5fr_0.5fr]">
               <div>
-                {data.image && <img loading="lazy" decoding="async" src={data.image} alt={data.title} className="mb-6 max-h-96 w-full rounded-2xl border border-slate-200 object-cover dark:border-slate-800" />}
+                {data.image && <img loading="lazy" decoding="async" src={data.image} alt={data.title} className="mx-auto mb-6 block max-h-[640px] w-auto max-w-full rounded-2xl border border-slate-200 object-contain dark:border-slate-800" />}
                 <Prose text={data.description || data.summary} />
                 {data.gallery?.length > 0 && (
                   <div className="mt-6 grid grid-cols-2 gap-3">
                     {data.gallery.map((image: string) => <img loading="lazy" decoding="async" key={image} src={image} alt="" className="h-40 w-full rounded-xl object-cover" />)}
                   </div>
                 )}
-                <div className="mt-8">
-                  <p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500">Team</p>
-                  <div className="flex flex-wrap gap-2">
-                    {(data.members || []).map((member: any) => (
-                      <Link key={member.id} to={`/members/${member.id}`} className="rounded-full border border-slate-200 px-3 py-2 text-sm hover:border-brand hover:text-brand dark:border-slate-700">
-                        {member.name} <span className="text-xs text-slate-500">· {member.role}</span>
-                      </Link>
-                    ))}
+                {(data.members || []).length > 0 && (
+                  <div className="mt-8">
+                    <p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500">Team</p>
+                    <div className="flex flex-wrap gap-2">
+                      {(data.members || []).map((member: any) => (
+                        <Link key={member.id} to={`/members/${member.id}`} className="rounded-full border border-slate-200 px-3 py-2 text-sm hover:border-brand hover:text-brand dark:border-slate-700 dark:hover:text-blue-300">
+                          {member.name} <span className="text-xs text-slate-500">· {member.role}</span>
+                        </Link>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
               <div className="space-y-4">
                 <Card className="p-5">

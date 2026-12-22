@@ -416,7 +416,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
 
             <div className="relative">
               {data.poster ? (
-                <img loading="lazy" decoding="async" src={data.poster} alt={data.title} className="aspect-[16/10] w-full rounded-2xl object-cover shadow-soft ring-1 ring-slate-200" />
+                <img loading="lazy" decoding="async" src={data.poster} alt={data.title} className="aspect-[4/3] w-full rounded-2xl object-cover shadow-soft ring-1 ring-slate-200 dark:ring-slate-800" />
               ) : (
                 <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-soft dark:border-slate-800 dark:bg-slate-900">
                   <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-brand-strong dark:text-blue-300">{['registration_open', 'upcoming'].includes(data.status) ? 'Upcoming session' : 'Session date'}</p>
@@ -457,7 +457,6 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
                     Part of the <strong>{seriesInfo.name}</strong> series — every {['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][seriesInfo.weekday] || 'week'} at {formatClock(seriesInfo.startTime)} ({seriesInfo.timezone}).
                   </p>
                 )}
-                {data.poster && <img loading="lazy" decoding="async" src={data.poster} alt="" className="mt-4 max-h-72 w-full rounded-2xl border border-slate-200 object-cover dark:border-slate-800" />}
                 <Prose className="mt-5" text={data.description} />
 
                 {data.speakers?.length > 0 && (
@@ -848,7 +847,7 @@ export const EventPage: React.FC<{ slug: string }> = ({ slug }) => {
                   <Badge tone={tone(data.status) as any}>{pretty(data.status)}</Badge>
                   <span className="text-sm text-slate-500">{formatDateTime(data.startsAt, { bd: true })}</span>
                 </div>
-                {data.poster && <img loading="lazy" decoding="async" src={data.poster} alt="" className="mt-4 max-h-80 w-full rounded-2xl border border-slate-200 object-cover dark:border-slate-800" />}
+                {data.poster && <img loading="lazy" decoding="async" src={data.poster} alt="" className="mx-auto mt-4 block max-h-[560px] w-auto max-w-full rounded-2xl border border-slate-200 object-contain dark:border-slate-800" />}
                 <Prose className="mt-5" text={data.description} />
                 <div className="mt-6 grid gap-3 sm:grid-cols-3">
                   <Card className="p-4"><p className="text-xs uppercase tracking-wide text-slate-500">Where</p><p className="mt-1 text-sm font-semibold">{data.location || 'To be announced'}</p></Card>

@@ -211,7 +211,9 @@ export const MemberPage: React.FC<{ id: string }> = ({ id }) => {
                     <BadgeCheck className="h-3.5 w-3.5" /> Verify this membership
                   </Link>
                 </Card>
-                <ShareBar className="mt-4" title={`${data.name} — RisyLab`} />
+                <div className="mt-4 hidden lg:block">
+                  <ShareBar title={`${data.name} — RisyLab`} />
+                </div>
               </div>
 
               <div>
@@ -264,6 +266,9 @@ export const MemberPage: React.FC<{ id: string }> = ({ id }) => {
                   {data.social?.linkedin && <a href={data.social.linkedin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2.5 text-sm hover:border-brand hover:text-brand dark:border-slate-700"><Linkedin className="h-4 w-4" /> LinkedIn</a>}
                   {data.social?.github && <a href={data.social.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2.5 text-sm hover:border-brand hover:text-brand dark:border-slate-700"><Github className="h-4 w-4" /> GitHub</a>}
                   {data.social?.scholar && <a href={data.social.scholar} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2.5 text-sm hover:border-brand hover:text-brand dark:border-slate-700"><GraduationCap className="h-4 w-4" /> Scholar</a>}
+                </div>
+                <div className="mt-8 lg:hidden">
+                  <ShareBar title={`${data.name} — RisyLab`} />
                 </div>
               </div>
             </div>
