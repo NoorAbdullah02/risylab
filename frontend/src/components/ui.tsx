@@ -5,9 +5,11 @@ import { downloadIcs, parseStoredTime } from '../lib/ics';
 import { Link } from '../router';
 
 
-export const Container: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
-  <div className={`mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 ${className}`}>{children}</div>
-);
+export const Container: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => {
+  // A caller can narrow the container with a max-w-* class; do not let max-w-7xl win.
+  const narrow = className.split(/\s+/).some((name) => name.startsWith('max-w-') || name.includes(':max-w-'));
+  return <div className={`mx-auto w-full ${narrow ? '' : 'max-w-7xl'} px-4 sm:px-6 lg:px-8 ${className}`}>{children}</div>;
+};
 
 export const Section: React.FC<{ children: React.ReactNode; className?: string; id?: string }> = ({ children, className = '', id }) => (
   <section id={id} className={`py-14 sm:py-20 ${className}`}>{children}</section>
