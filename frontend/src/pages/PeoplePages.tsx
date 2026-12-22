@@ -112,7 +112,7 @@ export const MembersPage: React.FC = () => {
       <PageHero eyebrow="Directory" title="Members" subtitle="Researchers, executives, volunteers and alumni of RisyLab." />
       <Section>
         <Container>
-          <div className="mb-8 flex flex-col gap-3 rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-900/40 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mb-8 flex flex-col gap-3 rounded-2xl border border-slate-200/70 bg-[#f9f5ec] p-4 dark:border-slate-800 dark:bg-slate-900/40 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative w-full sm:max-w-xs">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
               <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, skill, institution"

@@ -274,7 +274,7 @@ export const PageHero: React.FC<{ eyebrow?: string; title: string; subtitle?: st
 }) => {
   const violet = accent === 'violet';
   return (
-    <header className={`relative isolate overflow-hidden border-b border-slate-200/70 pt-28 pb-14 sm:pt-32 sm:pb-16 ${violet ? 'bg-[linear-gradient(160deg,#f4f1ff_0%,#faf7f0_100%)] dark:bg-[linear-gradient(160deg,#1e1b2e_0%,#0f0d1a_100%)]' : 'bg-[linear-gradient(160deg,#f3f7fb_0%,#faf7f0_100%)] dark:bg-[linear-gradient(160deg,#0f172a_0%,#020617_100%)]'}`}>
+    <header className={`relative isolate overflow-hidden border-b border-slate-200/70 pt-24 pb-12 sm:pt-28 sm:pb-14 ${violet ? 'bg-[linear-gradient(160deg,#f4f1ff_0%,#faf7f0_100%)] dark:bg-[linear-gradient(160deg,#1e1b2e_0%,#0f0d1a_100%)]' : 'bg-[linear-gradient(160deg,#f3f7fb_0%,#faf7f0_100%)] dark:bg-[linear-gradient(160deg,#0f172a_0%,#020617_100%)]'}`}>
       <div className={`pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(120%_100%_at_100%_0%,${violet ? 'rgba(124,58,237,0.12)' : 'rgba(59,110,168,0.10)'},transparent_55%),radial-gradient(90%_90%_at_0%_100%,rgba(201,154,63,0.10),transparent_60%)]`} />
       <div className="dots-grid pointer-events-none absolute inset-0 -z-10 opacity-70" aria-hidden="true" />
       <Container className="relative">
@@ -283,7 +283,7 @@ export const PageHero: React.FC<{ eyebrow?: string; title: string; subtitle?: st
             <span className={`h-px w-5 ${violet ? 'bg-[#7c3aed]/60' : 'bg-brand/60'}`} /> {eyebrow}
           </p>
         )}
-        <h1 className="max-w-4xl text-[1.85rem] font-black leading-[1.08] tracking-tight text-slate-900 sm:text-4xl lg:text-[3.1rem] dark:text-white">
+        <h1 className="max-w-4xl text-[1.9rem] font-black leading-[1.08] tracking-tight text-slate-900 sm:text-4xl md:text-[2.75rem] lg:text-[3.1rem] dark:text-white">
           <span className="sr-only">{title}</span>
           <Kinetic key={title} text={title} />
         </h1>
@@ -352,7 +352,7 @@ export const ErrorBox: React.FC<{ message: string }> = ({ message }) => (
 );
 
 export const Empty: React.FC<{ title: string; hint?: string; children?: React.ReactNode }> = ({ title, hint, children }) => (
-  <div className="relative overflow-hidden rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-6 py-12 text-center dark:border-slate-800 dark:bg-slate-900/40">
+  <div className="relative overflow-hidden rounded-2xl border border-dashed border-slate-200 bg-[#f9f5ec] px-6 py-12 text-center dark:border-slate-800 dark:bg-slate-900/40">
     <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-brand/10 blur-2xl" aria-hidden="true" />
     <span className="relative mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700" aria-hidden="true">
       <Search className="h-5 w-5 text-slate-400 dark:text-slate-500" />

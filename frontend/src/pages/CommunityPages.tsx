@@ -270,7 +270,7 @@ export const WebinarsPage: React.FC = () => {
     <>
       <PageHero eyebrow="Programme" title="Weekly webinars" subtitle="A weekly research hour, plus guest sessions. Register once; the join link arrives by email." />
 
-      <div className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
+      <div className="border-b border-slate-200 bg-[#f9f5ec] dark:border-slate-800 dark:bg-slate-900/40">
         <Container className="grid gap-5 py-6 sm:grid-cols-3">
           {[
             ['Every Saturday', '20:00 Asia/Dhaka', CalendarDays],
@@ -325,7 +325,7 @@ export const WebinarsPage: React.FC = () => {
                         </span>
                         {series && <span className="truncate text-[11px] font-semibold text-brand">{series}</span>}
                       </div>
-                      <Link to={`/webinars/${webinar.slug}`} className="mt-1.5 block text-[17px] font-bold leading-snug text-slate-900 transition group-hover:text-brand dark:text-white">{webinar.title}</Link>
+                      <Link to={`/webinars/${webinar.slug}`} className="mt-1.5 block text-lg font-bold leading-snug text-slate-900 transition group-hover:text-brand dark:text-white sm:text-xl">{webinar.title}</Link>
                       {webinar.topic && <p className="mt-0.5 line-clamp-1 text-[13px] text-slate-600 dark:text-slate-300">{webinar.topic}</p>}
 
                       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-500">
@@ -508,7 +508,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
           <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
             {data && (
               <Card className="overflow-hidden">
-                <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/60">
+                <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-[#f9f5ec] px-4 py-3 dark:border-slate-800 dark:bg-slate-900/60">
                   <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">
                     <Info className="h-3.5 w-3.5 text-brand" /> Key details
                   </p>
@@ -518,7 +518,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
                 </div>
 
                 <div className="p-4">
-                  <div className="flex items-start gap-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-900/60">
+                  <div className="flex items-start gap-3 rounded-xl bg-[#f9f5ec] p-3 dark:bg-slate-900/60">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-brand shadow-sm dark:bg-slate-800"><CalendarDays className="h-4 w-4" /></span>
                     <div className="min-w-0">
                       <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Date and time</p>
@@ -710,7 +710,7 @@ export const WebinarRegisterPage: React.FC<{ slug: string }> = ({ slug }) => {
                       data.recordingUrl ? 'A recording link after the session.' : '',
                       'A reminder email one day before.',
                     ].filter(Boolean).map((item: string) => (
-                      <li key={item} className="flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-xs leading-relaxed dark:bg-slate-800/50">
+                      <li key={item} className="flex items-start gap-2 rounded-xl bg-[#f9f5ec] px-3 py-2.5 text-xs leading-relaxed dark:bg-slate-800/50">
                         <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20"><CheckCircle2 className="h-3 w-3" /></span>
                         {item}
                       </li>
@@ -807,7 +807,7 @@ export const EventsPage: React.FC<{ category?: string; title?: string }> = ({ ca
                     </div>
                   </div>
                   <div className="p-5">
-                    <h2 className="text-lg font-bold text-slate-900 transition group-hover:text-brand dark:text-white">{event.title}</h2>
+                    <h2 className="text-xl font-bold leading-snug text-slate-900 transition group-hover:text-brand dark:text-white">{event.title}</h2>
                     <p className="mt-2 flex flex-wrap gap-3 text-xs text-slate-500">
                       <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5 text-brand" /> {formatDateTime(event.startsAt, { bd: true })}</span>
                       {event.location && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {event.location}</span>}
@@ -900,7 +900,7 @@ export const ResourcesPage: React.FC = () => {
             {(resources.data?.data || []).map((resource) => (
               <Card key={resource.id} className="group flex flex-col p-5 transition hover:-translate-y-1 hover:border-brand/40 hover:shadow-soft-lg">
                 <Badge tone="gray">{resource.category}</Badge>
-                <h2 className="mt-2 font-bold text-slate-900 dark:text-white">{resource.title}</h2>
+                <h2 className="mt-2 text-[17px] font-bold leading-snug text-slate-900 dark:text-white">{resource.title}</h2>
                 <p className="mt-1 line-clamp-3 text-sm text-slate-600 dark:text-slate-300">{resource.description}</p>
                 <div className="mt-auto flex items-center justify-between pt-4 text-xs text-slate-500">
                   <span>{resource.size ? `${Math.round(resource.size / 1024)} kB` : 'Link'}</span>

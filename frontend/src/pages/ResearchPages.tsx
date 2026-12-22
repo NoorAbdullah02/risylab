@@ -91,7 +91,7 @@ export const ProjectsPage: React.FC = () => {
                       <Badge tone={statusTone(project.status) as any}>{pretty(project.status)}</Badge>
                       <span className="text-xs text-slate-500">{project.domain}</span>
                     </div>
-                    <h2 className="mt-3 text-lg font-bold text-slate-900 dark:text-white">{project.title}</h2>
+                    <h2 className="mt-3 text-xl font-bold leading-snug text-slate-900 dark:text-white">{project.title}</h2>
                     <p className="mt-2 line-clamp-3 text-sm text-slate-600 dark:text-slate-300">{project.summary}</p>
                     <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand">Open project <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5" /></span>
                   </div>
@@ -197,7 +197,7 @@ export const PublicationsPage: React.FC = () => {
                       <Badge tone="gray">{item.domain}</Badge>
                       <span className="text-xs text-slate-500">{formatDate(item.publishedOn)}</span>
                     </div>
-                    <Link to={`/publications/${item.slug}`} className="mt-2 block font-bold leading-snug text-slate-900 hover:text-brand dark:text-white">{item.title}</Link>
+                    <Link to={`/publications/${item.slug}`} className="mt-2 block text-[17px] font-bold leading-snug text-slate-900 hover:text-brand dark:text-white sm:text-lg">{item.title}</Link>
                     <p className="mt-1 text-sm text-slate-500">{item.venue}</p>
                     <div className="mt-3 flex flex-wrap gap-3 text-xs">
                       {item.doi && <span className="inline-flex items-center gap-1 text-slate-500"><FileText className="h-3.5 w-3.5" /> DOI: {item.doi}</span>}
@@ -239,7 +239,7 @@ export const PublicationPage: React.FC<{ slug: string }> = ({ slug }) => {
               <Prose text={data.abstract || 'The abstract is not available on this record. Use the publisher link to read the paper.'} />
               {data.authors && <p className="mt-5 text-sm text-slate-500">Authors: {data.authors}</p>}
               {data.citation && (
-                <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="mt-6 rounded-xl border border-slate-200 bg-[#f9f5ec] p-4 text-sm dark:border-slate-800 dark:bg-slate-900">
                   <p className="mb-1 text-xs font-bold uppercase tracking-widest text-slate-500">How to cite</p>
                   <p className="text-slate-700 dark:text-slate-200">{data.citation}</p>
                 </div>
@@ -327,7 +327,7 @@ export const AgentPage: React.FC<{ slug: string }> = ({ slug }) => {
                   <Badge tone={data.integrationStatus === 'connected' ? 'green' : 'gray'}>API: {pretty(data.integrationStatus)}</Badge>
                 </div>
                 <Prose className="mt-5" text={data.description} />
-                {data.docs && <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-800 dark:bg-slate-900"><p className="mb-1 text-xs font-bold uppercase tracking-widest text-slate-500">Documentation</p><p className="text-slate-700 dark:text-slate-200">{data.docs}</p></div>}
+                {data.docs && <div className="mt-6 rounded-xl border border-slate-200 bg-[#f9f5ec] p-4 text-sm dark:border-slate-800 dark:bg-slate-900"><p className="mb-1 text-xs font-bold uppercase tracking-widest text-slate-500">Documentation</p><p className="text-slate-700 dark:text-slate-200">{data.docs}</p></div>}
                 {data.docsUrl && <a href={data.docsUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#6d28d9] hover:underline dark:text-violet-300">Read the documentation <ExternalLink className="h-4 w-4" /></a>}
 
                 {data.versions?.length > 0 && (
