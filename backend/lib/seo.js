@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { db, schema } from '../db/index.js';
 
-const { projects, publications, webinars, events, agents, posts, settings } = schema;
+const { projects, publications, webinars, events, agents, posts, members, settings } = schema;
 
 /** Pages that always exist. Detail pages are added from the database below. */
 const STATIC_PATHS = [
@@ -48,7 +48,7 @@ seoRoutes.get('/sitemap.xml', async (req, res) => {
   const collectionDates = {};
   let siteDate = '';
   try {
-    const [projectRows, publicationRows, webinarRows, eventRows, agentRows, postRows, settingRows] = await Promise.all([
+    const [projectRows, publicationRows, webinarRows, eventRows, agentRows, postRows, memberRows, settingRows] = await Promise.all([
       db.select({ slug: projects.slug, updatedAt: projects.updatedAt }).from(projects).where(eq(projects.publish, true)),
       db.select({ slug: publications.slug, updatedAt: publications.updatedAt }).from(publications).where(eq(publications.publish, true)),
       db.select({ slug: webinars.slug, updatedAt: webinars.updatedAt }).from(webinars).where(and(eq(webinars.publish, true), sql`${webinars.status} != 'draft'`)),
@@ -56,6 +56,9 @@ seoRoutes.get('/sitemap.xml', async (req, res) => {
       db.select({ slug: agents.slug, updatedAt: agents.updatedAt }).from(agents).where(eq(agents.published, true)),
       db.select({ slug: posts.slug, type: posts.type, updatedAt: posts.updatedAt }).from(posts)
         .where(and(eq(posts.status, 'published'), sql`(${posts.publishAt} IS NULL OR ${posts.publishAt} <= now()::text)`)),
+      // Public member profiles: not hidden and shown on the members page.
+      db.select({ id: members.id, updatedAt: members.updatedAt }).from(members)
+        .where(and(eq(members.hidden, false), inArray(members.status, ['active', 'alumni']))),
       db.select({ updatedAt: settings.updatedAt }).from(settings),
     ]);
 
@@ -66,6 +69,7 @@ seoRoutes.get('/sitemap.xml', async (req, res) => {
     eventRows.forEach((row) => add(`/events/${row.slug}`, row.updatedAt));
     agentRows.forEach((row) => add(`/agents/${row.slug}`, row.updatedAt));
     postRows.forEach((row) => add(`/${row.type === 'blog' ? 'blog' : 'news'}/${row.slug}`, row.updatedAt));
+    memberRows.forEach((row) => add(`/members/${row.id}`, row.updatedAt));
 
     // Listing pages carry the newest date in their collection.
     collectionDates['/projects'] = latest(projectRows);
@@ -77,9 +81,10 @@ seoRoutes.get('/sitemap.xml', async (req, res) => {
     collectionDates['/agents'] = latest(agentRows);
     collectionDates['/news'] = latest(postRows);
     collectionDates['/blog'] = collectionDates['/news'];
+    collectionDates['/members'] = latest(memberRows);
 
     // Every other fixed page takes the newest update across the whole site.
-    siteDate = [latest(projectRows), latest(publicationRows), latest(webinarRows), latest(eventRows), latest(agentRows), latest(postRows), latest(settingRows)]
+    siteDate = [latest(projectRows), latest(publicationRows), latest(webinarRows), latest(eventRows), latest(agentRows), latest(postRows), latest(memberRows), latest(settingRows)]
       .sort()
       .pop() || '';
   } catch (error) {
