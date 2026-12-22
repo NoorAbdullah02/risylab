@@ -58,52 +58,54 @@ const LazyFallback = () => (
 /** Kept for the legacy Navbar/Footer components. */
 export type Page = 'home' | 'research' | 'team' | 'publication' | 'news';
 
-type Route = { pattern: string; title: string; render: (params: Record<string, string>) => React.ReactNode };
+type Route = { pattern: string; title: string; description?: string; render: (params: Record<string, string>) => React.ReactNode };
+
+const DEFAULT_DESCRIPTION = 'RisyLab is a youth-led research organisation in Bangladesh working on water, air, waste, materials and public health. Free membership, weekly webinars, projects and publications.';
 
 const routes: Route[] = [
   { pattern: '/', title: 'RisyLab — Research and Innovation Society for Youth', render: () => <HomePage /> },
-  { pattern: '/about', title: 'About', render: () => <AboutPage /> },
-  { pattern: '/mission', title: 'Mission and vision', render: () => <MissionPage /> },
-  { pattern: '/members', title: 'Members', render: () => <MembersPage /> },
+  { pattern: '/about', title: 'About', description: 'Who RisyLab is: a youth-led research organisation in Bangladesh.', render: () => <AboutPage /> },
+  { pattern: '/mission', title: 'Mission and vision', description: 'The mission, vision and values behind RisyLab.', render: () => <MissionPage /> },
+  { pattern: '/members', title: 'Members', description: 'Meet the RisyLab members: students, researchers and mentors across Bangladesh.', render: () => <MembersPage /> },
   { pattern: '/members/:id', title: 'Member profile', render: (params) => <MemberPage id={params.id} /> },
   { pattern: '/leadership', title: 'Leadership', render: () => <TeamsPage leadership /> },
   { pattern: '/teams', title: 'Teams', render: () => <TeamsPage /> },
   { pattern: '/departments', title: 'Departments', render: () => <TeamsPage /> },
 
-  { pattern: '/research', title: 'Research areas', render: () => <ResearchAreasPage /> },
-  { pattern: '/research-areas', title: 'Research areas', render: () => <ResearchAreasPage /> },
-  { pattern: '/projects', title: 'Projects', render: () => <ProjectsPage /> },
+  { pattern: '/research', title: 'Research areas', description: 'Research areas at RisyLab: water quality, air pollution, waste, materials and public health.', render: () => <ResearchAreasPage /> },
+  { pattern: '/research-areas', title: 'Research areas', description: 'Research areas at RisyLab: water quality, air pollution, waste, materials and public health.', render: () => <ResearchAreasPage /> },
+  { pattern: '/projects', title: 'Projects', description: 'Open and published research projects from RisyLab teams.', render: () => <ProjectsPage /> },
   { pattern: '/projects/:slug', title: 'Project', render: (params) => <ProjectPage slug={params.slug} /> },
-  { pattern: '/publications', title: 'Publications', render: () => <PublicationsPage /> },
-  { pattern: '/publication', title: 'Publications', render: () => <PublicationsPage /> },
+  { pattern: '/publications', title: 'Publications', description: 'Papers and reports published by RisyLab.', render: () => <PublicationsPage /> },
+  { pattern: '/publication', title: 'Publications', description: 'Papers and reports published by RisyLab.', render: () => <PublicationsPage /> },
   { pattern: '/publications/:slug', title: 'Publication', render: (params) => <PublicationPage slug={params.slug} /> },
-  { pattern: '/agents', title: 'AI agents', render: () => <AgentsPage /> },
+  { pattern: '/agents', title: 'AI agents', description: 'AI agents built by RisyLab for research, data checks and outreach.', render: () => <AgentsPage /> },
   { pattern: '/agents/:slug', title: 'AI agent', render: (params) => <AgentPage slug={params.slug} /> },
 
-  { pattern: '/webinars', title: 'Webinars', render: () => <WebinarsPage /> },
+  { pattern: '/webinars', title: 'Webinars', description: 'Free weekly research webinars and guest sessions from RisyLab. Register once; the join link arrives by email.', render: () => <WebinarsPage /> },
   { pattern: '/webinars/:slug/register', title: 'Register for a webinar', render: (params) => <WebinarRegisterPage slug={params.slug} /> },
   { pattern: '/webinars/:slug', title: 'Webinar', render: (params) => <WebinarPage slug={params.slug} /> },
-  { pattern: '/events', title: 'Events', render: () => <EventsPage /> },
+  { pattern: '/events', title: 'Events', description: 'Workshops, competitions and events from RisyLab.', render: () => <EventsPage /> },
   { pattern: '/events/:slug', title: 'Event', render: (params) => <EventPage slug={params.slug} /> },
   { pattern: '/workshops', title: 'Workshops', render: () => <EventsPage category="workshop" title="Workshops" /> },
   { pattern: '/competitions', title: 'Competitions', render: () => <EventsPage category="competition" title="Competitions" /> },
   { pattern: '/gallery', title: 'Gallery', render: () => <GalleryPage /> },
-  { pattern: '/resources', title: 'Resources', render: () => <ResourcesPage /> },
+  { pattern: '/resources', title: 'Resources', description: 'Guides, templates and tools for student researchers, free to use.', render: () => <ResourcesPage /> },
 
-  { pattern: '/news', title: 'News', render: () => <PostsPage type="news" eyebrow="Updates" title="News" subtitle="Announcements from RisyLab." /> },
+  { pattern: '/news', title: 'News', description: 'Announcements and updates from RisyLab.', render: () => <PostsPage type="news" eyebrow="Updates" title="News" subtitle="Announcements from RisyLab." /> },
   { pattern: '/news/:slug', title: 'News', render: (params) => <PostPage slug={params.slug} type="news" /> },
-  { pattern: '/blog', title: 'Blog', render: () => <PostsPage type="blog" eyebrow="Writing" title="Blog" subtitle="Field notes, methods and lessons from our teams." /> },
+  { pattern: '/blog', title: 'Blog', description: 'Field notes, methods and lessons from RisyLab teams.', render: () => <PostsPage type="blog" eyebrow="Writing" title="Blog" subtitle="Field notes, methods and lessons from our teams." /> },
   { pattern: '/blog/:slug', title: 'Blog', render: (params) => <PostPage slug={params.slug} type="blog" /> },
   { pattern: '/team', title: 'Teams', render: () => <TeamsPage /> },
 
-  { pattern: '/contact', title: 'Contact', render: () => <ContactPage /> },
-  { pattern: '/join', title: 'Join RisyLab', render: () => <JoinPage /> },
+  { pattern: '/contact', title: 'Contact', description: 'Contact the RisyLab team by email, WhatsApp or the contact form.', render: () => <ContactPage /> },
+  { pattern: '/join', title: 'Join RisyLab', description: 'Join RisyLab as a member. Membership is free and open to students and young researchers.', render: () => <JoinPage /> },
   { pattern: '/forms/:slug', title: 'Form', render: (params) => <FormPage slug={params.slug} /> },
   { pattern: '/newsletter/confirm', title: 'Newsletter', render: () => <NewsletterConfirmPage mode="confirm" /> },
   { pattern: '/newsletter/unsubscribe', title: 'Unsubscribe', render: () => <NewsletterConfirmPage mode="unsubscribe" /> },
-  { pattern: '/faq', title: 'FAQ', render: () => <FaqPage /> },
+  { pattern: '/faq', title: 'FAQ', description: 'Answers to common questions about membership, webinars and certificates.', render: () => <FaqPage /> },
   { pattern: '/search', title: 'Search', render: () => <SearchPage /> },
-  { pattern: '/verify', title: 'Verify a document', render: () => <VerifyPage /> },
+  { pattern: '/verify', title: 'Verify a document', description: 'Check a RisyLab member card or certificate by its code.', render: () => <VerifyPage /> },
   { pattern: '/forgot-password', title: 'Forgot password', render: () => <ForgotPasswordPage /> },
   { pattern: '/reset-password', title: 'Reset password', render: () => <ResetPasswordPage /> },
   { pattern: '/verify-email', title: 'Verify email', render: () => <VerifyEmailPage /> },
@@ -138,6 +140,28 @@ class PageBoundary extends React.Component<{ children: React.ReactNode; path: st
   }
 }
 
+/** Writes a meta tag, adding it when the page does not have one yet. */
+function setMeta(attr: 'name' | 'property', key: string, content: string) {
+  let tag = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
+  if (!tag) {
+    tag = document.createElement('meta');
+    tag.setAttribute(attr, key);
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute('content', content);
+}
+
+/** Points the canonical link at the current address, for search engines. */
+function setCanonical(href: string) {
+  let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = 'canonical';
+    document.head.appendChild(link);
+  }
+  link.href = href;
+}
+
 function resolve(path: string) {
   for (const route of routes) {
     const params = matches(route.pattern, path);
@@ -152,8 +176,18 @@ const Shell: React.FC = () => {
   const title = path.startsWith('/admin') ? 'Admin dashboard' : found ? found.route.title : 'Page not found';
 
   useEffect(() => {
-    document.title = title === 'RisyLab — Research and Innovation Society for Youth' ? title : `${title} · RisyLab`;
-  }, [title]);
+    const fullTitle = title === 'RisyLab — Research and Innovation Society for Youth' ? title : `${title} · RisyLab`;
+    document.title = fullTitle;
+    if (path.startsWith('/admin')) return;
+    const description = found?.route.description || DEFAULT_DESCRIPTION;
+    const url = `${window.location.origin}${path}`;
+    setMeta('name', 'description', description);
+    setMeta('property', 'og:title', fullTitle);
+    setMeta('property', 'og:description', description);
+    setMeta('property', 'og:url', url);
+    setCanonical(url);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [title, path]);
 
   useEffect(() => {
     if (path.startsWith('/admin')) return;
@@ -179,8 +213,9 @@ const Shell: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-slate-900 selection:bg-brand selection:text-white dark:bg-slate-950 dark:text-slate-100">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-brand-strong focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">Skip to content</a>
       <SiteHeader />
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         <div key={path} className="page-enter">
           <PageBoundary path={path}>
             <Suspense fallback={<LazyFallback />}>

@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { migrateDatabase, ROOT, STORAGE_DIR } from './db/index.js';
 import { loadUser, csrfCheck } from './lib/auth.js';
 import chatRoutes from './routes/chat.js';
+import { seoRoutes } from './lib/seo.js';
 import { ensureStaffAccounts, ensureSuperAdmin, seed } from './seed.js';
 import { HttpError } from './lib/util.js';
 import { automationStatus, startAutomation } from './lib/automation.js';
@@ -119,6 +120,8 @@ app.get('/api/health', (_req, res) => {
     mediaProvider: process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET ? 'cloudinary' : 'local',
   });
 });
+
+app.use(seoRoutes);
 
 app.use('/api/auth', authRoutes);
 app.use('/api', chatRoutes);
