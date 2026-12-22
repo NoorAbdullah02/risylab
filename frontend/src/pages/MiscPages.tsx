@@ -381,11 +381,11 @@ export const JoinPage: React.FC = () => {
             <img src={photo} alt="A RisyLab researcher working in the laboratory" width={1600} height={900}
               loading="eager" decoding="async" fetchPriority="high"
               className="h-52 w-full object-cover object-center sm:h-64 lg:h-80" />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/55 to-slate-950/10" />
             <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-4 sm:p-6">
               <div className="max-w-lg text-white">
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-blue-300 sm:text-[11px]">Applications open</p>
-                <p className="mt-1 text-base font-black leading-snug drop-shadow sm:text-xl">Work on real research with a team that replies.</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-blue-200 sm:text-[11px]">Applications open</p>
+                <p className="mt-1 text-base font-black leading-snug drop-shadow-[0_2px_8px_rgba(2,6,23,0.65)] sm:text-xl">Work on real research with a team that replies.</p>
               </div>
               {photoCredit && <span className="text-[11px] text-white/70">{photoCredit}</span>}
             </div>

@@ -52,12 +52,16 @@ const StatTile: React.FC<{
       style={{ ['--i' as string]: index } as React.CSSProperties}
       className="spotlight rounded-2xl border border-slate-200/70 bg-white/80 p-4 transition hover:-translate-y-1 hover:border-brand/40 hover:shadow-soft dark:border-slate-800 dark:bg-slate-900/70"
     >
-      <Link to={to} className="group block">
-        <Icon className="h-4 w-4 text-brand transition-transform duration-300 group-hover:scale-110" />
-        <p className="mt-3 text-3xl font-black tabular-nums text-slate-900 dark:text-white">
-          {numeric ? <CountUp value={value as number} /> : value}
-        </p>
-        <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">{label}</p>
+      <Link to={to} className="group flex items-center gap-3 sm:block">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand sm:h-auto sm:w-auto sm:bg-transparent">
+          <Icon className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-2xl font-black leading-none tabular-nums text-slate-900 sm:mt-3 sm:text-3xl dark:text-white">
+            {numeric ? <CountUp value={value as number} /> : value}
+          </p>
+          <p className="mt-1 text-[11px] font-bold uppercase leading-snug tracking-[0.14em] text-slate-500 dark:text-slate-400">{label}</p>
+        </div>
       </Link>
     </div>
   );
@@ -181,7 +185,7 @@ export const HomePage: React.FC = () => {
               <p className="relative mt-3.5 max-w-md text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
                 Every number below comes from work our members did: papers, projects and people.
               </p>
-              <div className="relative mt-7 grid grid-cols-3 gap-3">
+              <div className="relative mt-7 grid gap-3 sm:grid-cols-3">
                 {stats.map(({ icon: Icon, value, label, to }, index) => (
                   <StatTile key={label} to={to} icon={Icon} value={value} label={label} index={index} />
                 ))}

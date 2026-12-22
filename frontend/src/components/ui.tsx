@@ -171,37 +171,81 @@ export const Marquee: React.FC<{
 );
 
 /** Floating "back to top" control with a scroll-progress ring. Sits on the
- *  left so it never collides with the assistant bubble on the right. The ring
- *  is written straight to the DOM, so scrolling costs no re-render. */
+ *  left so it never collides with the assistant bubble on the right. It only
+ *  appears when its round footprint is free of page content, so on phones it
+ *  stays out of the way and the footer button remains the way back up. The
+ *  ring is written straight to the DOM, so scrolling costs no re-render. */
 export const BackToTop: React.FC = () => {
-  const [show, setShow] = React.useState(false);
+  const [visible, setVisible] = React.useState(false);
   const ringRef = React.useRef<SVGCircleElement>(null);
+  const buttonRef = React.useRef<HTMLButtonElement>(null);
 
   React.useEffect(() => {
     const circumference = 2 * Math.PI * 18;
+    const INTERACTIVE = 'a, button, input, textarea, select, summary, label, img, picture, video, canvas';
+    const TEXT_TAGS = new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'LI', 'DT', 'DD', 'SPAN', 'STRONG', 'EM', 'SMALL', 'BLOCKQUOTE', 'FIGCAPTION', 'TD', 'TH', 'CODE', 'PRE']);
+    const isContent = (node: Element) => {
+      if (node.matches(INTERACTIVE) || !!node.closest('a, button, label, summary')) return true;
+      if (TEXT_TAGS.has(node.tagName) && (node.textContent || '').trim()) return true;
+      return [...node.childNodes].some((child) => child.nodeType === 3 && (child.textContent || '').trim());
+    };
     let frame = 0;
-    const update = () => {
-      frame = 0;
+    let settle = 0;
+
+    // The full button sits at left-4 / bottom-5 and is 48px wide. Look at what
+    // is under that spot; if any text, link, button or image is there, stay hidden.
+    const spotIsFree = () => {
+      const size = 48;
+      const left = 16;
+      const top = window.innerHeight - 20 - size;
+      for (const fx of [0.15, 0.4, 0.65, 0.9]) {
+        for (const fy of [0.15, 0.5, 0.85]) {
+          const stack = document.elementsFromPoint(left + size * fx, top + size * fy);
+          if (stack.some((node) => !(buttonRef.current && buttonRef.current.contains(node)) && isContent(node))) return false;
+        }
+      }
+      return true;
+    };
+
+    const drawRing = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
       if (ringRef.current) ringRef.current.style.strokeDashoffset = String(circumference * (1 - ratio));
+      return max;
+    };
+
+    const check = () => {
+      settle = 0;
+      const max = drawRing();
       // Hide near the bottom: the footer carries its own control, and a fixed
       // button would sit on top of the footer text.
       const atBottom = max - window.scrollY < 260;
-      setShow(window.scrollY > 700 && !atBottom);
+      const eligible = window.scrollY > 700 && !atBottom;
+      setVisible(eligible && spotIsFree());
     };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
+
+    const onScroll = () => {
+      // Hide while the page moves, then show again once it stops on a clear spot.
+      setVisible(false);
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; drawRing(); });
+      window.clearTimeout(settle);
+      settle = window.setTimeout(check, 140);
+    };
+
+    check();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
+    window.addEventListener('load', onScroll);
     return () => {
+      window.clearTimeout(settle);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      window.removeEventListener('load', onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
   }, []);
 
-  if (!show) return null;
+  if (!visible) return null;
 
   const toTop = () => {
     const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -210,6 +254,7 @@ export const BackToTop: React.FC = () => {
 
   return (
     <button
+      ref={buttonRef}
       type="button"
       onClick={toTop}
       aria-label="Back to top"
