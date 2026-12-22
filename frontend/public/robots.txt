@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Admin area is not for crawlers.
+Disallow: /admin

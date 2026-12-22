@@ -25,5 +25,16 @@ export default defineConfig(() => ({
     outDir: 'dist',
     sourcemap: false,
     chunkSizeWarningLimit: 800,
+    rollupOptions: {
+      output: {
+        // Framework and animation code change far less often than pages, so
+        // they get their own long-lived cache entries.
+        manualChunks: {
+          react: ['react', 'react-dom'],
+          motion: ['motion/react', 'motion-dom'],
+          icons: ['lucide-react'],
+        },
+      },
+    },
   },
 }));

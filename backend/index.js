@@ -130,7 +130,16 @@ app.use('/api', (_req, res) => res.status(404).json({ error: 'API route not foun
 // Production: serve the built frontend from the same origin.
 const dist = join(ROOT, 'frontend', 'dist');
 if (existsSync(dist)) {
-  app.use(express.static(dist, { maxAge: '1h', index: false }));
+  app.use(express.static(dist, {
+    maxAge: '1h',
+    index: false,
+    // Hashed files never change, so they can stay cached for a year. Fonts keep
+    // fixed names, so they get a month instead.
+    setHeaders: (res, filePath) => {
+      if (filePath.includes(`${join(dist, 'assets')}`)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      else if (filePath.includes(`${join(dist, 'fonts')}`)) res.setHeader('Cache-Control', 'public, max-age=2592000');
+    },
+  }));
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api/') || req.path.startsWith('/media/')) return next();
     res.set('Cache-Control', 'no-cache');
