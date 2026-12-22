@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { appendFile, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { and, asc, count, desc, eq, gte, inArray } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, inArray, lt } from 'drizzle-orm';
 import { rateLimit, requireAuth, requirePermission } from '../lib/auth.js';
 import { wrap, text } from '../lib/util.js';
 import { db, schema, DATA_DIR } from '../db/index.js';
@@ -123,10 +123,19 @@ const _buildFacts = async () => { try {
     .from(projects).where(eq(projects.publish, true)).orderBy(asc(projects.sortOrder)).limit(15);
   const publicationRows = await db.select({ title: publications.title, venue: publications.venue, publishedOn: publications.publishedOn, domain: publications.domain })
     .from(publications).where(eq(publications.publish, true)).orderBy(asc(publications.sortOrder)).limit(15);
-  const eventRows = await db.select({ title: events.title, status: events.status, startsAt: events.startsAt, location: events.location })
-    .from(events).where(eq(events.publish, true)).orderBy(asc(events.startsAt)).limit(10);
-  const webinarRows = await db.select({ title: webinars.title, status: webinars.status, startsAt: webinars.startsAt, fee: webinars.fee })
-    .from(webinars).where(eq(webinars.publish, true)).orderBy(asc(webinars.startsAt)).limit(10);
+  const nowIso = new Date().toISOString().slice(0, 19).replace('T', ' ');
+  const eventFields = { title: events.title, status: events.status, startsAt: events.startsAt, location: events.location };
+  const eventUpcoming = await db.select(eventFields).from(events)
+    .where(and(eq(events.publish, true), gte(events.startsAt, nowIso))).orderBy(asc(events.startsAt)).limit(8);
+  const eventPast = await db.select(eventFields).from(events)
+    .where(and(eq(events.publish, true), lt(events.startsAt, nowIso))).orderBy(desc(events.startsAt)).limit(4);
+  const eventRows = [...eventUpcoming, ...eventPast];
+  const webinarFields = { title: webinars.title, status: webinars.status, startsAt: webinars.startsAt, fee: webinars.fee };
+  const webinarUpcoming = await db.select(webinarFields).from(webinars)
+    .where(and(eq(webinars.publish, true), gte(webinars.startsAt, nowIso))).orderBy(asc(webinars.startsAt)).limit(8);
+  const webinarPast = await db.select(webinarFields).from(webinars)
+    .where(and(eq(webinars.publish, true), lt(webinars.startsAt, nowIso))).orderBy(desc(webinars.startsAt)).limit(4);
+  const webinarRows = [...webinarUpcoming, ...webinarPast];
   const resourceRows = await db.select({ title: resources.title, category: resources.category, description: resources.description })
     .from(resources).where(eq(resources.publish, true)).orderBy(asc(resources.createdAt)).limit(10);
   const memberRows = await db.select({ name: members.fullName, category: members.category, position: members.position, institution: members.institution })
@@ -252,6 +261,27 @@ const RULES = [
     }),
   },
   {
+    match: /\b(list|show|see|all|who)\b.*\b(members|team)\b|সদস্য তালিকা/i,
+    reply: async () => {
+      try {
+        const rows = await db.select({ name: members.fullName, position: members.position, institution: members.institution })
+          .from(members)
+          .where(and(inArray(members.status, ['active', 'alumni']), eq(members.hidden, false)))
+          .orderBy(asc(members.fullName)).limit(8);
+        const lines = rows.map((r) => `- ${r.name}${r.position ? ` — ${r.position}` : ''}${r.institution ? `, ${r.institution}` : ''}`).join('\n');
+        return {
+          reply: `Some of our members:\n${lines || '(none yet)'}\n\nAll members: /members`,
+          suggestions: chips(['How do I join?', 'How do I join RisyLab?']),
+        };
+      } catch {
+        return {
+          reply: 'See the member list on /members.\n\nTo join: /join',
+          suggestions: chips(['How do I join?', 'How do I join RisyLab?']),
+        };
+      }
+    },
+  },
+  {
     match: /(join|apply|application|membership|member|fee|free|সদস্য|জয়েন|যোগ|ফি)/i,
     reply: () => ({
       reply: `Membership is free.\n\n1. Fill the form on /join.\n2. An admin reviews it.\n3. After approval you get a member ID and a verifiable card.\n\nYou are not a member until the admin approves.`,
@@ -298,11 +328,26 @@ const RULES = [
     },
   },
   {
-    match: /(research|project|publication|paper|গবেষণা|প্রকল্প)/i,
-    reply: () => ({
-      reply: 'Our work covers water, air, waste, materials and public health.\n\nResearch areas: /research-areas\nProjects: /projects\nPublications: /publications',
-      suggestions: chips(['See projects', 'Show me the projects'], ['See publications', 'Show me the publications']),
-    }),
+    match: /(research|project|publication|paper|গবেষণা|প্রকল্প|প্রকাশনা)/i,
+    reply: async () => {
+      try {
+        const [proj, pubs] = await Promise.all([
+          db.select({ title: projects.title }).from(projects).where(eq(projects.publish, true)).orderBy(asc(projects.sortOrder)).limit(5),
+          db.select({ title: publications.title }).from(publications).where(eq(publications.publish, true)).orderBy(asc(publications.sortOrder)).limit(5),
+        ]);
+        const pLines = proj.map((r) => `- ${r.title}`).join('\n');
+        const pubLines = pubs.map((r) => `- ${r.title}`).join('\n');
+        return {
+          reply: `Projects:\n${pLines || '(none yet)'}\n\nPublications:\n${pubLines || '(none yet)'}\n\nMore: /projects and /publications`,
+          suggestions: chips(['See projects', 'Show me the projects'], ['See publications', 'Show me the publications']),
+        };
+      } catch {
+        return {
+          reply: 'Our work covers water, air, waste, materials and public health.\n\nResearch areas: /research-areas\nProjects: /projects\nPublications: /publications',
+          suggestions: chips(['See projects', 'Show me the projects'], ['See publications', 'Show me the publications']),
+        };
+      }
+    },
   },
   {
     match: /(resource|download|template|guide|রিসোর্স)/i,
