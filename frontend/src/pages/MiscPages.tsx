@@ -49,7 +49,7 @@ export const ContactPage: React.FC = () => {
     }
   };
 
-  const fieldClass = 'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 dark:border-slate-700 dark:bg-slate-900 dark:text-white';
+  const fieldClass = 'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 dark:border-slate-500 dark:bg-slate-900 dark:text-white';
 
   return (
     <>
@@ -125,7 +125,7 @@ export const ContactPage: React.FC = () => {
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {['Membership', 'Research collaboration', 'Webinar', 'Certificate'].map((topic) => (
                           <button key={topic} type="button" onClick={() => setForm({ ...form, subject: topic })}
-                            className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition ${form.subject === topic ? 'border-brand bg-brand-strong text-white' : 'border-slate-200 text-slate-600 hover:border-brand/50 hover:text-brand dark:border-slate-700 dark:text-slate-300'}`}>
+                            className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition ${form.subject === topic ? 'border-brand bg-brand-strong text-white' : 'border-slate-200 text-slate-600 hover:border-brand/50 hover:text-brand dark:border-slate-500 dark:text-slate-300'}`}>
                             {topic}
                           </button>
                         ))}
@@ -253,21 +253,21 @@ const PhotoField: React.FC<{ value: string; onChange: (value: string) => void }>
         onChange={(event) => { take(event.target.files?.[0]); event.target.value = ''; }} />
 
       {value ? (
-        <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-[#f9f5ec] p-3 dark:border-slate-700 dark:bg-slate-900/50">
+        <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-[#f9f5ec] p-3 dark:border-slate-500 dark:bg-slate-900/50">
           <img loading="lazy" decoding="async" src={value} alt="Your photo" className="h-16 w-16 rounded-lg object-cover ring-1 ring-black/5" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">Photo added</p>
             <p className="text-[11px] text-slate-500">It is resized before sending, so the form stays quick.</p>
           </div>
-          <button type="button" onClick={() => inputRef.current?.click()} className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:border-brand hover:text-brand dark:border-slate-700" aria-label="Change photo"><Camera className="h-4 w-4" /></button>
-          <button type="button" onClick={() => onChange('')} className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:border-red-300 hover:text-red-600 dark:border-slate-700" aria-label="Remove photo"><Trash2 className="h-4 w-4" /></button>
+          <button type="button" onClick={() => inputRef.current?.click()} className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:border-brand hover:text-brand dark:border-slate-500" aria-label="Change photo"><Camera className="h-4 w-4" /></button>
+          <button type="button" onClick={() => onChange('')} className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:border-red-300 hover:text-red-600 dark:border-slate-500" aria-label="Remove photo"><Trash2 className="h-4 w-4" /></button>
         </div>
       ) : (
         <button type="button" onClick={() => inputRef.current?.click()}
           onDragOver={(event) => { event.preventDefault(); setOver(true); }}
           onDragLeave={() => setOver(false)}
           onDrop={(event) => { event.preventDefault(); setOver(false); take(event.dataTransfer.files?.[0]); }}
-          className={`flex w-full items-center gap-3 rounded-xl border-2 border-dashed px-4 py-4 text-left transition ${over ? 'border-brand bg-brand/5' : 'border-slate-200 hover:border-brand/50 hover:bg-[#f9f5ec] dark:border-slate-700 dark:hover:bg-slate-900/50'}`}>
+          className={`flex w-full items-center gap-3 rounded-xl border-2 border-dashed px-4 py-4 text-left transition ${over ? 'border-brand bg-brand/5' : 'border-slate-200 hover:border-brand/50 hover:bg-[#f9f5ec] dark:border-slate-500 dark:hover:bg-slate-900/50'}`}>
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}
           </span>
@@ -277,7 +277,7 @@ const PhotoField: React.FC<{ value: string; onChange: (value: string) => void }>
           </span>
         </button>
       )}
-      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{error}</p>}
     </div>
   );
 };
@@ -322,7 +322,7 @@ export const JoinPage: React.FC = () => {
       <Section>
         <Container className="max-w-2xl">
           <Card className="overflow-hidden">
-            <div className="relative overflow-hidden bg-emerald-600 px-6 py-7 text-center text-white">
+            <div className="relative overflow-hidden bg-emerald-700 px-6 py-7 text-center text-white">
               <span className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/30">
                 <CheckCircle2 className="h-8 w-8" />
               </span>
@@ -431,7 +431,7 @@ export const JoinPage: React.FC = () => {
                 <div className="grid gap-4 sm:grid-cols-2">
                   {config.fields.filter((field: any) => field.section === section).map((field: any) => {
                     const value = answers[field.name] ?? '';
-                    const base = 'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 shadow-[inset_0_1px_1px_rgba(15,23,42,0.03)] transition placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white';
+                    const base = 'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 shadow-[inset_0_1px_1px_rgba(15,23,42,0.03)] transition placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 dark:border-slate-500 dark:bg-slate-900 dark:text-white';
                     const wide = ['textarea', 'consent', 'checkbox', 'photo'].includes(field.type);
                     return (
                       <div key={field.id} className={wide ? 'sm:col-span-2' : ''}>
@@ -467,7 +467,7 @@ export const JoinPage: React.FC = () => {
                               const active = value === option;
                               return (
                                 <label key={option}
-                                  className={`cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${active ? 'border-brand bg-brand/5 text-brand ring-1 ring-brand/30' : 'border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'}`}>
+                                  className={`cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${active ? 'border-brand bg-brand/5 text-brand ring-1 ring-brand/30' : 'border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-500 dark:text-slate-300 dark:hover:bg-slate-800'}`}>
                                   <input type="radio" name={field.name} required={field.required} checked={active} onChange={() => set(field.name, option)} className="sr-only" /> {option}
                                 </label>
                               );
@@ -481,7 +481,7 @@ export const JoinPage: React.FC = () => {
                               const active = list.includes(option);
                               return (
                                 <label key={option}
-                                  className={`cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${active ? 'border-brand bg-brand/5 text-brand ring-1 ring-brand/30' : 'border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'}`}>
+                                  className={`cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${active ? 'border-brand bg-brand/5 text-brand ring-1 ring-brand/30' : 'border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-500 dark:text-slate-300 dark:hover:bg-slate-800'}`}>
                                   <input type="checkbox" checked={active}
                                     onChange={(event) => set(field.name, event.target.checked ? [...list, option] : list.filter((item) => item !== option))} className="sr-only" /> {option}
                                 </label>
@@ -490,8 +490,8 @@ export const JoinPage: React.FC = () => {
                           </div>
                         )}
                         {field.type === 'consent' && (
-                          <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-sm transition ${value === true ? 'border-brand bg-brand/5' : 'border-slate-200 hover:border-slate-300 dark:border-slate-700'}`}>
-                            <input type="checkbox" required checked={value === true} onChange={(event) => set(field.name, event.target.checked)} className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#3b6ea8]" />
+                          <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-sm transition ${value === true ? 'border-brand bg-brand/5' : 'border-slate-200 hover:border-slate-300 dark:border-slate-500'}`}>
+                            <input type="checkbox" required checked={value === true} onChange={(event) => set(field.name, event.target.checked)} className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#3b6ea8] dark:border-slate-500 dark:bg-slate-900" />
                             <span className="text-slate-600 dark:text-slate-300">{field.label}{field.help ? ` — ${field.help}` : ''}</span>
                           </label>
                         )}
@@ -613,7 +613,7 @@ export const VerifyPage: React.FC<{ preset?: string; presetType?: 'card' | 'cert
             <p className="kicker">Document ID</p>
             <form onSubmit={run} className="mt-4 flex flex-col gap-2 sm:flex-row">
               <input value={value} onChange={(event) => setValue(event.target.value)} placeholder="RISY-M-2026-0001 or RISY-CERT-2026-0001" aria-label="Document ID"
-                className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-900 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
+                className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-900 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 dark:border-slate-500 dark:bg-slate-900 dark:text-white" />
               <button type="submit" disabled={state === 'busy'} className="rounded-xl bg-brand-strong px-6 py-3.5 text-sm font-semibold text-white hover:bg-brand disabled:opacity-60">
                 {state === 'busy' ? 'Checking…' : 'Check'}
               </button>

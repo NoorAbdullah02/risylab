@@ -301,7 +301,7 @@ export const TeamsPage: React.FC<{ leadership?: boolean }> = ({ leadership }) =>
                   {team.members.map((member: any) => (
                     <Card key={member.id} className="group overflow-hidden p-0 transition hover:border-brand/40">
                       <Link to={`/members/${member.id}`} className="flex items-center gap-3 p-4">
-                        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-brand/20 to-blue-100 ring-2 ring-white dark:ring-slate-900">
+                        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-brand/20 to-blue-100 ring-2 ring-white dark:from-slate-700 dark:to-slate-800 dark:ring-slate-900">
                           {member.photo ? <img loading="lazy" decoding="async" src={member.photo} alt={member.name} className="h-full w-full object-cover transition group-hover:scale-105" /> : <span className="flex h-full w-full items-center justify-center text-sm font-black text-brand">{String(member.name || '?').slice(0,1)}</span>}
                         </div>
                         <div className="min-w-0">
