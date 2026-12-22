@@ -73,21 +73,21 @@ export const ContactPage: React.FC = () => {
               );
               return href ? (
                 <a key={label} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer"
-                  className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+                  className="group flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-[#f9f5ec] p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/60">
                   {content}
                 </a>
               ) : (
-                <div key={label} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-800 dark:bg-slate-900">{content}</div>
+                <div key={label} className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-[#f9f5ec] p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/60">{content}</div>
               );
             })}
           </div>
 
           <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
             <Card className="overflow-hidden p-0">
-              <div className="flex items-start justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-brand/[0.07] to-transparent px-6 py-5 dark:border-slate-800">
+              <div className="flex items-start justify-between gap-3 border-b border-slate-200/70 bg-[#f9f5ec] px-6 py-5 dark:border-slate-800 dark:bg-slate-900/60">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand">Send a message</p>
-                  <p className="mt-1 text-lg font-black text-slate-900 dark:text-white">Tell us what you need</p>
+                  <p className="mt-1 text-xl font-bold leading-snug text-slate-900 dark:text-white">Tell us what you need</p>
                   <p className="mt-0.5 text-xs text-slate-500">We answer in 1–2 working days.</p>
                 </div>
                 <span className="hidden rounded-full bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700 ring-1 ring-emerald-200 sm:inline-block dark:bg-slate-900 dark:text-emerald-400 dark:ring-emerald-500/30">Replies by email</span>
@@ -158,23 +158,23 @@ export const ContactPage: React.FC = () => {
             </Card>
 
             <div className="space-y-4">
-              <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-soft dark:border-slate-800 dark:bg-slate-900 dark:text-white">
+              <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-[#f9f5ec] p-6 text-slate-900 shadow-soft dark:border-slate-800 dark:bg-slate-900/60 dark:text-white">
                 <p className="relative text-[11px] font-bold uppercase tracking-[0.2em] text-brand-strong">Direct contact</p>
-                <p className="relative mt-1 text-lg font-black leading-tight">Prefer email or WhatsApp?</p>
+                <p className="relative mt-1 text-xl font-bold leading-snug">Prefer email or WhatsApp?</p>
                 <p className="relative mt-1 text-xs text-slate-600 dark:text-slate-400">Reach the team directly. We read every message.</p>
 
                 <div className="relative mt-4 space-y-2">
-                  <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-3 ring-1 ring-inset ring-slate-200 dark:bg-slate-800/60 dark:ring-slate-700">
+                  <div className="flex items-center gap-2 rounded-xl bg-white/85 px-3 py-3 ring-1 ring-inset ring-slate-200 dark:bg-slate-800/60 dark:ring-slate-700">
                     <Mail className="h-4 w-4 shrink-0 text-brand-strong" />
                     <a href={`mailto:${mail}`} className="min-w-0 flex-1 truncate text-sm font-semibold hover:underline">{mail}</a>
-                    <button type="button" onClick={() => copy(mail)} className="shrink-0 rounded-lg bg-white px-2.5 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 min-h-[36px]">
+                    <button type="button" onClick={() => copy(mail)} className="min-h-[36px] shrink-0 rounded-lg bg-brand-soft px-2.5 py-2 text-[11px] font-bold uppercase tracking-wider text-brand-strong hover:bg-brand-soft/70 dark:bg-slate-900 dark:text-slate-300">
                       {copied === mail ? 'Copied' : 'Copy'}
                     </button>
                   </div>
-                  <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-3 ring-1 ring-inset ring-slate-200 dark:bg-slate-800/60 dark:ring-slate-700">
+                  <div className="flex items-center gap-2 rounded-xl bg-white/85 px-3 py-3 ring-1 ring-inset ring-slate-200 dark:bg-slate-800/60 dark:ring-slate-700">
                     <Phone className="h-4 w-4 shrink-0 text-brand-strong" />
                     <a href={whatsapp} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate text-sm font-semibold hover:underline">{prettyPhone}</a>
-                    <button type="button" onClick={() => copy(phone)} className="shrink-0 rounded-lg bg-white px-2.5 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 min-h-[36px]">
+                    <button type="button" onClick={() => copy(phone)} className="min-h-[36px] shrink-0 rounded-lg bg-brand-soft px-2.5 py-2 text-[11px] font-bold uppercase tracking-wider text-brand-strong hover:bg-brand-soft/70 dark:bg-slate-900 dark:text-slate-300">
                       {copied === phone ? 'Copied' : 'Copy'}
                     </button>
                   </div>
@@ -253,7 +253,7 @@ const PhotoField: React.FC<{ value: string; onChange: (value: string) => void }>
         onChange={(event) => { take(event.target.files?.[0]); event.target.value = ''; }} />
 
       {value ? (
-        <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-700 dark:bg-slate-900/50">
+        <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-[#f9f5ec] p-3 dark:border-slate-700 dark:bg-slate-900/50">
           <img loading="lazy" decoding="async" src={value} alt="Your photo" className="h-16 w-16 rounded-lg object-cover ring-1 ring-black/5" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">Photo added</p>
@@ -267,7 +267,7 @@ const PhotoField: React.FC<{ value: string; onChange: (value: string) => void }>
           onDragOver={(event) => { event.preventDefault(); setOver(true); }}
           onDragLeave={() => setOver(false)}
           onDrop={(event) => { event.preventDefault(); setOver(false); take(event.dataTransfer.files?.[0]); }}
-          className={`flex w-full items-center gap-3 rounded-xl border-2 border-dashed px-4 py-4 text-left transition ${over ? 'border-brand bg-brand/5' : 'border-slate-200 hover:border-brand/50 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900/50'}`}>
+          className={`flex w-full items-center gap-3 rounded-xl border-2 border-dashed px-4 py-4 text-left transition ${over ? 'border-brand bg-brand/5' : 'border-slate-200 hover:border-brand/50 hover:bg-[#f9f5ec] dark:border-slate-700 dark:hover:bg-slate-900/50'}`}>
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}
           </span>
@@ -330,7 +330,7 @@ export const JoinPage: React.FC = () => {
               <p className="relative mx-auto mt-1.5 max-w-md text-sm text-emerald-50">{result.message}</p>
             </div>
             <div className="p-6">
-              <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center dark:border-slate-700 dark:bg-slate-900">
+              <div className="rounded-xl border border-dashed border-slate-300 bg-[#f9f5ec] p-4 text-center dark:border-slate-700 dark:bg-slate-900/60">
                 <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Reference number</p>
                 <p className="mt-1 font-mono text-lg font-bold tracking-wide text-slate-900 dark:text-white">{result.code}</p>
               </div>
@@ -397,16 +397,16 @@ export const JoinPage: React.FC = () => {
               ['2', 'An admin reviews it', 'The membership team reads every application and may ask one question by email. You are not a member at this step.'],
               ['3', 'Admin approves', 'Only after approval do you become a member: you get a member ID and a verifiable digital card.'],
             ].map(([step, title, text]) => (
-              <div key={step} className="rise rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand/10 text-xs font-black text-brand">{step}</span>
-                <p className="mt-3 text-sm font-bold text-slate-900 dark:text-white">{title}</p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-500">{text}</p>
+              <div key={step} className="rise rounded-2xl border border-slate-200/80 bg-[#f9f5ec] p-5 dark:border-slate-800 dark:bg-slate-900/60">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-xs font-black text-brand-strong ring-1 ring-slate-200 dark:bg-slate-800 dark:text-blue-300 dark:ring-slate-700">{step}</span>
+                <p className="mt-3 text-[15px] font-bold text-slate-900 dark:text-white">{title}</p>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">{text}</p>
               </div>
             ))}
           </div>
 
           <Card className="mt-8 overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/80 px-5 py-4 sm:px-8 dark:border-slate-800 dark:bg-slate-900/60">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 bg-[#f9f5ec] px-5 py-4 sm:px-8 dark:border-slate-800 dark:bg-slate-900/60">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-strong">Application form</p>
               <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">All fields marked * are needed</p>
@@ -425,7 +425,7 @@ export const JoinPage: React.FC = () => {
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand/10 text-xs font-black text-brand">
                     {String(index + 1).padStart(2, '0')}
                   </span>
-                  <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">{section as string}</h2>
+                  <h2 className="text-lg font-bold leading-snug text-slate-900 dark:text-white">{section as string}</h2>
                   <span className="h-px flex-1 bg-gradient-to-r from-slate-200 to-transparent dark:from-slate-800" />
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -510,7 +510,7 @@ export const JoinPage: React.FC = () => {
               </div>
             )}
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+            <div className="rounded-2xl border border-slate-200/80 bg-[#f9f5ec] p-4 dark:border-slate-800 dark:bg-slate-900/50">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs text-slate-500">
                   {progress === 100 ? 'All required fields are filled. Ready to send.' : `${requiredFields.length - done} required ${requiredFields.length - done === 1 ? 'field' : 'fields'} left.`}
@@ -548,16 +548,16 @@ export const FaqPage: React.FC = () => {
           {faq.error && <ErrorBox message={faq.error} />}
           <div className="space-y-3">
             {(faq.data?.data || []).map((item, index) => (
-              <details key={item.question} className="faq-item group overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:border-brand/40 dark:border-slate-800 dark:bg-slate-900">
-                <summary className="flex cursor-pointer list-none items-start gap-3 px-4 py-4 font-semibold text-slate-900 outline-none transition hover:text-brand-strong focus-visible:ring-2 focus-visible:ring-brand/40 dark:text-white dark:hover:text-blue-300">
-                  <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand/10 text-[11px] font-black tabular-nums text-brand-strong transition duration-300 group-open:bg-brand-strong group-open:text-white">
+              <details key={item.question} className="faq-item group overflow-hidden rounded-2xl border border-slate-200/80 bg-[#f9f5ec] transition hover:border-brand/40 dark:border-slate-800 dark:bg-slate-900/50">
+                <summary className="flex cursor-pointer list-none items-start gap-3 px-5 py-4 text-[15px] font-semibold text-slate-900 outline-none transition hover:text-brand-strong focus-visible:ring-2 focus-visible:ring-brand/40 dark:text-white dark:hover:text-blue-300">
+                  <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-black tabular-nums text-brand-strong ring-1 ring-slate-200 transition duration-300 group-open:bg-brand-strong group-open:text-white dark:bg-slate-800 dark:ring-slate-700">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                   <span className="flex-1">{item.question}</span>
-                  <ChevronDown className="mt-0.5 h-4 w-4 shrink-0 text-slate-400 transition duration-300 group-open:rotate-180 group-open:text-brand-strong" />
+                  <ChevronDown className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 transition duration-300 group-open:rotate-180 group-open:text-brand-strong" />
                 </summary>
-                <div className="faq-answer px-4 pb-4 pl-[3.25rem]">
-                  <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{item.answer}</p>
+                <div className="faq-answer px-5 pb-5 pl-14">
+                  <p className="text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">{item.answer}</p>
                 </div>
               </details>
             ))}
@@ -609,13 +609,16 @@ export const VerifyPage: React.FC<{ preset?: string; presetType?: 'card' | 'cert
       <PageHero eyebrow="Verification" title="Verify a document" subtitle="Enter a member ID, a card code or a certificate ID. The QR code on a card opens this check automatically." />
       <Section>
         <Container className="max-w-2xl">
-          <form onSubmit={run} className="flex flex-col gap-2 sm:flex-row">
-            <input value={value} onChange={(event) => setValue(event.target.value)} placeholder="RISY-M-2026-0001 or RISY-CERT-2026-0001"
-              className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 dark:border-slate-700 dark:bg-slate-900" />
-            <button type="submit" disabled={state === 'busy'} className="rounded-xl bg-brand-strong px-5 py-3 text-sm font-semibold text-white hover:bg-brand disabled:opacity-60">
-              {state === 'busy' ? 'Checking…' : 'Check'}
-            </button>
-          </form>
+          <Card className="p-5 sm:p-6">
+            <p className="kicker">Document ID</p>
+            <form onSubmit={run} className="mt-4 flex flex-col gap-2 sm:flex-row">
+              <input value={value} onChange={(event) => setValue(event.target.value)} placeholder="RISY-M-2026-0001 or RISY-CERT-2026-0001" aria-label="Document ID"
+                className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-900 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
+              <button type="submit" disabled={state === 'busy'} className="rounded-xl bg-brand-strong px-6 py-3.5 text-sm font-semibold text-white hover:bg-brand disabled:opacity-60">
+                {state === 'busy' ? 'Checking…' : 'Check'}
+              </button>
+            </form>
+          </Card>
 
           {state === 'error' && <div className="mt-4"><ErrorBox message={error || 'Could not check this code.'} /></div>}
 
@@ -630,7 +633,7 @@ export const VerifyPage: React.FC<{ preset?: string; presetType?: 'card' | 'cert
                   <div className="flex gap-4">
                     {result.member.photo && <img loading="lazy" decoding="async" src={result.member.photo} alt="" className="h-24 w-20 rounded-lg object-cover" />}
                     <dl className="text-sm">
-                      <p className="text-lg font-bold text-slate-900 dark:text-white">{result.member.name}</p>
+                      <p className="text-xl font-bold text-slate-900 dark:text-white">{result.member.name}</p>
                       <p className="text-brand">{result.member.position}</p>
                       <p className="text-slate-500">{result.member.institution}</p>
                       <p className="mt-2 text-xs text-slate-500">Member ID: {result.member.memberNo} · Status: {result.member.status}</p>
@@ -640,7 +643,7 @@ export const VerifyPage: React.FC<{ preset?: string; presetType?: 'card' | 'cert
                 )}
                 {result.certificate && (
                   <dl className="text-sm">
-                    <p className="text-lg font-bold text-slate-900 dark:text-white">{result.certificate.recipientName}</p>
+                    <p className="text-xl font-bold text-slate-900 dark:text-white">{result.certificate.recipientName}</p>
                     <p className="text-slate-600 dark:text-slate-300">{result.certificate.title}</p>
                     <p className="mt-2 text-xs text-slate-500">Certificate ID: {result.certificate.certNo}</p>
                     <p className="text-xs text-slate-500">Issued: {result.certificate.issuedOn} · {result.certificate.event}</p>
@@ -652,9 +655,9 @@ export const VerifyPage: React.FC<{ preset?: string; presetType?: 'card' | 'cert
             </Card>
           )}
 
-          <div className="mt-8 rounded-xl border border-slate-200 p-4 text-xs text-slate-500 dark:border-slate-800">
-            <p className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200"><ShieldCheck className="h-4 w-4" /> How verification works</p>
-            <p className="mt-1">The check reads the live database. A revoked card or certificate returns “not valid” immediately. No personal contact data is shown.</p>
+          <div className="mt-6 rounded-2xl border border-slate-200/80 bg-[#f9f5ec] p-5 text-[13px] leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-400">
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-800 dark:text-slate-200"><ShieldCheck className="h-4 w-4 text-brand-strong" /> How verification works</p>
+            <p className="mt-1.5">The check reads the live database. A revoked card or certificate returns “not valid” immediately. No personal contact data is shown.</p>
           </div>
         </Container>
       </Section>

@@ -32,19 +32,22 @@ export const AboutPage: React.FC = () => {
 
             <div className="mt-10 grid gap-5 sm:grid-cols-2">
               <Card className="p-6 transition hover:border-brand/40">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-strong">Mission</p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{site?.mission_text || '—'}</p>
+                <p className="kicker">Mission</p>
+                <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">{site?.mission_text || '—'}</p>
               </Card>
               <Card className="p-6 transition hover:border-brand/40">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-strong">Vision</p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{site?.vision_text || '—'}</p>
+                <p className="kicker">Vision</p>
+                <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">{site?.vision_text || '—'}</p>
               </Card>
             </div>
           </div>
 
-          <Card className="h-fit p-6">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">At a glance</p>
-            <dl className="mt-4 space-y-3 text-sm">
+          <Card className="h-fit overflow-hidden p-0">
+            <div className="border-b border-slate-200/70 bg-[#f9f5ec] px-6 py-4 dark:border-slate-800 dark:bg-slate-900/60">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-strong">At a glance</p>
+            </div>
+            <div className="p-6">
+            <dl className="space-y-3 text-sm">
               <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-2 dark:border-slate-800"><dt className="text-slate-500">Founded</dt><dd className="font-semibold text-slate-800 dark:text-slate-100">{site?.founded_year || '—'}</dd></div>
               <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-2 dark:border-slate-800"><dt className="text-slate-500">Based in</dt><dd className="font-semibold text-slate-800 dark:text-slate-100">{site?.address || 'Dhaka, Bangladesh'}</dd></div>
               <div className="flex items-center justify-between gap-3"><dt className="text-slate-500">Email</dt><dd className="truncate font-semibold text-slate-800 dark:text-slate-100">{site?.contact_email || '—'}</dd></div>
@@ -55,6 +58,7 @@ export const AboutPage: React.FC = () => {
             <Link to="/leadership" className="mt-2 inline-flex w-full items-center justify-center rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:border-brand hover:text-brand dark:border-slate-700 dark:text-slate-200">
               Meet the leadership
             </Link>
+            </div>
           </Card>
         </Container>
       </Section>
@@ -69,24 +73,24 @@ export const MissionPage: React.FC = () => {
     <>
       <PageHero eyebrow="Mission" title="Mission and vision"
         subtitle="Why RisyLab exists, and what we are trying to build." />
-      <Section>
-        <Container className="max-w-3xl space-y-8">
+      <Section className="bg-[#f9f5ec] dark:bg-slate-950">
+        <Container className="max-w-3xl space-y-6">
           {config.loading && <Loading />}
           {config.error && <ErrorBox message={config.error} />}
-          <div>
-            <h2 className="text-xl font-black text-slate-900 dark:text-white">Our mission</h2>
-            <Prose className="mt-3" text={config.data?.site?.mission_text || ''} />
-          </div>
-          <div>
-            <h2 className="text-xl font-black text-slate-900 dark:text-white">Our vision</h2>
-            <Prose className="mt-3" text={config.data?.site?.vision_text || ''} />
-          </div>
-          <div>
-            <h2 className="text-xl font-black text-slate-900 dark:text-white">How we work</h2>
-            <Prose className="mt-3" text={`Members join a research team and work on a live question. They learn laboratory practice, data handling and scientific writing with senior researchers. Findings are published, and community programmes carry the results to the people who need them.
+          <Card className="p-6 sm:p-8">
+            <h2 className="text-2xl font-bold leading-snug text-slate-900 dark:text-white">Our mission</h2>
+            <Prose className="mt-3.5" text={config.data?.site?.mission_text || ''} />
+          </Card>
+          <Card className="p-6 sm:p-8">
+            <h2 className="text-2xl font-bold leading-snug text-slate-900 dark:text-white">Our vision</h2>
+            <Prose className="mt-3.5" text={config.data?.site?.vision_text || ''} />
+          </Card>
+          <Card className="p-6 sm:p-8">
+            <h2 className="text-2xl font-bold leading-snug text-slate-900 dark:text-white">How we work</h2>
+            <Prose className="mt-3.5" text={`Members join a research team and work on a live question. They learn laboratory practice, data handling and scientific writing with senior researchers. Findings are published, and community programmes carry the results to the people who need them.
 
-We keep our records honest: every publication, project and certificate on this site is real, and every claim can be checked.`} />
-          </div>
+We keep our records honest:                   every publication, project and certificate on this site is real, and every claim can be checked.`} />
+          </Card>
         </Container>
       </Section>
     </>
@@ -280,8 +284,8 @@ export const TeamsPage: React.FC<{ leadership?: boolean }> = ({ leadership }) =>
       <PageHero eyebrow="Our people" title={leadership ? 'Leadership' : 'Teams'}
         subtitle={leadership ? 'The founder, executives and advisors who guide RisyLab.' : 'Departments and research teams that run the work.'} />
       {leadership && <FounderSpotlight />}
-      <Section>
-        <Container className="space-y-10">
+      <Section className="bg-[#f9f5ec] dark:bg-slate-950">
+        <Container className="space-y-12">
           {teams.loading && <Loading />}
           {teams.error && <ErrorBox message={teams.error} />}
           {(teams.data?.data || [])
@@ -289,10 +293,10 @@ export const TeamsPage: React.FC<{ leadership?: boolean }> = ({ leadership }) =>
             .map((team) => (
               <div key={team.id}>
                 <div className="mb-4 flex flex-wrap items-baseline gap-3">
-                  <h2 className="text-xl font-black text-slate-900 dark:text-white">{team.name}</h2>
+                  <h2 className="text-2xl font-bold leading-snug text-slate-900 dark:text-white">{team.name}</h2>
                   <Badge tone="gray">{team.kind}</Badge>
                 </div>
-                <p className="mb-5 max-w-2xl text-sm text-slate-600 dark:text-slate-300">{team.description}</p>
+                <p className="mb-6 max-w-2xl text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">{team.description}</p>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   {team.members.map((member: any) => (
                     <Card key={member.id} className="group overflow-hidden p-0 transition hover:border-brand/40">
@@ -301,7 +305,7 @@ export const TeamsPage: React.FC<{ leadership?: boolean }> = ({ leadership }) =>
                           {member.photo ? <img loading="lazy" decoding="async" src={member.photo} alt={member.name} className="h-full w-full object-cover transition group-hover:scale-105" /> : <span className="flex h-full w-full items-center justify-center text-sm font-black text-brand">{String(member.name || '?').slice(0,1)}</span>}
                         </div>
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-slate-900 transition group-hover:text-brand dark:text-white">{member.name}</p>
+                          <p className="truncate text-[15px] font-semibold text-slate-900 transition group-hover:text-brand dark:text-white">{member.name}</p>
                           <p className="truncate text-xs text-slate-500">{member.teamRole || member.position}</p>
                         </div>
                       </Link>
