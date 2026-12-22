@@ -40,7 +40,7 @@ export const Collaboration: React.FC<CollaborationProps> = ({ onOpenVolunteerMod
   }, []);
 
   return (
-    <section id="collaboration" className="relative scroll-mt-20 overflow-hidden border-t border-slate-200 bg-slate-50/80 py-16 sm:py-24 dark:border-slate-800 dark:bg-slate-900/40">
+    <section id="collaboration" className="relative scroll-mt-20 overflow-hidden border-t border-slate-200 bg-[#f9f5ec] py-14 sm:py-20 dark:border-slate-800 dark:bg-slate-900/40">
       <Aurora colors={['rgba(201,154,63,0.18)', 'rgba(59,110,168,0.16)']} />
       <Container className="relative">
         <SectionHeading

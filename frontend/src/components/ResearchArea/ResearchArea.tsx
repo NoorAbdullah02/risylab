@@ -10,7 +10,7 @@ interface ResearchAreaProps {
 
 export const ResearchArea: React.FC<ResearchAreaProps> = () => {
   return (
-    <section id="research" className="relative overflow-hidden border-y border-slate-200 bg-slate-50/80 py-16 sm:py-24 dark:border-slate-800 dark:bg-slate-900/40">
+    <section id="research" className="relative overflow-hidden border-y border-slate-200 bg-[#f9f5ec] py-14 sm:py-20 dark:border-slate-800 dark:bg-slate-900/40">
       <Aurora colors={['rgba(59,110,168,0.15)', 'rgba(96,165,250,0.13)']} />
       <Container className="relative">
         <SectionHeading

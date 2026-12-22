@@ -6,7 +6,7 @@ import { achievementsData } from '../../data/achievements';
 /** Home page Achievements section. Uses its own data and card, fully separate from the News page. */
 export const HomeAchievements: React.FC = () => {
   return (
-    <section id="achievements" className="border-t border-slate-200 bg-gradient-to-b from-white via-white to-slate-50/70 py-16 sm:py-24 dark:border-slate-800 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900/40">
+    <section id="achievements" className="border-t border-slate-200 bg-gradient-to-b from-white via-white to-[#faf6ef] py-14 sm:py-20 dark:border-slate-800 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900/40">
       <Container>
         <SectionHeading
           kicker="Results"

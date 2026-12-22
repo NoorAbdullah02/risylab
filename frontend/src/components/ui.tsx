@@ -10,7 +10,7 @@ export const Container: React.FC<{ children: React.ReactNode; className?: string
 );
 
 export const Section: React.FC<{ children: React.ReactNode; className?: string; id?: string }> = ({ children, className = '', id }) => (
-  <section id={id} className={`py-16 sm:py-24 ${className}`}>{children}</section>
+  <section id={id} className={`py-14 sm:py-20 ${className}`}>{children}</section>
 );
 
 /** Tracks the pointer inside an element and writes normalised --mx/--my.
@@ -88,11 +88,13 @@ export const CountUp: React.FC<{
 }> = ({ value, duration = 1400, className = '', suffix = '' }) => {
   const target = typeof value === 'number' ? value : Number(String(value).replace(/[^\d.]/g, ''));
   const { ref, inView } = useInView(0.4);
-  const [shown, setShown] = React.useState(0);
+  // Start at the real value so numbers are correct before they animate.
+  const [shown, setShown] = React.useState(() => (Number.isFinite(target) && target > 0 ? target : 0));
 
   React.useEffect(() => {
     if (!inView || !Number.isFinite(target) || target <= 0) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setShown(target); return; }
+    setShown(0);
     let frame = 0;
     const start = performance.now();
     const tick = (now: number) => {
@@ -325,7 +327,7 @@ export const Reveal: React.FC<{ children: React.ReactNode; className?: string; d
     if (typeof IntersectionObserver === 'undefined') { setVisible(true); return; }
     const obs = new IntersectionObserver((entries) => {
       entries.forEach((entry) => { if (entry.isIntersecting) { setVisible(true); obs.disconnect(); } });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    }, { threshold: 0.05, rootMargin: '0px 0px -10% 0px' });
     obs.observe(el);
     return () => obs.disconnect();
   }, []);

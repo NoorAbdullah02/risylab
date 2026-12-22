@@ -175,14 +175,14 @@ export const Hero: React.FC<HeroProps> = ({ onOpenVolunteerModal, nextWebinar, s
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.55 }}
               >
-                <h1 className="mt-4 text-3xl font-black leading-[1.02] tracking-tight text-white drop-shadow-[0_2px_10px_rgba(2,6,23,0.45)] sm:text-4xl md:text-5xl lg:text-[3.6rem]">
+                <h1 className="mt-4 text-3xl font-black leading-[1.06] tracking-tight text-white drop-shadow-[0_2px_10px_rgba(2,6,23,0.45)] sm:text-4xl md:text-5xl lg:text-[3.6rem]">
                   {/* Visible text stays in the DOM for screen readers; the
                       decorative copy is hidden from them. */}
                   <span className="sr-only">{slides[currentSlide].title}</span>
                   <Kinetic key={`k-${currentSlide}`} text={slides[currentSlide].title} accent={slides[currentSlide].accent} />
                 </h1>
                 <span key={`r-${currentSlide}`} className="rule-grow mt-4 block h-1 w-16 rounded-full bg-gradient-to-r from-brand via-blue-400 to-gold" />
-                <p className="mt-3 max-w-xl text-sm font-medium leading-relaxed text-slate-200 sm:text-base">
+                <p className="mt-3.5 max-w-xl text-base font-medium leading-relaxed text-slate-200 sm:text-lg">
                   {slides[currentSlide].tagline}
                 </p>
               </motion.div>
