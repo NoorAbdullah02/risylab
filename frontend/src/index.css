@@ -6,7 +6,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-heading: 'Poppins', sans-serif;
+  --font-heading: 'Fraunces', 'Poppins', serif;
   --font-sans: 'Inter', sans-serif;
   --color-brand: #3b6ea8;
   --color-brand-strong: #24507f;
@@ -111,9 +111,13 @@ body {
 .dark .shadow-soft { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px -18px rgba(0, 0, 0, 0.7); }
 .dark .shadow-soft-lg { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 24px 48px -24px rgba(0, 0, 0, 0.8); }
 
+/* Display headings use a warm editorial serif. It gives the site the feel of a
+   research journal, while body text stays on the clean Inter sans. */
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Poppins', sans-serif;
-  letter-spacing: -0.015em;
+  font-family: 'Fraunces', 'Poppins', serif;
+  font-optical-sizing: auto;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 /* Softly tinted light sections: warm blush instead of flat grey. */
@@ -322,7 +326,7 @@ button:active:not(:disabled) {
   to { background-position: 200% 50%; }
 }
 .gradient-text {
-  background-image: linear-gradient(90deg, #3b6ea8, #4a6f96, #3b6ea8);
+  background-image: linear-gradient(90deg, #f5d08a, #c9973f, #f5d08a);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -335,7 +339,30 @@ button:active:not(:disabled) {
 /* On dark surfaces the brand blue is too close to the background, so the
    accent switches to an ice-blue ramp. */
 .dark .gradient-text {
-  background-image: linear-gradient(90deg, #93c5fd, #bfdbfe, #93c5fd);
+  background-image: linear-gradient(90deg, #f8e0ad, #e3b35c, #f8e0ad);
+}
+
+/* Lab-notebook grid: faint ruled paper behind warm bands and the footer. */
+.lab-grid {
+  background-image:
+    linear-gradient(to right, rgba(36, 80, 127, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(36, 80, 127, 0.055) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+.dark .lab-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 197, 253, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 197, 253, 0.05) 1px, transparent 1px);
+}
+
+/* Grid over the hero photo, fading out toward the bottom-left copy. */
+.hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(110% 95% at 88% 12%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(110% 95% at 88% 12%, #000 0%, transparent 70%);
 }
 
 /* Underline that grows on hover. */
@@ -380,12 +407,16 @@ button:active:not(:disabled) {
   text-transform: uppercase;
   color: #24507f;
 }
+/* A small gold diamond opens every section label, like a journal mark. */
 .kicker::before {
   content: '';
-  width: 18px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.6;
+  width: 7px;
+  height: 7px;
+  flex: none;
+  background: #c9973f;
+  border-radius: 1.5px;
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 3px rgba(201, 151, 63, 0.14);
 }
 .dark .kicker { color: #9dbde0; }
 

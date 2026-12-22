@@ -21,7 +21,7 @@ const tickerWords = [
 ];
 
 const Ticker: React.FC = () => (
-  <div className="relative border-y border-slate-200/70 bg-[#fbf7f0] py-4 dark:border-slate-800 dark:bg-slate-950/70">
+  <div className="lab-grid relative border-y border-slate-200/70 bg-[#fbf7f0] py-4 dark:border-slate-800 dark:bg-slate-950/70">
     <Marquee>
       {tickerWords.map((word) => (
         <span key={word} className="mx-5 inline-flex items-center gap-5 text-xs font-bold uppercase tracking-[0.2em] text-slate-700 transition-colors duration-300 hover:text-brand-strong dark:text-slate-300 dark:hover:text-blue-300 sm:text-[13px]">

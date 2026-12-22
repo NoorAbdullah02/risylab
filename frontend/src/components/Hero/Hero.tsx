@@ -142,6 +142,8 @@ export const Hero: React.FC<HeroProps> = ({ onOpenVolunteerModal, nextWebinar, s
       <Aurora className="z-10 opacity-60" />
       {/* Pointer-following sheen: a gentle highlight that tracks the cursor. */}
       <div className="hero-sheen pointer-events-none absolute inset-0 z-10" aria-hidden="true" />
+      {/* Faint lab-paper grid over the photo, a signature of the new identity. */}
+      <div className="hero-grid pointer-events-none absolute inset-0 z-10" aria-hidden="true" />
       {/* Soft vignette so the photo settles into the page instead of ending abruptly. */}
       <div className="pointer-events-none absolute inset-0 z-10 shadow-[inset_0_0_120px_rgba(15,23,42,0.16)] dark:shadow-[inset_0_0_140px_rgba(0,0,0,0.5)]" aria-hidden="true" />
       <div className="pointer-events-none absolute -left-24 top-1/4 z-10 h-72 w-72 rounded-full bg-blue-500/25 blur-3xl" />
@@ -157,15 +159,21 @@ export const Hero: React.FC<HeroProps> = ({ onOpenVolunteerModal, nextWebinar, s
       >
         <Container className="pb-12 pt-10 sm:pb-16">
           <div className="max-w-2xl text-white">
-            <motion.p
+            <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/90 shadow-sm backdrop-blur"
+              className="flex flex-wrap items-center gap-x-3 gap-y-2"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_2px_rgba(52,211,153,0.6)]" />
-              Research &amp; Innovation Society for Youth
-            </motion.p>
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/90 shadow-sm backdrop-blur">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_2px_rgba(52,211,153,0.6)]" />
+                Research &amp; Innovation Society for Youth
+              </span>
+              <span className="hidden items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/60 sm:inline-flex">
+                <span className="h-1.5 w-1.5 rotate-45 rounded-[1px] bg-gold" aria-hidden="true" />
+                Dhaka · 23.81° N, 90.41° E
+              </span>
+            </motion.div>
 
             <AnimatePresence mode="wait">
               <motion.div

@@ -39,7 +39,7 @@ export const SiteFooter: React.FC = () => {
   };
 
   return (
-    <footer className="safe-bottom relative mt-8 overflow-hidden border-t border-slate-200 bg-[#f8f4ec] text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
+    <footer className="lab-grid safe-bottom relative mt-8 overflow-hidden border-t border-slate-200 bg-[#f8f4ec] text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-strong via-brand to-gold opacity-80" />
       <span className="pointer-events-none absolute -bottom-6 right-2 select-none text-[5.5rem] font-black leading-none tracking-tighter text-slate-900/[0.04] sm:text-[8rem] dark:text-white/[0.04]">RisyLab</span>
 

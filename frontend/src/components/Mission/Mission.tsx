@@ -27,7 +27,7 @@ const PointCard: React.FC<{ icon: React.ElementType; title: string; text: string
 export const Mission: React.FC = () => {
   const premium = useTilt<HTMLDivElement>(4);
   return (
-    <section id="mission" className="relative overflow-hidden bg-white py-14 sm:py-20 dark:bg-slate-950">
+    <section id="mission" className="lab-grid relative overflow-hidden bg-white py-14 sm:py-20 dark:bg-slate-950">
       <Aurora colors={['rgba(59,110,168,0.16)', 'rgba(201,154,63,0.14)']} />
       <Container className="relative">
         <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
