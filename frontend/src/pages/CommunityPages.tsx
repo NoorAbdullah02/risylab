@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import {
-  ArrowUpRight, Building2, CalendarClock, CalendarDays, CheckCircle2, ClipboardCheck, Clock, Download, ExternalLink, Globe, Heart, Info, Loader2, Lock, Mail, MapPin, Phone, PlayCircle, Receipt, ShieldCheck, User, Users,
+  ArrowUpRight, Building2, CalendarClock, CalendarDays, CheckCircle2, ClipboardCheck, Clock, Download, ExternalLink, Globe, Heart, ImagePlus, Info, Loader2, Lock, Mail, MapPin, Phone, PlayCircle, Receipt, ShieldCheck, User, Users, X,
 } from 'lucide-react';
 import { AddToCalendar, Container, Section, PageHero, Badge, Card, Loading, Empty, ErrorBox, Prose, ShareBar, CtaBand, Countdown } from '../components/ui';
 import { Link } from '../router';
@@ -46,11 +48,11 @@ const CopyChip: React.FC<{ value: string; label: string }> = ({ value, label }) 
   return (
     <div className="flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2.5 ring-1 ring-inset ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
       <span className="min-w-0">
-        <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">{label}</span>
+        <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">{label}</span>
         <span className="block select-all truncate font-mono text-sm font-bold text-slate-900 dark:text-white">{value}</span>
       </span>
       <button type="button" onClick={copy}
-        className={`shrink-0 rounded-lg border px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider transition ${
+        className={`shrink-0 rounded-lg border px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider transition ${
           done === 'ok'
             ? 'border-emerald-300 text-emerald-700 dark:border-emerald-500/40 dark:text-emerald-300'
             : 'border-slate-200 text-slate-600 hover:border-brand hover:text-brand dark:border-slate-700 dark:text-slate-300'
@@ -142,7 +144,7 @@ const SignupBox: React.FC<SignupProps> = ({ endpoint, label, fee = 0 }) => {
       <div className="relative overflow-hidden border-b border-slate-200/70 bg-gradient-to-br from-[#f3f7fb] to-[#f8f4ec] px-5 py-5 text-slate-900 dark:border-slate-800 dark:from-slate-900 dark:to-slate-950 dark:text-white">
         <div className="relative flex items-start justify-between gap-3">
           <div>
-            <p className="inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-brand-strong dark:border-brand/30 dark:bg-slate-900">
+            <p className="inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-white px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-strong dark:border-brand/30 dark:bg-slate-900">
               {price > 0 ? <><Receipt className="h-3 w-3" /> Paid seat</> : <><CheckCircle2 className="h-3 w-3" /> Free seat</>}
             </p>
             <p className="mt-2 text-lg font-black leading-tight text-slate-900 dark:text-white">{label}</p>
@@ -186,7 +188,7 @@ const SignupBox: React.FC<SignupProps> = ({ endpoint, label, fee = 0 }) => {
                 <Receipt className="h-4 w-4" /> Pay ৳{price} first
               </span>
               <span className="inline-flex items-center gap-2">
-                <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-900 dark:text-amber-200">Step 1</span>
+                <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-900 dark:text-amber-200">Step 1</span>
                 <span className={`text-amber-900 transition-transform duration-300 dark:text-amber-200 ${payOpen ? 'rotate-180' : ''}`}>▾</span>
               </span>
             </button>
@@ -212,7 +214,7 @@ const SignupBox: React.FC<SignupProps> = ({ endpoint, label, fee = 0 }) => {
           <div>
             <label htmlFor="signup-payment" className="mb-1.5 flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
               <span>Payment TrxID <span className="text-brand">*</span></span>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Step 3</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Step 3</span>
             </label>
             <div className="relative">
               <Receipt className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -311,14 +313,14 @@ export const WebinarsPage: React.FC = () => {
                   <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-brand to-blue-400 opacity-0 transition group-hover:opacity-100" />
                   <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:gap-5">
                     <div className="flex h-[74px] w-[74px] shrink-0 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-brand to-blue-700 text-white shadow-[0_12px_26px_-14px_rgba(59,110,168,0.9)]">
-                      <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/80">{date.toLocaleString('en-GB', { weekday: 'short', timeZone: 'UTC' })}</span>
+                      <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/80">{date.toLocaleString('en-GB', { weekday: 'short', timeZone: 'UTC' })}</span>
                       <span className="text-[26px] font-black leading-none">{String(date.getUTCDate()).padStart(2, '0')}</span>
-                      <span className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.16em]">{date.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' })}</span>
+                      <span className="mt-0.5 text-[11px] font-bold uppercase tracking-[0.16em]">{date.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' })}</span>
                     </div>
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                           <span className={`h-1.5 w-1.5 rounded-full ${dot}`} /> {pretty(webinar.status)}
                         </span>
                         {series && <span className="truncate text-[11px] font-semibold text-brand">{series}</span>}
@@ -382,7 +384,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
           <Container className="relative grid items-center gap-8 lg:grid-cols-[1fr_380px]">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-600">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-600">
                   <span className={`h-1.5 w-1.5 rounded-full ${data.status === 'registration_open' ? 'bg-emerald-500' : 'bg-slate-400'}`} /> {pretty(data.status)}
                 </span>
                 {seriesName && <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-300">{seriesName}</span>}
@@ -404,7 +406,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
 
               {!closed && (
                 <div className="mt-5">
-                  <p className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-brand-strong">
+                  <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-strong">
                     <span className="live-dot inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" /> Starts in
                   </p>
                   <Countdown value={data.startsAt} tiles tone="light" />
@@ -414,10 +416,10 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
 
             <div className="relative">
               {data.poster ? (
-                <img src={data.poster} alt={data.title} className="aspect-[16/10] w-full rounded-2xl object-cover shadow-soft ring-1 ring-slate-200" />
+                <img loading="lazy" decoding="async" src={data.poster} alt={data.title} className="aspect-[16/10] w-full rounded-2xl object-cover shadow-soft ring-1 ring-slate-200" />
               ) : (
                 <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-soft dark:border-slate-800 dark:bg-slate-900">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-blue-300">Upcoming session</p>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-blue-300">Upcoming session</p>
                   <p className="mt-3 text-6xl font-black leading-none">
                     {startsAtDate ? String(startsAtDate.getUTCDate()).padStart(2, '0') : '—'}
                   </p>
@@ -455,7 +457,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
                     Part of the <strong>{seriesInfo.name}</strong> series — every {['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][seriesInfo.weekday] || 'week'} at {formatClock(seriesInfo.startTime)} ({seriesInfo.timezone}).
                   </p>
                 )}
-                {data.poster && <img src={data.poster} alt="" className="mt-4 max-h-72 w-full rounded-2xl border border-slate-200 object-cover dark:border-slate-800" />}
+                {data.poster && <img loading="lazy" decoding="async" src={data.poster} alt="" className="mt-4 max-h-72 w-full rounded-2xl border border-slate-200 object-cover dark:border-slate-800" />}
                 <Prose className="mt-5" text={data.description} />
 
                 {data.speakers?.length > 0 && (
@@ -481,7 +483,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
                                 </span>
                               </span>
                               <div className="min-w-0 flex-1">
-                                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-strong">Speaker</p>
+                                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-strong">Speaker</p>
                                 <p className="mt-0.5 truncate font-bold leading-tight text-slate-900 dark:text-white">{speaker.name}</p>
                                 <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">{[speaker.title, speaker.organization].filter(Boolean).join(', ')}</p>
                               </div>
@@ -510,7 +512,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
                   <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">
                     <Info className="h-3.5 w-3.5 text-brand" /> Key details
                   </p>
-                  <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider ${data.status === 'registration_open' ? 'text-emerald-600' : 'text-slate-500'}`}>
+                  <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${data.status === 'registration_open' ? 'text-emerald-600' : 'text-slate-500'}`}>
                     <span className={`h-1.5 w-1.5 rounded-full ${data.status === 'registration_open' ? 'bg-emerald-500' : 'bg-slate-400'}`} /> {pretty(data.status)}
                   </span>
                 </div>
@@ -519,7 +521,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
                   <div className="flex items-start gap-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-900/60">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-brand shadow-sm dark:bg-slate-800"><CalendarDays className="h-4 w-4" /></span>
                     <div className="min-w-0">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Date and time</p>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Date and time</p>
                       <p className="mt-0.5 text-sm font-bold leading-snug text-slate-900 dark:text-white">{formatDateTime(data.startsAt, { bd: true })}</p>
                       <p className="text-[11px] text-slate-500">{data.timezone || 'Asia/Dhaka'}</p>
                     </div>
@@ -528,22 +530,22 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
                   <div className="mt-2 grid grid-cols-2 gap-2">
                     <div className="flex items-center gap-2.5 rounded-xl border border-slate-100 p-2.5 dark:border-slate-800">
                       <Clock className="h-4 w-4 shrink-0 text-slate-400" />
-                      <div className="min-w-0"><p className="text-[10px] uppercase tracking-wider text-slate-500">Length</p><p className="text-xs font-bold text-slate-800 dark:text-slate-100">{data.durationMin} min</p></div>
+                      <div className="min-w-0"><p className="text-[11px] uppercase tracking-wider text-slate-500">Length</p><p className="text-xs font-bold text-slate-800 dark:text-slate-100">{data.durationMin} min</p></div>
                     </div>
                     <div className="flex items-center gap-2.5 rounded-xl border border-slate-100 p-2.5 dark:border-slate-800">
                       <Globe className="h-4 w-4 shrink-0 text-slate-400" />
-                      <div className="min-w-0"><p className="text-[10px] uppercase tracking-wider text-slate-500">Language</p><p className="text-xs font-bold text-slate-800 dark:text-slate-100">EN / BN</p></div>
+                      <div className="min-w-0"><p className="text-[11px] uppercase tracking-wider text-slate-500">Language</p><p className="text-xs font-bold text-slate-800 dark:text-slate-100">EN / BN</p></div>
                     </div>
                   </div>
 
                   <div className="mt-2 flex items-center justify-between rounded-xl border border-slate-100 px-3 py-2.5 dark:border-slate-800">
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500"><Receipt className="h-3.5 w-3.5" /> Fee</span>
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500"><Receipt className="h-3.5 w-3.5" /> Fee</span>
                     <span className="text-xs font-bold text-slate-800 dark:text-slate-100">{Number(data.fee || 0) > 0 ? `৳${data.fee}` : 'Free'}</span>
                   </div>
 
                   <div className="mt-2 rounded-xl border border-slate-100 p-3 dark:border-slate-800">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500"><Users className="h-3.5 w-3.5" /> Seats</span>
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500"><Users className="h-3.5 w-3.5" /> Seats</span>
                       <span className="text-xs font-bold tabular-nums text-slate-800 dark:text-slate-100">{data.capacity > 0 ? `${data.registrationCount} / ${data.capacity}` : 'Open to all'}</span>
                     </div>
                     {data.capacity > 0 && (
@@ -551,7 +553,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
                         <div className="h-full rounded-full bg-gradient-to-r from-brand to-blue-400" style={{ width: `${Math.min(100, Math.round((data.registrationCount / data.capacity) * 100))}%` }} />
                       </div>
                     )}
-                    <p className="mt-1.5 text-[10px] text-slate-500">
+                    <p className="mt-1.5 text-[11px] text-slate-500">
                       {data.capacity > 0 ? `${Math.max(0, data.capacity - data.registrationCount)} seats left` : 'Open to all'}
                       {Number(data.fee || 0) > 0 ? ` · ৳${data.fee} per seat` : ' · free to join'}
                     </p>
@@ -582,7 +584,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
                 <div className="relative border-b border-slate-200/70 bg-gradient-to-br from-[#f3f7fb] to-[#f8f4ec] px-5 py-4 dark:border-slate-800 dark:from-slate-900 dark:to-slate-950">
                   <div className="relative flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-strong">{Number(data.fee || 0) > 0 ? 'Paid seat' : 'Free seat'}</p>
+                      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-strong">{Number(data.fee || 0) > 0 ? 'Paid seat' : 'Free seat'}</p>
                       <p className="mt-1 text-base font-black leading-tight text-slate-900 dark:text-white">Reserve your place</p>
                     </div>
                     <span className="shrink-0 rounded-full border border-brand/20 bg-white px-3 py-1 text-sm font-black tabular-nums text-brand-strong dark:border-brand/30 dark:bg-slate-900">
@@ -720,7 +722,7 @@ export const WebinarRegisterPage: React.FC<{ slug: string }> = ({ slug }) => {
               <div className="space-y-3 lg:sticky lg:top-24 lg:self-start">
                 <Card className="overflow-hidden rounded-2xl p-0">
                   <div className="relative border-b border-slate-200/70 bg-gradient-to-br from-[#f3f7fb] to-[#f8f4ec] px-4 py-3.5 dark:border-slate-800 dark:from-slate-900 dark:to-slate-950">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-strong">You are registering for</p>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-strong">You are registering for</p>
                     <p className="mt-1 text-sm font-bold leading-snug text-slate-900 dark:text-white">{data.title}</p>
                   </div>
 
@@ -758,7 +760,7 @@ export const WebinarRegisterPage: React.FC<{ slug: string }> = ({ slug }) => {
                         <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                           <div className={`h-full rounded-full ${left <= 10 ? 'bg-amber-500' : 'bg-brand-strong'}`} style={{ width: `${percent}%` }} />
                         </div>
-                        {left <= 10 && <p className="mt-1 text-[10px] font-semibold text-amber-600">Almost full. Reserve early.</p>}
+                        {left <= 10 && <p className="mt-1 text-[11px] font-semibold text-amber-600">Almost full. Reserve early.</p>}
                       </div>
                     );
                   })()}
@@ -805,7 +807,7 @@ export const EventsPage: React.FC<{ category?: string; title?: string }> = ({ ca
                     </div>
                   </div>
                   <div className="p-5">
-                    <h3 className="text-lg font-bold text-slate-900 transition group-hover:text-brand dark:text-white">{event.title}</h3>
+                    <h2 className="text-lg font-bold text-slate-900 transition group-hover:text-brand dark:text-white">{event.title}</h2>
                     <p className="mt-2 flex flex-wrap gap-3 text-xs text-slate-500">
                       <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5 text-brand" /> {formatDateTime(event.startsAt, { bd: true })}</span>
                       {event.location && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {event.location}</span>}
@@ -846,7 +848,7 @@ export const EventPage: React.FC<{ slug: string }> = ({ slug }) => {
                   <Badge tone={tone(data.status) as any}>{pretty(data.status)}</Badge>
                   <span className="text-sm text-slate-500">{formatDateTime(data.startsAt, { bd: true })}</span>
                 </div>
-                {data.poster && <img src={data.poster} alt="" className="mt-4 max-h-80 w-full rounded-2xl border border-slate-200 object-cover dark:border-slate-800" />}
+                {data.poster && <img loading="lazy" decoding="async" src={data.poster} alt="" className="mt-4 max-h-80 w-full rounded-2xl border border-slate-200 object-cover dark:border-slate-800" />}
                 <Prose className="mt-5" text={data.description} />
                 <div className="mt-6 grid gap-3 sm:grid-cols-3">
                   <Card className="p-4"><p className="text-xs uppercase tracking-wide text-slate-500">Where</p><p className="mt-1 text-sm font-semibold">{data.location || 'To be announced'}</p></Card>
@@ -855,7 +857,7 @@ export const EventPage: React.FC<{ slug: string }> = ({ slug }) => {
                 </div>
                 {data.gallery?.length > 0 && (
                   <div className="mt-6 grid grid-cols-2 gap-3">
-                    {data.gallery.map((image: string) => <img key={image} src={image} alt="" className="h-40 w-full rounded-xl object-cover" />)}
+                    {data.gallery.map((image: string) => <img loading="lazy" decoding="async" key={image} src={image} alt="" className="h-40 w-full rounded-xl object-cover" />)}
                   </div>
                 )}
                 <div className="mt-6 flex flex-wrap items-center gap-2">
@@ -896,13 +898,13 @@ export const ResourcesPage: React.FC = () => {
           {!resources.loading && (resources.data?.data || []).length === 0 && <Empty title="No resources published yet" hint="Files will appear here after an editor uploads and publishes them." />}
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {(resources.data?.data || []).map((resource) => (
-              <Card key={resource.id} className="flex flex-col p-5">
+              <Card key={resource.id} className="group flex flex-col p-5 transition hover:-translate-y-1 hover:border-brand/40 hover:shadow-soft-lg">
                 <Badge tone="gray">{resource.category}</Badge>
-                <h3 className="mt-2 font-bold text-slate-900 dark:text-white">{resource.title}</h3>
+                <h2 className="mt-2 font-bold text-slate-900 dark:text-white">{resource.title}</h2>
                 <p className="mt-1 line-clamp-3 text-sm text-slate-600 dark:text-slate-300">{resource.description}</p>
                 <div className="mt-auto flex items-center justify-between pt-4 text-xs text-slate-500">
                   <span>{resource.size ? `${Math.round(resource.size / 1024)} kB` : 'Link'}</span>
-                  {resource.externalUrl && <a href={resource.externalUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand"><ExternalLink className="h-3.5 w-3.5" /> Open</a>}
+                  {resource.externalUrl && <a href={resource.externalUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand transition group-hover:gap-1.5"><ExternalLink className="h-3.5 w-3.5" /> Open</a>}
                   {!resource.externalUrl && <span className="inline-flex items-center gap-1 text-slate-400"><Download className="h-3.5 w-3.5" /> Members only</span>}
                 </div>
               </Card>
@@ -917,8 +919,36 @@ export const ResourcesPage: React.FC = () => {
 export const GalleryPage: React.FC = () => {
   const gallery = useApi<{ data: any[] }>('/gallery');
   const [category, setCategory] = useState('');
+  const [active, setActive] = useState<any | null>(null);
   const rows = (gallery.data?.data || []).filter((item) => !category || item.category === category);
   const categories = Array.from(new Set((gallery.data?.data || []).map((item) => item.category)));
+
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setActive(null); };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', onKey); };
+  }, [active]);
+
+  const chip = (label: string, value: string) => {
+    const on = category === value;
+    return (
+      <button
+        key={value || 'all'}
+        type="button"
+        onClick={() => setCategory(value)}
+        aria-pressed={on}
+        className={`rounded-full border px-3.5 py-2 text-xs font-semibold transition duration-200 ${
+          on
+            ? 'border-transparent bg-brand-strong text-white shadow-[0_8px_20px_-12px_rgba(59,110,168,0.9)]'
+            : 'border-slate-200 bg-white text-slate-600 hover:-translate-y-0.5 hover:border-brand/50 hover:text-brand-strong dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-brand/50 dark:hover:text-blue-300'
+        }`}
+      >
+        {label}
+      </button>
+    );
+  };
 
   return (
     <>
@@ -926,24 +956,78 @@ export const GalleryPage: React.FC = () => {
       <Section>
         <Container>
           <div className="mb-6 flex flex-wrap gap-1.5">
-            <button type="button" onClick={() => setCategory('')} className={`rounded-full border px-3 py-2 text-xs font-semibold ${!category ? 'border-brand bg-brand-strong text-white' : 'border-slate-200 dark:border-slate-700'}`}>All</button>
-            {categories.map((value) => (
-              <button key={value} type="button" onClick={() => setCategory(value)}
-                className={`rounded-full border px-3 py-2 text-xs font-semibold ${category === value ? 'border-brand bg-brand-strong text-white' : 'border-slate-200 dark:border-slate-700'}`}>{value}</button>
-            ))}
+            {chip('All', '')}
+            {categories.map((value) => chip(value, value))}
           </div>
           {gallery.loading && <Loading />}
           {gallery.error && <ErrorBox message={gallery.error} />}
+          {!gallery.loading && rows.length === 0 && <Empty title="Nothing in this category yet" hint="Pick another category to see more photographs." />}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {rows.map((item) => (
-              <figure key={item.id} className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
-                <img src={item.image} alt={item.title} loading="lazy" decoding="async" className="h-56 w-full object-cover transition hover:scale-105" />
+            {rows.map((item, index) => (
+              <figure
+                key={item.id}
+                style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
+                onClick={() => setActive(item)}
+                onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setActive(item); } }}
+                tabIndex={0}
+                role="button"
+                aria-label={`View ${item.title}`}
+                className="rise group cursor-pointer overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-soft-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 dark:border-slate-800 dark:bg-slate-900"
+              >
+                <div className="relative h-56 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+                  <img src={item.image} alt={item.title} loading="lazy" decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.08]" />
+                  <div className="absolute inset-0 flex items-center justify-center bg-slate-950/0 opacity-0 transition duration-300 group-hover:bg-slate-950/35 group-hover:opacity-100">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-800 shadow-lg">
+                      <ImagePlus className="h-3.5 w-3.5" /> View
+                    </span>
+                  </div>
+                </div>
                 <figcaption className="bg-white p-3 text-sm font-medium text-slate-700 dark:bg-slate-900 dark:text-slate-200">{item.title}</figcaption>
               </figure>
             ))}
           </div>
         </Container>
       </Section>
+
+      {createPortal(
+        <AnimatePresence>
+          {active && (
+            <motion.div
+              key="lightbox"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 z-[100] flex flex-col bg-slate-950/92 p-4 backdrop-blur-sm sm:p-6"
+              role="dialog"
+              aria-modal="true"
+              aria-label={active.title}
+              onClick={() => setActive(null)}
+            >
+              <div className="flex shrink-0 items-start justify-between gap-4">
+                <p className="max-w-xl text-sm font-semibold text-white sm:text-base">{active.title}</p>
+                <button type="button" onClick={() => setActive(null)} aria-label="Close image"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition hover:bg-white hover:text-slate-900">
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <motion.img
+                key={active.id}
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                src={active.image}
+                alt={active.title}
+                onClick={(event) => event.stopPropagation()}
+                className="mx-auto my-auto min-h-0 max-h-full w-auto max-w-full rounded-xl object-contain shadow-2xl"
+              />
+              <p className="shrink-0 text-center text-[11px] uppercase tracking-[0.2em] text-white/50">Click anywhere or press Esc to close</p>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </>
   );
 };

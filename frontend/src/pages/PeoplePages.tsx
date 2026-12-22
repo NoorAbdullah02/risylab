@@ -116,15 +116,22 @@ export const MembersPage: React.FC = () => {
             <div className="relative w-full sm:max-w-xs">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
               <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, skill, institution"
-                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-9 pr-3 text-sm focus:border-brand focus:outline-none dark:border-slate-700 dark:bg-slate-900" />
+                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-9 pr-3 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 dark:border-slate-700 dark:bg-slate-900" />
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {['', 'founder', 'executive', 'researcher', 'general', 'volunteer', 'alumni', 'advisor'].map((value) => (
-                <button key={value || 'all'} type="button" onClick={() => setCategory(value)}
-                  className={`rounded-full border px-3 py-2 text-xs font-semibold ${category === value ? 'border-brand bg-brand-strong text-white' : 'border-slate-200 text-slate-600 hover:border-brand hover:text-brand dark:border-slate-700 dark:text-slate-300'}`}>
-                  {value ? categoryLabel[value] : 'All'}
-                </button>
-              ))}
+              {['', 'founder', 'executive', 'researcher', 'general', 'volunteer', 'alumni', 'advisor'].map((value) => {
+                const on = category === value;
+                return (
+                  <button key={value || 'all'} type="button" onClick={() => setCategory(value)} aria-pressed={on}
+                    className={`rounded-full border px-3.5 py-2 text-xs font-semibold transition duration-200 ${
+                      on
+                        ? 'border-transparent bg-brand-strong text-white shadow-[0_8px_20px_-12px_rgba(59,110,168,0.9)]'
+                        : 'border-slate-200 bg-white text-slate-600 hover:-translate-y-0.5 hover:border-brand/50 hover:text-brand-strong dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-brand/50 dark:hover:text-blue-300'
+                    }`}>
+                    {value ? categoryLabel[value] : 'All'}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -143,7 +150,7 @@ export const MembersPage: React.FC = () => {
                       <div className="flex h-full items-center justify-center text-5xl font-black text-slate-300 dark:text-slate-600">{member.name?.slice(0, 1)}</div>
                     )}
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/35 to-transparent opacity-90" />
-                    <span className="absolute left-3 top-3 rounded-full bg-black/30 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur">
+                    <span className="absolute left-3 top-3 rounded-full bg-black/30 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur">
                       {categoryLabel[member.category] || member.category}
                     </span>
                     <div className="absolute inset-x-0 bottom-0 p-4 text-white">
@@ -186,7 +193,7 @@ export const MemberPage: React.FC<{ id: string }> = ({ id }) => {
             <div className="grid gap-8 lg:grid-cols-[320px_1fr]">
               <div>
                 <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800">
-                  {data.photo ? <img src={data.photo} alt={data.name} className="aspect-[4/5] w-full object-cover object-top" /> : null}
+                  {data.photo ? <img loading="lazy" decoding="async" src={data.photo} alt={data.name} className="aspect-[4/5] w-full object-cover object-top" /> : null}
                 </div>
                 <Card className="mt-4 p-5">
                   <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Membership</p>
@@ -291,7 +298,7 @@ export const TeamsPage: React.FC<{ leadership?: boolean }> = ({ leadership }) =>
                     <Card key={member.id} className="group overflow-hidden p-0 transition hover:border-brand/40">
                       <Link to={`/members/${member.id}`} className="flex items-center gap-3 p-4">
                         <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-brand/20 to-blue-100 ring-2 ring-white dark:ring-slate-900">
-                          {member.photo ? <img src={member.photo} alt={member.name} className="h-full w-full object-cover transition group-hover:scale-105" /> : <span className="flex h-full w-full items-center justify-center text-sm font-black text-brand">{String(member.name || '?').slice(0,1)}</span>}
+                          {member.photo ? <img loading="lazy" decoding="async" src={member.photo} alt={member.name} className="h-full w-full object-cover transition group-hover:scale-105" /> : <span className="flex h-full w-full items-center justify-center text-sm font-black text-brand">{String(member.name || '?').slice(0,1)}</span>}
                         </div>
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-slate-900 transition group-hover:text-brand dark:text-white">{member.name}</p>

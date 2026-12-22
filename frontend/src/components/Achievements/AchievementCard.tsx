@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { ArrowUpRight, CalendarDays } from 'lucide-react';
 import { AchievementItem } from '../../types/achievement';
+import { useSpotlight } from '../ui';
 
 interface AchievementCardProps {
   item: AchievementItem;
@@ -10,13 +11,16 @@ interface AchievementCardProps {
 
 /** Home page Achievements card. A separate copy of the News card, so each can be styled on its own. */
 export const AchievementCard: React.FC<AchievementCardProps> = ({ item, reverse = false }) => {
+  const spot = useSpotlight<HTMLDivElement>();
   return (
     <motion.div
+      ref={spot.ref}
+      onPointerMove={spot.onPointerMove}
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-50px' }}
       transition={{ duration: 0.6 }}
-      className={`grid grid-cols-1 lg:grid-cols-2 rounded-[32px] overflow-hidden border border-slate-100 shadow-xl bg-white`}
+      className={`spotlight group grid grid-cols-1 lg:grid-cols-2 rounded-[32px] overflow-hidden border border-slate-100 shadow-xl bg-white transition-all duration-500 hover:-translate-y-1.5 hover:border-brand/20 hover:shadow-[0_36px_70px_-42px_rgba(15,23,42,0.55)] dark:border-slate-800 dark:bg-slate-900 dark:hover:border-brand/40`}
     >
       {/* 50% Image */}
       <div
@@ -34,7 +38,7 @@ export const AchievementCard: React.FC<AchievementCardProps> = ({ item, reverse 
             className="w-full h-full border-0"
           />
         ) : (
-          <img src={item.imageUrl} alt={item.title} loading="eager" decoding="async" className="w-full h-full object-cover" />
+          <img src={item.imageUrl} alt={item.title} loading="eager" decoding="async" className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]" />
         )}
       </div>
 
@@ -50,15 +54,15 @@ export const AchievementCard: React.FC<AchievementCardProps> = ({ item, reverse 
           </span>
         </div>
 
-        <h2 className="text-2xl sm:text-3xl font-bold font-heading text-slate-900 leading-tight">
+        <h2 className="text-[1.65rem] font-bold font-heading text-slate-900 leading-[1.12] sm:text-[2rem] dark:text-white">
           {item.title}
         </h2>
 
-        <p className="text-slate-600 text-sm sm:text-base leading-relaxed text-justify">{item.excerpt}</p>
+        <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">{item.excerpt}</p>
 
         {item.publications && item.publications.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[15px] font-semibold text-slate-800">Read publications:</span>
+            <span className="text-[15px] font-semibold text-slate-800 dark:text-slate-200">Read publications:</span>
             {item.publications.map((pub) => (
               <a
                 key={pub.url}
@@ -76,7 +80,7 @@ export const AchievementCard: React.FC<AchievementCardProps> = ({ item, reverse 
 
         {item.pendingPublications && item.pendingPublications.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[15px] font-semibold text-slate-800">Pending publication:</span>
+            <span className="text-[15px] font-semibold text-slate-800 dark:text-slate-200">Pending publication:</span>
             {item.pendingPublications.map((name) => (
               <span
                 key={name}
@@ -90,11 +94,11 @@ export const AchievementCard: React.FC<AchievementCardProps> = ({ item, reverse 
 
         {item.collaborators && item.collaborators.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[15px] font-semibold text-slate-800">Collaboration:</span>
+            <span className="text-[15px] font-semibold text-slate-800 dark:text-slate-200">Collaboration:</span>
             {item.collaborators.map((name) => (
               <span
                 key={name}
-                className="rounded-lg border border-slate-300 px-2.5 py-0.5 text-xs sm:text-sm font-medium text-slate-500"
+                className="rounded-lg border border-slate-300 px-2.5 py-0.5 text-xs sm:text-sm font-medium text-slate-500 dark:border-slate-700 dark:text-slate-300"
               >
                 {name}
               </span>
@@ -104,7 +108,7 @@ export const AchievementCard: React.FC<AchievementCardProps> = ({ item, reverse 
 
         {item.thanks && item.thanks.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[15px] font-semibold text-slate-800">Thanks &amp; follow:</span>
+            <span className="text-[15px] font-semibold text-slate-800 dark:text-slate-200">Thanks &amp; follow:</span>
             {item.thanks.map((t) => (
               <a
                 key={t.url}

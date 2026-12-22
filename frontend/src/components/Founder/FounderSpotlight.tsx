@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowUpRight, Linkedin, Quote } from 'lucide-react';
-import { Container, Section } from '../ui';
+import { Container, Section, Aurora } from '../ui';
 import { Link } from '../../router';
 import { useApi, ListResponse } from '../../lib/api';
 
@@ -14,8 +14,9 @@ const FounderSpotlight: React.FC = () => {
   const photo = founder.photo || founder.photoUrl;
 
   return (
-    <Section className="bg-slate-50 dark:bg-slate-950">
-      <Container>
+    <Section className="relative overflow-hidden bg-slate-50 dark:bg-slate-950">
+      <Aurora colors={['rgba(59,110,168,0.16)', 'rgba(201,154,63,0.14)']} />
+      <Container className="relative">
         <div className="premium-card relative overflow-hidden rounded-3xl p-5 sm:p-8">
           <div className="relative grid items-center gap-7 sm:grid-cols-[190px_1fr] lg:grid-cols-[230px_1fr] lg:gap-10">
             <div className="mx-auto w-full max-w-[230px] sm:mx-0">
@@ -23,7 +24,7 @@ const FounderSpotlight: React.FC = () => {
                 <div className="absolute -inset-1.5 rounded-[1.9rem] bg-gradient-to-br from-brand via-blue-400 to-amber-300 opacity-25 blur-sm" />
                 <div className="relative aspect-[4/5] overflow-hidden rounded-[1.6rem] bg-slate-100 ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
                   {photo
-                    ? <img src={photo} alt={founder.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                    ? <img src={photo} alt={founder.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 ease-out hover:scale-105" />
                     : <div className="flex h-full items-center justify-center text-4xl font-black text-slate-300">{String(founder.name || 'R').charAt(0)}</div>}
                 </div>
               </div>
@@ -32,7 +33,7 @@ const FounderSpotlight: React.FC = () => {
             </div>
 
             <div className="min-w-0">
-              <h2 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+              <h2 className="text-[1.7rem] font-black leading-[1.08] tracking-tight text-slate-900 sm:text-[2.1rem] dark:text-white">
                 A word from our founder
               </h2>
               <blockquote className="relative mt-4 rounded-2xl border-l-2 border-brand bg-brand-soft/60 px-4 py-3 text-[15px] font-semibold leading-relaxed text-slate-700 dark:bg-brand/10 dark:text-slate-200">

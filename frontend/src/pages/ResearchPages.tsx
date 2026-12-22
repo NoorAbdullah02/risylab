@@ -33,8 +33,10 @@ export const ResearchAreasPage: React.FC = () => {
             {(gallery.data?.data || [])
               .filter((item) => /research/i.test(item.category))
               .map((item) => (
-                <Card key={item.id} className="overflow-hidden">
-                  <img src={item.image} alt={item.title} loading="lazy" decoding="async" className="h-44 w-full object-cover" />
+                <Card key={item.id} className="group overflow-hidden">
+                  <div className="h-44 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+                    <img src={item.image} alt={item.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.07]" />
+                  </div>
                   <div className="p-5">
                     <p className="text-xs font-bold uppercase tracking-widest text-brand">{item.category}</p>
                     <h3 className="mt-1 font-bold text-slate-900 dark:text-white">{item.title}</h3>
@@ -77,17 +79,21 @@ export const ProjectsPage: React.FC = () => {
           {!projects.loading && (projects.data?.data || []).length === 0 && <Empty title="No projects published yet" hint="Projects appear here once an administrator publishes them." />}
           <div className="grid gap-6 md:grid-cols-2">
             {(projects.data?.data || []).map((project) => (
-              <Card key={project.id} className="overflow-hidden">
+              <Card key={project.id} className="group overflow-hidden">
                 <Link to={`/projects/${project.slug}`}>
-                  {project.image && <img src={project.image} alt={project.title} loading="lazy" decoding="async" className="h-52 w-full object-cover" />}
+                  {project.image && (
+                    <div className="h-52 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+                      <img src={project.image} alt={project.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]" />
+                    </div>
+                  )}
                   <div className="p-6">
                     <div className="flex items-center gap-2">
                       <Badge tone={statusTone(project.status) as any}>{pretty(project.status)}</Badge>
                       <span className="text-xs text-slate-500">{project.domain}</span>
                     </div>
-                    <h3 className="mt-3 text-lg font-bold text-slate-900 dark:text-white">{project.title}</h3>
+                    <h2 className="mt-3 text-lg font-bold text-slate-900 dark:text-white">{project.title}</h2>
                     <p className="mt-2 line-clamp-3 text-sm text-slate-600 dark:text-slate-300">{project.summary}</p>
-                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand">Open project <ArrowUpRight className="h-4 w-4" /></span>
+                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand">Open project <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5" /></span>
                   </div>
                 </Link>
               </Card>
@@ -117,11 +123,11 @@ export const ProjectPage: React.FC<{ slug: string }> = ({ slug }) => {
           {data && (
             <div className="grid gap-10 lg:grid-cols-[1.5fr_0.5fr]">
               <div>
-                {data.image && <img src={data.image} alt={data.title} className="mb-6 max-h-96 w-full rounded-2xl border border-slate-200 object-cover dark:border-slate-800" />}
+                {data.image && <img loading="lazy" decoding="async" src={data.image} alt={data.title} className="mb-6 max-h-96 w-full rounded-2xl border border-slate-200 object-cover dark:border-slate-800" />}
                 <Prose text={data.description || data.summary} />
                 {data.gallery?.length > 0 && (
                   <div className="mt-6 grid grid-cols-2 gap-3">
-                    {data.gallery.map((image: string) => <img key={image} src={image} alt="" className="h-40 w-full rounded-xl object-cover" />)}
+                    {data.gallery.map((image: string) => <img loading="lazy" decoding="async" key={image} src={image} alt="" className="h-40 w-full rounded-xl object-cover" />)}
                   </div>
                 )}
                 <div className="mt-8">
@@ -176,14 +182,14 @@ export const PublicationsPage: React.FC = () => {
           <div className="relative mb-8 max-w-sm">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search title, journal or DOI"
-              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm focus:border-brand focus:outline-none dark:border-slate-700 dark:bg-slate-900" />
+              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 dark:border-slate-700 dark:bg-slate-900" />
           </div>
           {publications.loading && <Loading />}
           {publications.error && <ErrorBox message={publications.error} />}
           {!publications.loading && rows.length === 0 && <Empty title="No publications match" hint="Try another search." />}
           <div className="space-y-5">
             {rows.map((item) => (
-              <Card key={item.id} className="p-5 sm:p-6">
+              <Card key={item.id} className="group p-5 transition hover:-translate-y-1 hover:border-brand/40 hover:shadow-soft-lg sm:p-6">
                 <div className="flex flex-col gap-4 sm:flex-row">
                   {item.image && <img src={item.image} alt="" loading="lazy" decoding="async" className="h-24 w-32 shrink-0 rounded-lg object-contain" />}
                   <div className="min-w-0">
@@ -229,7 +235,7 @@ export const PublicationPage: React.FC<{ slug: string }> = ({ slug }) => {
                 <span className="inline-flex items-center gap-1"><CalendarDays className="h-4 w-4" /> {formatDate(data.publishedOn)}</span>
                 {data.doi && <span>DOI: {data.doi}</span>}
               </div>
-              {data.image && <img src={data.image} alt="" className="mb-6 max-h-80 w-full rounded-2xl border border-slate-200 object-contain dark:border-slate-800" />}
+              {data.image && <img loading="lazy" decoding="async" src={data.image} alt="" className="mb-6 max-h-80 w-full rounded-2xl border border-slate-200 object-contain dark:border-slate-800" />}
               <Prose text={data.abstract || 'The abstract is not available on this record. Use the publisher link to read the paper.'} />
               {data.authors && <p className="mt-5 text-sm text-slate-500">Authors: {data.authors}</p>}
               {data.citation && (
@@ -283,7 +289,7 @@ export const AgentsPage: React.FC = () => {
                   <Badge tone={statusTone(agent.status) as any}>{pretty(agent.status)}</Badge>
                   <span className="text-[11px] uppercase tracking-wider text-slate-400">{agent.code}</span>
                 </div>
-                <h3 className="mt-3 text-lg font-bold text-slate-900 dark:text-white">{agent.name}</h3>
+                <h2 className="mt-3 text-lg font-bold text-slate-900 dark:text-white">{agent.name}</h2>
                 <p className="mt-1 line-clamp-2 text-sm text-slate-600 dark:text-slate-300">{agent.tagline}</p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {agent.capabilities.slice(0, 3).map((capability: string) => <span key={capability} className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] dark:bg-slate-800">{capability}</span>)}

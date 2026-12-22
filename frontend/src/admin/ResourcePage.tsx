@@ -5,7 +5,7 @@ import { Field, Resource, statusTone } from './resources';
 import { Btn, EmptyRow, Loading, Modal, Notice, PageTitle, Panel, Tag } from './ui';
 import { formatDateTime } from '../lib/format';
 
-const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm transition hover:border-slate-300 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10';
+const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm transition hover:border-slate-300 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 focus:ring-4 focus:ring-brand/10';
 
 const displayValue = (row: any, key: string) => {
   const value = row[key];
@@ -60,7 +60,7 @@ const SpeakerPicker: React.FC<{ value: any; onChange: (value: any) => void }> = 
       <div className="mb-2 flex items-center justify-between gap-2">
         <p className="text-[11px] font-semibold text-slate-500">{chosen.length} selected</p>
         <input value={term} onChange={(event) => setTerm(event.target.value)} placeholder="Search speakers"
-          className="w-40 rounded-lg border border-slate-300 px-2 py-1 text-xs focus:border-brand focus:outline-none" />
+          className="w-40 rounded-lg border border-slate-300 px-2 py-1 text-xs focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10" />
       </div>
       {speakers.loading && <p className="text-xs text-slate-500">Loading speakers…</p>}
       {!speakers.loading && rows.length === 0 && (
@@ -278,12 +278,12 @@ export const ResourcePage: React.FC<{ resource: Resource }> = ({ resource }) => 
           <div className="relative min-w-[220px] flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Search ${resource.label.toLowerCase()}`}
-              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm transition hover:border-slate-300 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10" />
+              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm transition hover:border-slate-300 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 focus:ring-4 focus:ring-brand/10" />
           </div>
           {(resource.filters || []).map((filter) => (
             <select key={filter.key} value={filters[filter.key] || ''}
               onChange={(event) => { setFilters({ ...filters, [filter.key]: event.target.value }); setPage(1); }}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 transition hover:border-slate-300 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10">
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 transition hover:border-slate-300 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 focus:ring-4 focus:ring-brand/10">
               <option value="">{filter.label}: all</option>
               {filter.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>

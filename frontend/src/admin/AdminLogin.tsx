@@ -102,7 +102,7 @@ export const AdminLogin: React.FC<{ onDone: (me: Me) => void }> = ({ onDone }) =
                     id="admin-email" type="email" required autoComplete="username" autoFocus
                     value={email} onChange={(event) => setEmail(event.target.value)}
                     placeholder="you@risylab.org"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                    className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 focus:ring-2 focus:ring-brand/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                   />
                 </div>
               </div>
@@ -115,7 +115,7 @@ export const AdminLogin: React.FC<{ onDone: (me: Me) => void }> = ({ onDone }) =
                     id="admin-password" type={show ? 'text' : 'password'} required autoComplete="current-password"
                     value={password} onChange={(event) => setPassword(event.target.value)}
                     placeholder="Your password"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-9 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                    className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-9 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 focus:ring-2 focus:ring-brand/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                   />
                   <button type="button" onClick={() => setShow((value) => !value)} aria-label={show ? 'Hide password' : 'Show password'}
                     className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">

@@ -1,8 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 import { Handshake } from 'lucide-react';
-import { Container } from '../ui';
-import SectionTitle from '../Common/SectionTitle';
+import { Container, SectionHeading, Aurora } from '../ui';
 import CollaborationCard from './CollaborationCard';
 import { partnersData } from '../../data/partners';
 import Button from '../Common/Button';
@@ -41,17 +40,14 @@ export const Collaboration: React.FC<CollaborationProps> = ({ onOpenVolunteerMod
   }, []);
 
   return (
-    <section id="collaboration" className="relative scroll-mt-20 overflow-hidden border-t border-slate-200 bg-slate-50/80 py-14 sm:py-16 dark:border-slate-800 dark:bg-slate-900/40">
-      <Container>
-        <div className="mx-auto mb-7 max-w-2xl text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-strong">Together</p>
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl md:text-4xl dark:text-white">
-            Collaboration
-          </h2>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-            Universities and industry partners who share their labs, data and people with our members.
-          </p>
-        </div>
+    <section id="collaboration" className="relative scroll-mt-20 overflow-hidden border-t border-slate-200 bg-slate-50/80 py-16 sm:py-24 dark:border-slate-800 dark:bg-slate-900/40">
+      <Aurora colors={['rgba(201,154,63,0.18)', 'rgba(59,110,168,0.16)']} />
+      <Container className="relative">
+        <SectionHeading
+          kicker="Together"
+          title="Collaboration"
+          subtitle="Universities and industry partners who share their labs, data and people with our members."
+        />
 
 
         {/* Phones and small tablets: swipeable slider. Computers (md and up): 6-column grid. */}
@@ -67,7 +63,7 @@ export const Collaboration: React.FC<CollaborationProps> = ({ onOpenVolunteerMod
             <CollaborationCard key={partner.id} partner={partner} index={idx} />
           ))}
         </div>
-        <p className="md:hidden mt-1 text-center text-xs text-slate-500">It moves on its own. Swipe to pause.</p>
+        <p className="md:hidden mt-1 text-center text-xs text-slate-600 dark:text-slate-400">It moves on its own. Swipe to pause.</p>
 
         <div className="flex justify-center mt-8 md:mt-10">
           <Button

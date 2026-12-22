@@ -2,12 +2,50 @@ import React, { useEffect, Suspense, lazy } from 'react';
 import { RouterProvider, matches, useRouter } from './router';
 import { SiteHeader } from './components/SiteHeader';
 import { SiteFooter } from './components/SiteFooter';
+import { BackToTop } from './components/ui';
+// The home page is in the main bundle — it is the landing route and its code
+// must not cost an extra round trip before the hero paints.
 import { HomePage } from './pages/HomePage';
-import { AboutPage, MissionPage, MembersPage, MemberPage, TeamsPage } from './pages/PeoplePages';
-import { ResearchAreasPage, ProjectsPage, ProjectPage, PublicationsPage, PublicationPage, AgentsPage, AgentPage } from './pages/ResearchPages';
-import { WebinarsPage, WebinarPage, WebinarRegisterPage, EventsPage, EventPage, ResourcesPage, GalleryPage } from './pages/CommunityPages';
-import { PostsPage, PostPage } from './pages/ContentPages';
-import { ContactPage, JoinPage, FormPage, NewsletterConfirmPage, FaqPage, VerifyPage, SearchPage, LegalPage, NotFoundPage, ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage, BkashResultPage } from './pages/MiscPages';
+// Every other page group is split out, so a first visit downloads only what
+// the route it opened needs.
+const AboutPage = lazy(() => import('./pages/PeoplePages').then((m) => ({ default: m.AboutPage })));
+const MissionPage = lazy(() => import('./pages/PeoplePages').then((m) => ({ default: m.MissionPage })));
+const MembersPage = lazy(() => import('./pages/PeoplePages').then((m) => ({ default: m.MembersPage })));
+const MemberPage = lazy(() => import('./pages/PeoplePages').then((m) => ({ default: m.MemberPage })));
+const TeamsPage = lazy(() => import('./pages/PeoplePages').then((m) => ({ default: m.TeamsPage })));
+
+const ResearchAreasPage = lazy(() => import('./pages/ResearchPages').then((m) => ({ default: m.ResearchAreasPage })));
+const ProjectsPage = lazy(() => import('./pages/ResearchPages').then((m) => ({ default: m.ProjectsPage })));
+const ProjectPage = lazy(() => import('./pages/ResearchPages').then((m) => ({ default: m.ProjectPage })));
+const PublicationsPage = lazy(() => import('./pages/ResearchPages').then((m) => ({ default: m.PublicationsPage })));
+const PublicationPage = lazy(() => import('./pages/ResearchPages').then((m) => ({ default: m.PublicationPage })));
+const AgentsPage = lazy(() => import('./pages/ResearchPages').then((m) => ({ default: m.AgentsPage })));
+const AgentPage = lazy(() => import('./pages/ResearchPages').then((m) => ({ default: m.AgentPage })));
+
+const WebinarsPage = lazy(() => import('./pages/CommunityPages').then((m) => ({ default: m.WebinarsPage })));
+const WebinarPage = lazy(() => import('./pages/CommunityPages').then((m) => ({ default: m.WebinarPage })));
+const WebinarRegisterPage = lazy(() => import('./pages/CommunityPages').then((m) => ({ default: m.WebinarRegisterPage })));
+const EventsPage = lazy(() => import('./pages/CommunityPages').then((m) => ({ default: m.EventsPage })));
+const EventPage = lazy(() => import('./pages/CommunityPages').then((m) => ({ default: m.EventPage })));
+const ResourcesPage = lazy(() => import('./pages/CommunityPages').then((m) => ({ default: m.ResourcesPage })));
+const GalleryPage = lazy(() => import('./pages/CommunityPages').then((m) => ({ default: m.GalleryPage })));
+
+const PostsPage = lazy(() => import('./pages/ContentPages').then((m) => ({ default: m.PostsPage })));
+const PostPage = lazy(() => import('./pages/ContentPages').then((m) => ({ default: m.PostPage })));
+
+const ContactPage = lazy(() => import('./pages/MiscPages').then((m) => ({ default: m.ContactPage })));
+const JoinPage = lazy(() => import('./pages/MiscPages').then((m) => ({ default: m.JoinPage })));
+const FormPage = lazy(() => import('./pages/MiscPages').then((m) => ({ default: m.FormPage })));
+const NewsletterConfirmPage = lazy(() => import('./pages/MiscPages').then((m) => ({ default: m.NewsletterConfirmPage })));
+const FaqPage = lazy(() => import('./pages/MiscPages').then((m) => ({ default: m.FaqPage })));
+const VerifyPage = lazy(() => import('./pages/MiscPages').then((m) => ({ default: m.VerifyPage })));
+const SearchPage = lazy(() => import('./pages/MiscPages').then((m) => ({ default: m.SearchPage })));
+const LegalPage = lazy(() => import('./pages/MiscPages').then((m) => ({ default: m.LegalPage })));
+const NotFoundPage = lazy(() => import('./pages/MiscPages').then((m) => ({ default: m.NotFoundPage })));
+const ForgotPasswordPage = lazy(() => import('./pages/MiscPages').then((m) => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import('./pages/MiscPages').then((m) => ({ default: m.ResetPasswordPage })));
+const VerifyEmailPage = lazy(() => import('./pages/MiscPages').then((m) => ({ default: m.VerifyEmailPage })));
+const BkashResultPage = lazy(() => import('./pages/MiscPages').then((m) => ({ default: m.BkashResultPage })));
 const AdminApp = lazy(() => import('./admin/AdminApp').then((m) => ({ default: m.AdminApp })));
 const ChatWidget = lazy(() => import('./components/ChatWidget').then((m) => ({ default: m.ChatWidget })));
 
@@ -144,10 +182,15 @@ const Shell: React.FC = () => {
       <SiteHeader />
       <main className="flex-1">
         <div key={path} className="page-enter">
-          <PageBoundary path={path}>{found ? found.route.render(found.params) : <NotFoundPage />}</PageBoundary>
+          <PageBoundary path={path}>
+            <Suspense fallback={<LazyFallback />}>
+              {found ? found.route.render(found.params) : <NotFoundPage />}
+            </Suspense>
+          </PageBoundary>
         </div>
       </main>
       <SiteFooter />
+      <BackToTop />
       <Suspense fallback={null}><ChatWidget /></Suspense>
     </div>
   );

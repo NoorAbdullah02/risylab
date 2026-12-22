@@ -485,6 +485,7 @@ export const Registrations: React.FC = () => {
 export const Analytics: React.FC = () => {
   const [days, setDays] = useState(30);
   const { data, loading, error } = useAdminApi<any>(`/analytics?days=${days}`, [days]);
+  const chat = useAdminApi<any>('/chat/stats');
 
   const rows = data?.daily || [];
   const max = Math.max(1, ...rows.map((row: any) => row.views));
@@ -549,6 +550,83 @@ export const Analytics: React.FC = () => {
           </Panel>
         </div>
       )}
+
+      <Panel className="mt-4 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Assistant</p>
+          <span className="text-[11px] text-slate-400">Questions asked in the site chatbot, and how the answers landed.</span>
+        </div>
+
+        {chat.loading && <div className="mt-4"><Loading /></div>}
+        {chat.error && <div className="mt-4"><Notice tone="error">{chat.error}</Notice></div>}
+
+        {chat.data && (
+          <>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              {[
+                { label: 'Questions', value: String(chat.data.total ?? 0), hint: `${chat.data.today ?? 0} today`, wide: false },
+                { label: 'Answered by AI', value: `${chat.data.aiShare ?? 0}%`, hint: 'the rest come from site rules', wide: false },
+                {
+                  label: 'Marked helpful',
+                  value: chat.data.feedback?.ratio === null || chat.data.feedback?.ratio === undefined ? '—' : `${chat.data.feedback.ratio}%`,
+                  hint: `${chat.data.feedback?.up ?? 0} up · ${chat.data.feedback?.down ?? 0} down`,
+                  wide: false,
+                },
+                { label: 'Average reply', value: chat.data.avgMs ? `${(chat.data.avgMs / 1000).toFixed(1)}s` : '—', hint: 'model round trip', wide: false },
+                { label: 'Most common page', value: chat.data.pages?.[0]?.[0] || '—', hint: `${chat.data.pages?.[0]?.[1] ?? 0} questions`, wide: true },
+              ].map((tile) => (
+                <div key={tile.label} className={`rounded-xl border border-slate-200/70 bg-slate-50/60 p-3 ${tile.wide ? 'sm:col-span-2 lg:col-span-1' : ''}`}>
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{tile.label}</p>
+                  <p className={`mt-1.5 font-black tabular-nums text-slate-900 ${tile.wide ? 'truncate text-base' : 'text-2xl leading-none'}`}>{tile.value}</p>
+                  <p className="mt-1 truncate text-[11px] text-slate-500">{tile.hint}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-5 grid gap-5 lg:grid-cols-2">
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Last 7 days</p>
+                {(chat.data.last7Days || []).length === 0 ? (
+                  <p className="mt-3 text-sm text-slate-500">No questions recorded yet. They appear here as soon as a visitor uses the assistant.</p>
+                ) : (
+                  <div className="mt-3 flex h-24 items-end gap-1.5">
+                    {chat.data.last7Days.map(([day, n]: [string, number]) => {
+                      const peak = Math.max(1, ...chat.data.last7Days.map((row: [string, number]) => row[1]));
+                      return (
+                        <div key={day} className="flex flex-1 flex-col items-center gap-1" title={`${day}: ${n}`}>
+                          <span className="text-[10px] font-semibold text-slate-500">{n}</span>
+                          <div className="w-full rounded-t bg-gradient-to-t from-brand to-brand-strong/70" style={{ height: `${Math.max(4, (n / peak) * 56)}px` }} />
+                          <span className="text-[9px] text-slate-400">{day.slice(5)}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Top questions</p>
+                {(chat.data.topQuestions || []).length === 0 ? (
+                  <p className="mt-3 text-sm text-slate-500">Nothing yet.</p>
+                ) : (
+                  <ul className="mt-2 divide-y divide-slate-100 text-sm">
+                    {chat.data.topQuestions.map((row: any) => (
+                      <li key={row.question} className="flex items-start justify-between gap-3 py-2">
+                        <span className="min-w-0 flex-1 truncate text-slate-700" title={row.question}>{row.question}</span>
+                        <span className="flex shrink-0 items-center gap-1.5">
+                          <span className="rounded-md bg-violet-50 px-1.5 py-0.5 text-[10px] font-bold text-violet-700" title="answered by the AI model">{row.sources?.ai ?? 0} AI</span>
+                          <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700" title="answered from live site data">{row.sources?.rules ?? 0} rules</span>
+                          <span className="w-6 text-right font-bold tabular-nums text-slate-900">{row.count}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+      </Panel>
     </>
   );
 };
@@ -913,7 +991,7 @@ const settingGroups: { title: string; hint: string; fields: [string, string][] }
     fields: [['founded_year', 'Founded year'], ['join_photo_url', 'Join page photo URL'], ['join_photo_credit', 'Join page photo credit']],
   },
 ];
-const fieldInput = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm transition hover:border-slate-300 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10';
+const fieldInput = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm transition hover:border-slate-300 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 focus:ring-4 focus:ring-brand/10';
 
 export const SettingsPage: React.FC = () => {
   const { data, loading, error, reload } = useAdminApi<{ data: Record<string, string> }>('/settings');

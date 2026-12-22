@@ -268,7 +268,9 @@ export const AdminLayout: React.FC<{ me: Me; onSignOut: () => void; children: Re
             </button>
           </div>
         </header>
-        <main className="px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        {/* Remounting on navigation replays the same gentle page entrance the
+            public site uses, so the panel does not snap between screens. */}
+        <main key={path} className="page-enter px-4 py-6 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>
   );

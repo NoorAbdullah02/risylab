@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform } from 'motion/react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Play } from 'lucide-react';
-import { Container, Countdown } from '../ui';
+import { Container, Countdown, CountUp, Kinetic, Aurora, useSpotlight, useTilt } from '../ui';
 import SocialIcons from './SocialIcons';
 import { Link } from '../../router';
 import { formatDateTime } from '../../lib/format';
@@ -20,34 +20,95 @@ interface HeroProps {
   stats?: { value: React.ReactNode; label: string }[];
 }
 
-const slides: { image: string; title: string; tagline: string; position?: string; shiftUp?: number }[] = [
+const slides: { image: string; title: string; tagline: string; accent?: string; position?: string; shiftUp?: number }[] = [
   {
     image: teamLabImg,
     title: 'Research that young people lead',
     tagline: 'Laboratory work, field studies and clean technology — built by students in Bangladesh.',
+    accent: 'lead',
     position: 'center top',
   },
   {
     image: heroImg,
     title: 'Evidence into action',
     tagline: 'We turn water, air, waste and public health data into work that communities can use.',
+    accent: 'action',
     shiftUp: 40,
   },
 ];
 
+/** Numeric stat that counts up; non-numeric values render as-is. */
+const StatValue: React.FC<{ value: React.ReactNode }> = ({ value }) => {
+  const numeric = typeof value === 'number' || (typeof value === 'string' && /^\d+$/.test(value));
+  if (numeric) return <CountUp value={value as number} />;
+  return <>{value ?? '—'}</>;
+};
+
 export const Hero: React.FC<HeroProps> = ({ onOpenVolunteerModal, nextWebinar, stats = [] }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const webinarSpot = useSpotlight<HTMLDivElement>();
+  const webinarTilt = useTilt<HTMLDivElement>(3);
+  // The card wants both pointer effects at once: the light pool and the lean.
+  // Spreading the tilt hook would overwrite the spotlight handler, so they are
+  // called together here instead.
+  const onWebinarMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    webinarSpot.onPointerMove(event);
+    webinarTilt.onPointerMove(event);
+  };
+  // One element, two hooks: both need a handle on it.
+  const setWebinarRef = (element: HTMLDivElement | null) => {
+    webinarSpot.ref.current = element;
+    webinarTilt.ref.current = element;
+  };
+
+  // Parallax: the photo drifts slower than the page as you scroll past it.
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] });
+  const imageY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
+  const contentY = useTransform(scrollYProgress, [0, 1], ['0%', '26%']);
+  const fadeOut = useTransform(scrollYProgress, [0, 0.85], [1, 0.25]);
+
+  // Counts how many times the carousel has advanced: it keys the dot progress
+  // bar so the countdown restarts with every slide.
+  const [slideRun, setSlideRun] = useState(0);
 
   useEffect(() => {
-    const timer = setInterval(() => setCurrentSlide((prev) => (prev + 1) % slides.length), 7000);
+    // Respect the OS "reduce motion" setting: no automatic carousel.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (paused) return;
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % slides.length);
+      setSlideRun((run) => run + 1);
+    }, 7000);
     return () => clearInterval(timer);
-  }, []);
+  }, [paused]);
 
-  const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % slides.length);
-  const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
+  // Manual navigation restarts the countdown too.
+  const goToSlide = (index: number) => {
+    setCurrentSlide(index);
+    setSlideRun((run) => run + 1);
+  };
+
+  const nextSlide = () => { setCurrentSlide((prev) => (prev + 1) % slides.length); setSlideRun((run) => run + 1); };
+  const prevSlide = () => { setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length); setSlideRun((run) => run + 1); };
+
+  // The sheen layer follows the pointer across the photo.
+  const onSectionMove = (event: React.PointerEvent<HTMLElement>) => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--hx', `${event.clientX - rect.left}px`);
+    el.style.setProperty('--hy', `${event.clientY - rect.top}px`);
+  };
 
   return (
-    <section id="home" className="relative flex min-h-[600px] w-full items-end overflow-hidden bg-[#f8f4ec] pt-24 sm:min-h-[660px] md:min-h-[730px] dark:bg-slate-950">
+    <section
+      id="home"
+      ref={sectionRef}
+      onMouseMove={onSectionMove}
+      className="relative flex min-h-[600px] w-full items-end overflow-hidden bg-slate-950 pt-24 sm:min-h-[660px] md:min-h-[730px]"
+    >
       <AnimatePresence mode="wait">
         <motion.div
           key={currentSlide}
@@ -56,6 +117,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenVolunteerModal, nextWebinar, s
           exit={{ opacity: 0 }}
           transition={{ duration: 1.1, ease: [0.25, 1, 0.5, 1] }}
           className="absolute inset-0 z-0"
+          style={{ y: imageY }}
         >
           <img
             src={slides[currentSlide].image}
@@ -74,113 +136,156 @@ export const Hero: React.FC<HeroProps> = ({ onOpenVolunteerModal, nextWebinar, s
         </motion.div>
       </AnimatePresence>
 
-      {/* Light readability layers: warm cream at the bottom, soft veil on the left. */}
-      <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#faf6ef] via-[#faf6ef]/55 to-transparent dark:from-slate-950 dark:via-slate-950/55" />
-      <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-[#faf6ef]/85 via-[#faf6ef]/40 to-transparent dark:from-slate-950/85 dark:via-slate-950/40" />
-      <div className="pointer-events-none absolute -left-24 top-1/4 z-10 h-72 w-72 rounded-full bg-brand/15 blur-3xl" />
-      <div className="pointer-events-none absolute -right-10 bottom-10 z-10 h-56 w-56 rounded-full bg-gold/10 blur-3xl" />
-      <div className="pointer-events-none absolute inset-0 z-10 hidden bg-slate-900/15 md:block" />
+      {/* Cinematic readability layers: deep navy at the bottom, soft veil on the left. */}
+      <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-slate-950 via-slate-950/70 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-slate-950/90 via-slate-950/45 to-transparent" />
+      <Aurora className="z-10 opacity-60" />
+      {/* Pointer-following sheen: a gentle highlight that tracks the cursor. */}
+      <div className="hero-sheen pointer-events-none absolute inset-0 z-10" aria-hidden="true" />
+      {/* Soft vignette so the photo settles into the page instead of ending abruptly. */}
+      <div className="pointer-events-none absolute inset-0 z-10 shadow-[inset_0_0_120px_rgba(15,23,42,0.16)] dark:shadow-[inset_0_0_140px_rgba(0,0,0,0.5)]" aria-hidden="true" />
+      <div className="pointer-events-none absolute -left-24 top-1/4 z-10 h-72 w-72 rounded-full bg-blue-500/25 blur-3xl" />
+      <div className="pointer-events-none absolute -right-10 bottom-10 z-10 h-56 w-56 rounded-full bg-amber-400/20 blur-3xl" />
 
-      <Container className="relative z-20 pb-12 pt-10 sm:pb-16">
-        <div className="max-w-2xl text-slate-900">
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/85 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-700 shadow-sm backdrop-blur dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_2px_rgba(52,211,153,0.6)]" />
-            Research &amp; Innovation Society for Youth
-          </motion.p>
-
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentSlide}
-              initial={{ opacity: 0, y: 18 }}
+      <motion.div
+        className="relative z-20 w-full"
+        style={{ y: contentY, opacity: fadeOut }}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false); }}
+      >
+        <Container className="pb-12 pt-10 sm:pb-16">
+          <div className="max-w-2xl text-white">
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.55 }}
+              transition={{ duration: 0.6 }}
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/90 shadow-sm backdrop-blur"
             >
-              <h1 className="mt-4 text-3xl font-black leading-[1.02] tracking-tight text-slate-900 [text-shadow:0_1px_2px_rgba(255,255,255,0.6)] sm:text-4xl md:text-5xl lg:text-[3.6rem] dark:text-white">
-                {slides[currentSlide].title}
-              </h1>
-              <span className="mt-4 block h-1 w-16 rounded-full bg-gradient-to-r from-brand via-blue-400 to-gold" />
-              <p className="mt-3 max-w-xl text-sm font-medium leading-relaxed text-slate-800 sm:text-base dark:text-slate-200">
-                {slides[currentSlide].tagline}
-              </p>
-            </motion.div>
-          </AnimatePresence>
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_2px_rgba(52,211,153,0.6)]" />
+              Research &amp; Innovation Society for Youth
+            </motion.p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-2.5">
-            <button type="button" onClick={onOpenVolunteerModal}
-              className="inline-flex items-center gap-1.5 rounded-full bg-brand-strong px-5 py-3 text-sm font-semibold text-white shadow-[0_14px_30px_-16px_rgba(59,110,168,0.95)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand hover:shadow-[0_18px_36px_-16px_rgba(59,110,168,1)] active:scale-95">
-              Join RisyLab <ArrowUpRight className="h-4 w-4" />
-            </button>
-            <Link to="/research-areas"
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white/85 px-5 py-3 text-sm font-semibold text-slate-800 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/50 hover:bg-white hover:shadow-soft dark:border-slate-600 dark:bg-slate-900/70 dark:text-slate-100">
-              Explore research
-            </Link>
-            <Link to="/webinars" className="inline-flex items-center gap-1.5 px-2 py-3 text-sm font-semibold text-slate-700 transition hover:text-brand-strong">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-300 transition hover:border-brand hover:text-brand"><Play className="h-3 w-3" /></span>
-              Weekly webinars
-            </Link>
-          </div>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentSlide}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.55 }}
+              >
+                <h1 className="mt-4 text-3xl font-black leading-[1.02] tracking-tight text-white drop-shadow-[0_2px_10px_rgba(2,6,23,0.45)] sm:text-4xl md:text-5xl lg:text-[3.6rem]">
+                  {/* Visible text stays in the DOM for screen readers; the
+                      decorative copy is hidden from them. */}
+                  <span className="sr-only">{slides[currentSlide].title}</span>
+                  <Kinetic key={`k-${currentSlide}`} text={slides[currentSlide].title} accent={slides[currentSlide].accent} />
+                </h1>
+                <span key={`r-${currentSlide}`} className="rule-grow mt-4 block h-1 w-16 rounded-full bg-gradient-to-r from-brand via-blue-400 to-gold" />
+                <p className="mt-3 max-w-xl text-sm font-medium leading-relaxed text-slate-200 sm:text-base">
+                  {slides[currentSlide].tagline}
+                </p>
+              </motion.div>
+            </AnimatePresence>
 
-          <div className="mt-7 flex flex-wrap items-center gap-5">
-            <dl className="flex items-center gap-5">
-              {stats.map(({ value, label }) => (
-                <div key={label}>
-                  <dt className="text-xl font-black tabular-nums text-slate-900 sm:text-2xl dark:text-white">{value ?? '—'}</dt>
-                  <dd className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">{label}</dd>
-                </div>
-              ))}
-            </dl>
-            <span className="hidden h-8 w-px bg-slate-300 sm:block" />
-            <SocialIcons variant="dark" className="hidden sm:flex" />
-          </div>
-
-          {nextWebinar?.startsAt && (
-            <div className="mt-6 max-w-xl rounded-2xl border border-slate-200 bg-white/85 p-4 shadow-soft backdrop-blur dark:border-slate-700 dark:bg-slate-900/70">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Next webinar</p>
-                  <p className="mt-1 truncate text-sm font-bold text-slate-900 sm:text-base dark:text-white">{nextWebinar.title}</p>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{formatDateTime(nextWebinar.startsAt)}</p>
-                </div>
-                <Link to={`/webinars/${nextWebinar.slug}`}
-                  className=" inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand-strong px-4 py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-brand">
-                  Register <ArrowUpRight className="h-4 w-4" />
-                </Link>
-              </div>
-              <div className="mt-3">
-                <Countdown value={nextWebinar.startsAt} tiles tone="light" className="text-slate-900" />
-              </div>
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              <button type="button" onClick={onOpenVolunteerModal}
+                className="conic-border group inline-flex rounded-full shadow-[0_14px_30px_-16px_rgba(59,110,168,0.95)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-16px_rgba(59,110,168,1)] active:scale-95">
+                <span className="cta-fill inline-flex items-center gap-1.5 rounded-full px-5 py-3 text-sm font-semibold text-white transition-colors duration-200">
+                  Join RisyLab <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </span>
+              </button>
+              <Link to="/research-areas"
+                className="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/15 hover:shadow-soft">
+                Explore research <ArrowUpRight className="h-4 w-4 opacity-0 transition-all duration-200 group-hover:opacity-100" />
+              </Link>
+              <Link to="/webinars" className="group inline-flex items-center gap-1.5 px-2 py-3 text-sm font-semibold text-slate-200 transition hover:text-white">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/30 transition group-hover:border-white group-hover:text-white"><Play className="h-3 w-3" /></span>
+                Weekly webinars
+              </Link>
             </div>
-          )}
-        </div>
-      </Container>
 
-      <div className="absolute inset-x-0 bottom-3 z-20">
+            {/* Glass stat bar: floats over the photo, counts up on load. */}
+            <div className="glass mt-7 inline-flex max-w-full flex-wrap items-center gap-x-7 gap-y-4 rounded-2xl border border-white/70 px-5 py-4 shadow-[0_18px_44px_-26px_rgba(15,23,42,0.5)] dark:border-white/10">
+              <dl className="flex items-center gap-6">
+                {stats.map(({ value, label }) => (
+                  <div key={label} className="relative">
+                    <dt className="text-2xl font-black tabular-nums text-slate-900 sm:text-3xl dark:text-white">
+                      <StatValue value={value} />
+                    </dt>
+                    <dd className="mt-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-600 dark:text-slate-400">{label}</dd>
+                  </div>
+                ))}
+              </dl>
+              <span className="hidden h-9 w-px bg-slate-300/80 sm:block dark:bg-slate-600" />
+              <SocialIcons variant="dark" className="hidden sm:flex" />
+            </div>
+
+            {nextWebinar?.startsAt && (
+              <div
+                ref={setWebinarRef}
+                onPointerMove={onWebinarMove}
+                onPointerLeave={webinarTilt.onPointerLeave}
+                className="spotlight tilt mt-6 max-w-xl rounded-2xl border border-slate-200 bg-white/85 p-4 shadow-soft backdrop-blur dark:border-slate-700 dark:bg-slate-900/70"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-600 dark:text-slate-400">
+                      <span className="live-dot inline-block h-1.5 w-1.5 rounded-full bg-brand-strong" aria-hidden="true" />
+                      Next webinar
+                    </p>
+                    <p className="mt-1 truncate text-sm font-bold text-slate-900 sm:text-base dark:text-white">{nextWebinar.title}</p>
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{formatDateTime(nextWebinar.startsAt)}</p>
+                  </div>
+                  <Link to={`/webinars/${nextWebinar.slug}`}
+                    className="group inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand-strong px-4 py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-brand">
+                    Register <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </Link>
+                </div>
+                <div className="mt-3">
+                  <Countdown value={nextWebinar.startsAt} tiles tone="light" className="text-slate-900" />
+                </div>
+              </div>
+            )}
+          </div>
+        </Container>
+      </motion.div>
+
+      <div className="absolute inset-x-0 bottom-3 z-20" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
         <Container className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             {slides.map((_, idx) => (
               <button
                 key={idx}
-                onClick={() => setCurrentSlide(idx)}
+                onClick={() => goToSlide(idx)}
                 className="flex h-9 w-9 items-center justify-center"
                 aria-label={`Go to slide ${idx + 1}`}
+                aria-current={currentSlide === idx ? 'true' : undefined}
               >
-                <span className={`h-1.5 rounded-full transition-all duration-300 ${currentSlide === idx ? 'w-7 bg-brand-strong' : 'w-1.5 bg-slate-400/50 hover:bg-slate-500/70'}`} />
+                {/* Active dot doubles as the 7s countdown for the next slide. */}
+                <span className={`relative h-1.5 overflow-hidden rounded-full transition-all duration-500 ${
+                  currentSlide === idx
+                    ? 'w-16 bg-white/30 ring-1 ring-white/40 dark:bg-white/15'
+                    : 'w-1.5 bg-white/55 hover:bg-white/85 dark:bg-white/30'
+                }`}>
+                  {currentSlide === idx && (
+                    <span
+                      key={`fill-${slideRun}`}
+                      className="dot-fill absolute inset-y-0 left-0 w-full rounded-full bg-gradient-to-r from-brand-strong via-blue-400 to-amber-300"
+                      style={{ animationPlayState: paused ? 'paused' : 'running' }}
+                    />
+                  )}
+                </span>
               </button>
             ))}
           </div>
           <div className="flex items-center gap-1">
             <button onClick={prevSlide} aria-label="Previous slide"
-              className="rounded-full border border-slate-200 bg-white/85 p-2.5 text-slate-700 backdrop-blur transition hover:bg-white dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-900">
+              className="rounded-full border border-white/20 bg-white/10 p-2.5 text-white backdrop-blur transition hover:bg-white/20">
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
             <button onClick={nextSlide} aria-label="Next slide"
-              className="rounded-full border border-slate-200 bg-white/85 p-2.5 text-slate-700 backdrop-blur transition hover:bg-white dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-900">
+              className="rounded-full border border-white/20 bg-white/10 p-2.5 text-white backdrop-blur transition hover:bg-white/20">
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>

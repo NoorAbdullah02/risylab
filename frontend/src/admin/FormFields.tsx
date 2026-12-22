@@ -4,7 +4,7 @@ import { adminApi, useAdminApi } from './api';
 import { Btn, EmptyRow, Loading, Notice, PageTitle, Panel, Tag } from './ui';
 import { Link } from '../router';
 
-const inputClass = 'w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5 text-sm focus:border-brand focus:outline-none';
+const inputClass = 'w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10';
 
 const TYPES: { value: string; label: string; group: string }[] = [
   { value: 'text', label: 'Short answer', group: 'Text' },

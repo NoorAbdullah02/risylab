@@ -63,13 +63,13 @@ export const ContactPage: React.FC = () => {
               { Icon: MapPin, label: 'Based in', value: place, href: '' },
             ].map(({ Icon, label, value, href }) => {
               const content = (
-                <>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand"><Icon className="h-4 w-4" /></span>
-                  <span className="min-w-0">
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">{label}</span>
-                    <span className="mt-0.5 block truncate text-sm font-semibold text-slate-900 dark:text-white">{value}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand transition duration-300 group-hover:bg-brand group-hover:text-white"><Icon className="h-4 w-4" /></span>
+                    <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">{label}</span>
                   </span>
-                </>
+                  <span className="mt-1.5 block break-words text-sm font-semibold leading-snug text-slate-900 dark:text-white">{value}</span>
+                </span>
               );
               return href ? (
                 <a key={label} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer"
@@ -86,11 +86,11 @@ export const ContactPage: React.FC = () => {
             <Card className="overflow-hidden p-0">
               <div className="flex items-start justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-brand/[0.07] to-transparent px-6 py-5 dark:border-slate-800">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand">Send a message</p>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand">Send a message</p>
                   <p className="mt-1 text-lg font-black text-slate-900 dark:text-white">Tell us what you need</p>
                   <p className="mt-0.5 text-xs text-slate-500">We answer in 1–2 working days.</p>
                 </div>
-                <span className="hidden rounded-full bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-600 ring-1 ring-emerald-200 sm:inline-block dark:bg-slate-900 dark:ring-emerald-500/30">Replies by email</span>
+                <span className="hidden rounded-full bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700 ring-1 ring-emerald-200 sm:inline-block dark:bg-slate-900 dark:text-emerald-400 dark:ring-emerald-500/30">Replies by email</span>
               </div>
 
               <div className="p-6">
@@ -159,7 +159,7 @@ export const ContactPage: React.FC = () => {
 
             <div className="space-y-4">
               <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-soft dark:border-slate-800 dark:bg-slate-900 dark:text-white">
-                <p className="relative text-[10px] font-bold uppercase tracking-[0.2em] text-brand-strong">Direct contact</p>
+                <p className="relative text-[11px] font-bold uppercase tracking-[0.2em] text-brand-strong">Direct contact</p>
                 <p className="relative mt-1 text-lg font-black leading-tight">Prefer email or WhatsApp?</p>
                 <p className="relative mt-1 text-xs text-slate-600 dark:text-slate-400">Reach the team directly. We read every message.</p>
 
@@ -167,14 +167,14 @@ export const ContactPage: React.FC = () => {
                   <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-3 ring-1 ring-inset ring-slate-200 dark:bg-slate-800/60 dark:ring-slate-700">
                     <Mail className="h-4 w-4 shrink-0 text-brand-strong" />
                     <a href={`mailto:${mail}`} className="min-w-0 flex-1 truncate text-sm font-semibold hover:underline">{mail}</a>
-                    <button type="button" onClick={() => copy(mail)} className="shrink-0 rounded-lg bg-white px-2.5 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 min-h-[36px]">
+                    <button type="button" onClick={() => copy(mail)} className="shrink-0 rounded-lg bg-white px-2.5 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 min-h-[36px]">
                       {copied === mail ? 'Copied' : 'Copy'}
                     </button>
                   </div>
                   <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-3 ring-1 ring-inset ring-slate-200 dark:bg-slate-800/60 dark:ring-slate-700">
                     <Phone className="h-4 w-4 shrink-0 text-brand-strong" />
                     <a href={whatsapp} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate text-sm font-semibold hover:underline">{prettyPhone}</a>
-                    <button type="button" onClick={() => copy(phone)} className="shrink-0 rounded-lg bg-white px-2.5 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 min-h-[36px]">
+                    <button type="button" onClick={() => copy(phone)} className="shrink-0 rounded-lg bg-white px-2.5 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 min-h-[36px]">
                       {copied === phone ? 'Copied' : 'Copy'}
                     </button>
                   </div>
@@ -188,7 +188,7 @@ export const ContactPage: React.FC = () => {
               </div>
 
               <Card className="p-5">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Other ways</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Other ways</p>
                 <div className="mt-2 divide-y divide-slate-100 dark:divide-slate-800">
                   {[
                     { to: '/join', label: 'Apply to join RisyLab', hint: 'Membership form' },
@@ -254,7 +254,7 @@ const PhotoField: React.FC<{ value: string; onChange: (value: string) => void }>
 
       {value ? (
         <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-700 dark:bg-slate-900/50">
-          <img src={value} alt="Your photo" className="h-16 w-16 rounded-lg object-cover ring-1 ring-black/5" />
+          <img loading="lazy" decoding="async" src={value} alt="Your photo" className="h-16 w-16 rounded-lg object-cover ring-1 ring-black/5" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">Photo added</p>
             <p className="text-[11px] text-slate-500">It is resized before sending, so the form stays quick.</p>
@@ -331,7 +331,7 @@ export const JoinPage: React.FC = () => {
             </div>
             <div className="p-6">
               <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center dark:border-slate-700 dark:bg-slate-900">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Reference number</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Reference number</p>
                 <p className="mt-1 font-mono text-lg font-bold tracking-wide text-slate-900 dark:text-white">{result.code}</p>
               </div>
               <p className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100">
@@ -384,10 +384,10 @@ export const JoinPage: React.FC = () => {
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-4 sm:p-6">
               <div className="max-w-lg text-white">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-300 sm:text-[11px]">Applications open</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-blue-300 sm:text-[11px]">Applications open</p>
                 <p className="mt-1 text-base font-black leading-snug drop-shadow sm:text-xl">Work on real research with a team that replies.</p>
               </div>
-              {photoCredit && <span className="text-[10px] text-white/70">{photoCredit}</span>}
+              {photoCredit && <span className="text-[11px] text-white/70">{photoCredit}</span>}
             </div>
           </div>
 
@@ -547,10 +547,18 @@ export const FaqPage: React.FC = () => {
           {faq.loading && <Loading />}
           {faq.error && <ErrorBox message={faq.error} />}
           <div className="space-y-3">
-            {(faq.data?.data || []).map((item) => (
-              <details key={item.question} className="group rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-                <summary className="cursor-pointer list-none font-semibold text-slate-900 dark:text-white">{item.question}</summary>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{item.answer}</p>
+            {(faq.data?.data || []).map((item, index) => (
+              <details key={item.question} className="faq-item group overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:border-brand/40 dark:border-slate-800 dark:bg-slate-900">
+                <summary className="flex cursor-pointer list-none items-start gap-3 px-4 py-4 font-semibold text-slate-900 outline-none transition hover:text-brand-strong focus-visible:ring-2 focus-visible:ring-brand/40 dark:text-white dark:hover:text-blue-300">
+                  <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand/10 text-[11px] font-black tabular-nums text-brand-strong transition duration-300 group-open:bg-brand-strong group-open:text-white">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="flex-1">{item.question}</span>
+                  <ChevronDown className="mt-0.5 h-4 w-4 shrink-0 text-slate-400 transition duration-300 group-open:rotate-180 group-open:text-brand-strong" />
+                </summary>
+                <div className="faq-answer px-4 pb-4 pl-[3.25rem]">
+                  <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{item.answer}</p>
+                </div>
               </details>
             ))}
           </div>
@@ -603,7 +611,7 @@ export const VerifyPage: React.FC<{ preset?: string; presetType?: 'card' | 'cert
         <Container className="max-w-2xl">
           <form onSubmit={run} className="flex flex-col gap-2 sm:flex-row">
             <input value={value} onChange={(event) => setValue(event.target.value)} placeholder="RISY-M-2026-0001 or RISY-CERT-2026-0001"
-              className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-brand focus:outline-none dark:border-slate-700 dark:bg-slate-900" />
+              className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 dark:border-slate-700 dark:bg-slate-900" />
             <button type="submit" disabled={state === 'busy'} className="rounded-xl bg-brand-strong px-5 py-3 text-sm font-semibold text-white hover:bg-brand disabled:opacity-60">
               {state === 'busy' ? 'Checking…' : 'Check'}
             </button>
@@ -620,7 +628,7 @@ export const VerifyPage: React.FC<{ preset?: string; presetType?: 'card' | 'cert
               <div className="p-5">
                 {result.member && (
                   <div className="flex gap-4">
-                    {result.member.photo && <img src={result.member.photo} alt="" className="h-24 w-20 rounded-lg object-cover" />}
+                    {result.member.photo && <img loading="lazy" decoding="async" src={result.member.photo} alt="" className="h-24 w-20 rounded-lg object-cover" />}
                     <dl className="text-sm">
                       <p className="text-lg font-bold text-slate-900 dark:text-white">{result.member.name}</p>
                       <p className="text-brand">{result.member.position}</p>
@@ -688,7 +696,7 @@ export const SearchPage: React.FC = () => {
             <div className="relative flex-1">
               <SearchIcon className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
               <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Type at least two characters"
-                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-9 pr-3 text-sm focus:border-brand focus:outline-none dark:border-slate-700 dark:bg-slate-900" />
+                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-9 pr-3 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 dark:border-slate-700 dark:bg-slate-900" />
             </div>
             <button type="submit" className="rounded-xl bg-brand-strong px-5 py-3 text-sm font-semibold text-white">Search</button>
           </form>
@@ -698,7 +706,7 @@ export const SearchPage: React.FC = () => {
           <div className="mt-6 space-y-2">
             {results.map((item, index) => (
               <Link key={`${item.url}-${index}`} to={item.url} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 hover:border-brand dark:border-slate-800 dark:bg-slate-900">
-                {item.image ? <img src={item.image} alt="" className="h-12 w-12 rounded-lg object-cover" /> : <div className="h-12 w-12 rounded-lg bg-slate-100 dark:bg-slate-800" />}
+                {item.image ? <img loading="lazy" decoding="async" src={item.image} alt="" className="h-12 w-12 rounded-lg object-cover" /> : <div className="h-12 w-12 rounded-lg bg-slate-100 dark:bg-slate-800" />}
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-slate-900 dark:text-white">{item.title}</p>
                   <p className="truncate text-xs text-slate-500"><span className="uppercase tracking-wide text-brand">{item.type}</span> · {item.subtitle}</p>
