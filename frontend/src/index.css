@@ -197,6 +197,11 @@ img, video, canvas, svg { max-width: 100%; }
   color: transparent;
   animation: gradient-pan 9s linear infinite;
 }
+/* On dark cards the navy end of the ramp disappears, so switch to a light
+   blue-to-gold ramp that stays readable. */
+.dark .title-shine {
+  background-image: linear-gradient(100deg, #9cc4f0, #cfe3fb 40%, #f0c674 85%);
+}
 
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
@@ -351,8 +356,8 @@ button:active:not(:disabled) {
 }
 .dark .lab-grid {
   background-image:
-    linear-gradient(to right, rgba(148, 197, 253, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 197, 253, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(148, 197, 253, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 197, 253, 0.065) 1px, transparent 1px);
 }
 
 /* Grid over the hero photo, fading out toward the bottom-left copy. */
