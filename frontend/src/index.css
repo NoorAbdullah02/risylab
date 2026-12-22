@@ -190,7 +190,7 @@ img, video, canvas, svg { max-width: 100%; }
 
 /* Soft gold-to-pink accent used on elegant headings. */
 .title-shine {
-  background-image: linear-gradient(100deg, #24507f, #3b6ea8 40%, #c9973f 85%);
+  background-image: linear-gradient(100deg, #24507f, #3b6ea8 40%, #a9752a 85%);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
