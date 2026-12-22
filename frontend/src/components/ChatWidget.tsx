@@ -235,16 +235,21 @@ export const ChatWidget: React.FC = () => {
     };
     const check = () => {
       idle = 0;
-      const wide = window.innerWidth >= 640;
-      const margin = wide ? 24 : 16;
+      // Fixed elements sit inside the layout viewport, which on desktop excludes
+      // the scrollbar; use its width so the footprint matches the bubble.
+      const vw = document.documentElement.clientWidth;
+      const wide = vw >= 640;
+      const right = wide ? 24 : 16;
+      const bottom = wide ? 24 : 20;
       const width = wide ? 140 : 58;
-      const height = 54;
-      const left = window.innerWidth - margin - width;
-      const top = window.innerHeight - margin - height;
+      const height = 56;
+      const left = vw - right - width;
+      const top = window.innerHeight - bottom - height;
       let hit = false;
-      // Sample a grid across the full bubble footprint.
-      for (const fx of [0.12, 0.35, 0.6, 0.88]) {
-        for (const fy of [0.18, 0.5, 0.82]) {
+      // Sample a dense grid, including near the edges, so a text line that only
+      // clips the bottom or side of the bubble still counts as a hit.
+      for (const fx of [0.05, 0.25, 0.5, 0.75, 0.95]) {
+        for (const fy of [0.06, 0.25, 0.5, 0.75, 0.94]) {
           const stack = document.elementsFromPoint(left + width * fx, top + height * fy);
           if (stack.some((node) => !node.closest('.chat-launcher') && isContent(node))) { hit = true; break; }
         }
@@ -402,11 +407,11 @@ export const ChatWidget: React.FC = () => {
           onClick={toggle}
           aria-label="Ask RisyLab, the website assistant"
           title="Ask RisyLab"
-          className="chat-launcher group launcher fixed bottom-5 right-0 z-30 inline-flex h-14 w-7 items-center justify-center rounded-l-2xl border border-r-0 border-white/25 bg-brand-strong text-white shadow-[0_14px_30px_-16px_rgba(37,99,235,0.85)] transition hover:w-8 hover:bg-brand sm:bottom-6"
+          className="chat-launcher group launcher fixed bottom-5 right-0 z-30 inline-flex h-14 w-4 items-center justify-center rounded-l-xl border border-r-0 border-white/25 bg-brand-strong text-white shadow-[0_14px_30px_-16px_rgba(37,99,235,0.85)] transition hover:bg-brand sm:bottom-6"
         >
-          <span className="relative flex h-6 w-6 items-center justify-center">
-            <MessageSquare className="h-4 w-4" />
-            {nudge && <span className="absolute right-0 top-0 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-brand" />}
+          <span className="relative flex h-5 w-4 items-center justify-center">
+            <MessageSquare className="h-3.5 w-3.5" />
+            {nudge && <span className="absolute -right-0.5 -top-1 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-brand" />}
           </span>
         </button>
       )}
