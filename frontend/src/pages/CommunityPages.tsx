@@ -428,7 +428,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
                       ? `${startsAtDate.toLocaleString('en-GB', { weekday: 'long', timeZone: 'UTC' })} · ${startsAtDate.toLocaleString('en-GB', { month: 'long', timeZone: 'UTC' })}`
                       : 'Date to be announced'}
                   </p>
-                  <div className="mt-5 flex items-center justify-center gap-2 border-t border-slate-200 pt-4 text-xs text-slate-500">
+                  <div className="mt-5 flex items-center justify-center gap-2 border-t border-slate-200 pt-4 text-xs text-slate-600">
                     <Clock className="h-3.5 w-3.5 text-brand-strong dark:text-blue-300" /> {data.timezone || 'Asia/Dhaka'} · {Number(data.fee || 0) > 0 ? `৳${data.fee}` : 'free to join'}
                   </div>
                 </div>
@@ -441,7 +441,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
       )}
       <Section>
         <Container className="mb-2">
-          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
             <Link to="/webinars" className="-my-2 inline-flex min-h-9 items-center py-2.5 hover:text-brand">← All webinars</Link>
             {seriesInfo?.name && <span className="hidden sm:inline">· {seriesInfo.name}</span>}
           </div>
@@ -484,10 +484,10 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
                               <div className="min-w-0 flex-1">
                                 <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-strong">Speaker</p>
                                 <p className="mt-0.5 truncate font-bold leading-tight text-slate-900 dark:text-white">{speaker.name}</p>
-                                <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">{[speaker.title, speaker.organization].filter(Boolean).join(', ')}</p>
+                                <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">{[speaker.title, speaker.organization].filter(Boolean).join(', ')}</p>
                               </div>
                             </div>
-                            {speaker.bio && <p className="relative mt-3 line-clamp-2 text-xs leading-relaxed text-slate-500">{speaker.bio}</p>}
+                            {speaker.bio && <p className="relative mt-3 line-clamp-2 text-xs leading-relaxed text-slate-600">{speaker.bio}</p>}
                           </Card>
                         );
                       })}
@@ -508,10 +508,10 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
             {data && (
               <Card className="overflow-hidden">
                 <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-[#f9f5ec] px-4 py-3 dark:border-slate-800 dark:bg-slate-900/60">
-                  <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">
+                  <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-600">
                     <Info className="h-3.5 w-3.5 text-brand" /> Key details
                   </p>
-                  <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${data.status === 'registration_open' ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500'}`}>
+                  <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${data.status === 'registration_open' ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-600'}`}>
                     <span className={`h-1.5 w-1.5 rounded-full ${data.status === 'registration_open' ? 'bg-emerald-500' : 'bg-slate-400'}`} /> {pretty(data.status)}
                   </span>
                 </div>
@@ -520,31 +520,31 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
                   <div className="flex items-start gap-3 rounded-xl bg-[#f9f5ec] p-3 dark:bg-slate-900/60">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-brand shadow-sm dark:bg-slate-800"><CalendarDays className="h-4 w-4" /></span>
                     <div className="min-w-0">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Date and time</p>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">Date and time</p>
                       <p className="mt-0.5 text-sm font-bold leading-snug text-slate-900 dark:text-white">{formatDateTime(data.startsAt, { bd: true })}</p>
-                      <p className="text-[11px] text-slate-500">{data.timezone || 'Asia/Dhaka'}</p>
+                      <p className="text-[11px] text-slate-600">{data.timezone || 'Asia/Dhaka'}</p>
                     </div>
                   </div>
 
                   <div className="mt-2 grid grid-cols-2 gap-2">
                     <div className="flex items-center gap-2.5 rounded-xl border border-slate-100 p-2.5 dark:border-slate-800">
                       <Clock className="h-4 w-4 shrink-0 text-slate-400" />
-                      <div className="min-w-0"><p className="text-[11px] uppercase tracking-wider text-slate-500">Length</p><p className="text-xs font-bold text-slate-800 dark:text-slate-100">{data.durationMin} min</p></div>
+                      <div className="min-w-0"><p className="text-[11px] uppercase tracking-wider text-slate-600">Length</p><p className="text-xs font-bold text-slate-800 dark:text-slate-100">{data.durationMin} min</p></div>
                     </div>
                     <div className="flex items-center gap-2.5 rounded-xl border border-slate-100 p-2.5 dark:border-slate-800">
                       <Globe className="h-4 w-4 shrink-0 text-slate-400" />
-                      <div className="min-w-0"><p className="text-[11px] uppercase tracking-wider text-slate-500">Language</p><p className="text-xs font-bold text-slate-800 dark:text-slate-100">EN / BN</p></div>
+                      <div className="min-w-0"><p className="text-[11px] uppercase tracking-wider text-slate-600">Language</p><p className="text-xs font-bold text-slate-800 dark:text-slate-100">EN / BN</p></div>
                     </div>
                   </div>
 
                   <div className="mt-2 flex items-center justify-between rounded-xl border border-slate-100 px-3 py-2.5 dark:border-slate-800">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500"><Receipt className="h-3.5 w-3.5" /> Fee</span>
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600"><Receipt className="h-3.5 w-3.5" /> Fee</span>
                     <span className="text-xs font-bold text-slate-800 dark:text-slate-100">{Number(data.fee || 0) > 0 ? `৳${data.fee}` : 'Free'}</span>
                   </div>
 
                   <div className="mt-2 rounded-xl border border-slate-100 p-3 dark:border-slate-800">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500"><Users className="h-3.5 w-3.5" /> Seats</span>
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600"><Users className="h-3.5 w-3.5" /> Seats</span>
                       <span className="text-xs font-bold tabular-nums text-slate-800 dark:text-slate-100">{data.capacity > 0 ? `${data.registrationCount} / ${data.capacity}` : 'Open to all'}</span>
                     </div>
                     {data.capacity > 0 && (
@@ -552,7 +552,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
                         <div className="h-full rounded-full bg-gradient-to-r from-brand to-blue-400" style={{ width: `${Math.min(100, Math.round((data.registrationCount / data.capacity) * 100))}%` }} />
                       </div>
                     )}
-                    <p className="mt-1.5 text-[11px] text-slate-500">
+                    <p className="mt-1.5 text-[11px] text-slate-600">
                       {data.capacity > 0 ? `${Math.max(0, data.capacity - data.registrationCount)} seats left` : 'Open to all'}
                       {Number(data.fee || 0) > 0 ? ` · ৳${data.fee} per seat` : ' · free to join'}
                     </p>
@@ -599,7 +599,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
                     className=" mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-strong px-4 py-3 text-sm font-semibold text-white shadow-[0_12px_28px_-14px_rgba(59,110,168,0.9)] transition hover:-translate-y-0.5 hover:bg-brand">
                     Register for this webinar <ArrowUpRight className="h-4 w-4" />
                   </Link>
-                  <p className="mt-2 text-center text-[11px] text-slate-500">Takes about a minute. No account needed.</p>
+                  <p className="mt-2 text-center text-[11px] text-slate-600">Takes about a minute. No account needed.</p>
                 </div>
               </Card>
             )}
@@ -613,7 +613,7 @@ export const WebinarPage: React.FC<{ slug: string }> = ({ slug }) => {
               <a href={data.meetingUrl} target="_blank" rel="noreferrer" className="inline-flex w-full items-center justify-center gap-1 rounded-xl border border-brand px-4 py-3 text-sm font-semibold text-brand">Join meeting <ArrowUpRight className="h-4 w-4" /></a>
             )}
             {data && data.certificateEnabled && (
-              <p className="rounded-xl border border-slate-200 bg-white p-3 text-[11px] leading-relaxed text-slate-500 dark:border-slate-800 dark:bg-slate-900">
+              <p className="rounded-xl border border-slate-200 bg-white p-3 text-[11px] leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-900">
                 Attend the full session to receive a verifiable certificate with a QR check.
               </p>
             )}
@@ -845,14 +845,14 @@ export const EventPage: React.FC<{ slug: string }> = ({ slug }) => {
               <>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone={tone(data.status) as any}>{pretty(data.status)}</Badge>
-                  <span className="text-sm text-slate-500">{formatDateTime(data.startsAt, { bd: true })}</span>
+                  <span className="text-sm text-slate-600">{formatDateTime(data.startsAt, { bd: true })}</span>
                 </div>
                 {data.poster && <img loading="lazy" decoding="async" src={data.poster} alt="" className="mx-auto mt-4 block max-h-[560px] w-auto max-w-full rounded-2xl border border-slate-200 object-contain dark:border-slate-800" />}
                 <Prose className="mt-5" text={data.description} />
                 <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                  <Card className="p-4"><p className="text-xs uppercase tracking-wide text-slate-500">Where</p><p className="mt-1 text-sm font-semibold">{data.location || 'To be announced'}</p></Card>
-                  <Card className="p-4"><p className="text-xs uppercase tracking-wide text-slate-500">Mode</p><p className="mt-1 text-sm font-semibold capitalize">{data.mode.replaceAll('_', ' ')}</p></Card>
-                  <Card className="p-4"><p className="text-xs uppercase tracking-wide text-slate-500">Seats</p><p className="mt-1 text-sm font-semibold">{data.capacity > 0 ? `${data.registrationCount}/${data.capacity}` : 'Open'}</p></Card>
+                  <Card className="p-4"><p className="text-xs uppercase tracking-wide text-slate-600">Where</p><p className="mt-1 text-sm font-semibold">{data.location || 'To be announced'}</p></Card>
+                  <Card className="p-4"><p className="text-xs uppercase tracking-wide text-slate-600">Mode</p><p className="mt-1 text-sm font-semibold capitalize">{data.mode.replaceAll('_', ' ')}</p></Card>
+                  <Card className="p-4"><p className="text-xs uppercase tracking-wide text-slate-600">Seats</p><p className="mt-1 text-sm font-semibold">{data.capacity > 0 ? `${data.registrationCount}/${data.capacity}` : 'Open'}</p></Card>
                 </div>
                 {data.gallery?.length > 0 && (
                   <div className="mt-6 grid grid-cols-2 gap-3">

@@ -130,7 +130,7 @@ export const SiteFooter: React.FC = () => {
                     onChange={(event) => setEmail(event.target.value)}
                     placeholder="you@example.com"
                     aria-label="Email address"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-base text-slate-900 placeholder:text-slate-400 transition focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/20 sm:text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-base text-slate-900 placeholder:text-slate-600 transition focus:border-brand/60 focus:outline-none focus:ring-2 focus:ring-brand/20 sm:text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-400"
                   />
                 </div>
                 <button type="submit" disabled={state === 'busy'}

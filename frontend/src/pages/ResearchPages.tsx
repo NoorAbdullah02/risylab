@@ -132,11 +132,11 @@ export const ProjectPage: React.FC<{ slug: string }> = ({ slug }) => {
                 )}
                 {(data.members || []).length > 0 && (
                   <div className="mt-8">
-                    <p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500">Team</p>
+                    <p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-600">Team</p>
                     <div className="flex flex-wrap gap-2">
                       {(data.members || []).map((member: any) => (
                         <Link key={member.id} to={`/members/${member.id}`} className="rounded-full border border-slate-200 px-3 py-2 text-sm hover:border-brand hover:text-brand dark:border-slate-700 dark:hover:text-blue-300">
-                          {member.name} <span className="text-xs text-slate-500">· {member.role}</span>
+                          {member.name} <span className="text-xs text-slate-600">· {member.role}</span>
                         </Link>
                       ))}
                     </div>
@@ -145,11 +145,11 @@ export const ProjectPage: React.FC<{ slug: string }> = ({ slug }) => {
               </div>
               <div className="space-y-4">
                 <Card className="p-5">
-                  <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Details</p>
+                  <p className="text-xs font-bold uppercase tracking-widest text-slate-600">Details</p>
                   <dl className="mt-3 space-y-2 text-sm">
-                    <div className="flex justify-between gap-3"><dt className="text-slate-500">Status</dt><dd><Badge tone={statusTone(data.status) as any}>{pretty(data.status)}</Badge></dd></div>
-                    <div className="flex justify-between gap-3"><dt className="text-slate-500">Lead</dt><dd className="text-right font-semibold">{data.lead || '—'}</dd></div>
-                    <div className="flex justify-between gap-3"><dt className="text-slate-500">Domain</dt><dd className="text-right">{data.domain}</dd></div>
+                    <div className="flex justify-between gap-3"><dt className="text-slate-600">Status</dt><dd><Badge tone={statusTone(data.status) as any}>{pretty(data.status)}</Badge></dd></div>
+                    <div className="flex justify-between gap-3"><dt className="text-slate-600">Lead</dt><dd className="text-right font-semibold">{data.lead || '—'}</dd></div>
+                    <div className="flex justify-between gap-3"><dt className="text-slate-600">Domain</dt><dd className="text-right">{data.domain}</dd></div>
                   </dl>
                   {data.technologies?.length > 0 && (
                     <div className="mt-4 flex flex-wrap gap-1.5">{data.technologies.map((tech: string) => <span key={tech} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs dark:bg-slate-800">{tech}</span>)}</div>
@@ -233,16 +233,16 @@ export const PublicationPage: React.FC<{ slug: string }> = ({ slug }) => {
           {publication.error && <ErrorBox message={publication.error} />}
           {data && (
             <>
-              <div className="mb-5 flex flex-wrap items-center gap-3 text-sm text-slate-500">
+              <div className="mb-5 flex flex-wrap items-center gap-3 text-sm text-slate-600">
                 <span className="inline-flex items-center gap-1"><CalendarDays className="h-4 w-4" /> {formatDate(data.publishedOn)}</span>
                 {data.doi && <span>DOI: {data.doi}</span>}
               </div>
               {data.image && <img loading="lazy" decoding="async" src={data.image} alt="" className="mb-6 max-h-80 w-full rounded-2xl border border-slate-200 object-contain dark:border-slate-800" />}
               <Prose text={data.abstract || 'The abstract is not available on this record. Use the publisher link to read the paper.'} />
-              {data.authors && <p className="mt-5 text-sm text-slate-500">Authors: {data.authors}</p>}
+              {data.authors && <p className="mt-5 text-sm text-slate-600">Authors: {data.authors}</p>}
               {data.citation && (
                 <div className="mt-6 rounded-xl border border-slate-200 bg-[#f9f5ec] p-4 text-sm dark:border-slate-800 dark:bg-slate-900">
-                  <p className="mb-1 text-xs font-bold uppercase tracking-widest text-slate-500">How to cite</p>
+                  <p className="mb-1 text-xs font-bold uppercase tracking-widest text-slate-600">How to cite</p>
                   <p className="text-slate-700 dark:text-slate-200">{data.citation}</p>
                 </div>
               )}

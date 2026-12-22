@@ -566,10 +566,10 @@ export const Countdown: React.FC<{ value?: string | null; className?: string; do
             } ${unit.key === 's' ? (dark ? 'shadow-[0_0_22px_-4px_rgba(37,99,235,0.7)]' : 'shadow-[0_0_22px_-4px_rgba(37,99,235,0.45)]') : ''}`}>
             <span className={`pointer-events-none absolute inset-x-0 top-0 h-px ${dark ? 'bg-gradient-to-r from-transparent via-white/50 to-transparent' : 'bg-gradient-to-r from-transparent via-brand/50 to-transparent'}`} />
             <span className={`block text-2xl font-black leading-none tabular-nums ${dark ? 'text-white' : 'text-slate-900 dark:text-white'}`}>{String(unit.value).padStart(2, '0')}</span>
-            <span className={`mt-1.5 block text-[11px] font-bold uppercase tracking-[0.16em] ${dark ? 'text-white/70' : 'text-slate-500 dark:text-slate-400'}`}>{unit.label}</span>
+            <span className={`mt-1.5 block text-[11px] font-bold uppercase tracking-[0.16em] ${dark ? 'text-white/70' : 'text-slate-600 dark:text-slate-400'}`}>{unit.label}</span>
           </div>
         ))}
-        <span className={`pb-2.5 text-[11px] font-bold uppercase tracking-[0.14em] ${dark ? 'text-white/70' : 'text-slate-500 dark:text-slate-400'}`}>left</span>
+        <span className={`pb-2.5 text-[11px] font-bold uppercase tracking-[0.14em] ${dark ? 'text-white/70' : 'text-slate-600 dark:text-slate-400'}`}>left</span>
       </div>
     );
   }
