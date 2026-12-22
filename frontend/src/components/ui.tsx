@@ -200,10 +200,39 @@ export const BackToTop: React.FC = () => {
       const size = 48;
       const left = 16;
       const top = window.innerHeight - 20 - size;
-      for (const fx of [0.15, 0.4, 0.65, 0.9]) {
-        for (const fy of [0.15, 0.5, 0.85]) {
+      // Dense grid, same as the chat launcher: sample close to every edge so a
+      // text line or control that only clips the footprint still counts.
+      for (const fx of [0.05, 0.25, 0.5, 0.75, 0.95]) {
+        for (const fy of [0.06, 0.25, 0.5, 0.75, 0.94]) {
           const stack = document.elementsFromPoint(left + size * fx, top + size * fy);
           if (stack.some((node) => !(buttonRef.current && buttonRef.current.contains(node)) && isContent(node))) return false;
+        }
+      }
+      // A line box can still sit just inside an edge without touching a sample
+      // point. Check the exact text line boxes and controls under the button.
+      const overlap = (r: DOMRect | { left: number; right: number; top: number; bottom: number; width: number; height: number }) =>
+        r.width > 1 && r.height > 1 &&
+        r.right > left + 0.5 && r.left < left + size - 0.5 &&
+        r.bottom > top + 0.5 && r.top < top + size - 0.5;
+      const skipNode = (el: Element) => !!el.closest('.sr-only, [aria-hidden="true"], .select-none, script, style, noscript, .chat-launcher') || !!(buttonRef.current && buttonRef.current.contains(el));
+      for (const el of document.querySelectorAll(INTERACTIVE)) {
+        if (skipNode(el)) continue;
+        const style = getComputedStyle(el);
+        if (style.display === 'none' || style.visibility === 'hidden' || style.position === 'fixed') continue;
+        if (overlap(el.getBoundingClientRect())) return false;
+      }
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let node: Node | null;
+      while ((node = walker.nextNode())) {
+        if (!(node.textContent || '').trim()) continue;
+        const parent = node.parentElement;
+        if (!parent || skipNode(parent)) continue;
+        const style = getComputedStyle(parent);
+        if (style.display === 'none' || style.visibility === 'hidden') continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const line of Array.from(range.getClientRects())) {
+          if (overlap(line)) return false;
         }
       }
       return true;
