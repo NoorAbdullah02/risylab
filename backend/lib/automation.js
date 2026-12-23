@@ -1,5 +1,5 @@
-import { and, eq, inArray, isNotNull } from 'drizzle-orm';
-import { db, schema, id } from '../db/index.js';
+import { and, asc, eq, inArray, isNotNull } from 'drizzle-orm';
+import { db, schema, id, now, setSetting, setting } from '../db/index.js';
 import { createCode, randomToken } from './auth.js';
 import { emailTemplate, mailerStatus, queueReminderEmails, sendMail } from './mail.js';
 import { publicUrl } from './documents.js';
@@ -146,6 +146,37 @@ async function issueCertificates() {
   return issued;
 }
 
+const REPEAT_CLEANUP = 'cleanup_repeat_certificates';
+
+/**
+ * Runs once. A lookup bug used to issue the same certificate on every run:
+ * keep each person's first one per session and revoke the automatic copies.
+ */
+async function revokeRepeatCertificates() {
+  if (await setting(REPEAT_CLEANUP)) return 0;
+  const rows = await db.select().from(certificates)
+    .where(eq(certificates.status, 'valid'))
+    .orderBy(asc(certificates.createdAt), asc(certificates.id));
+  const kept = new Set();
+  const repeats = [];
+  for (const row of rows) {
+    const session = row.webinarId || row.eventId;
+    if (!session || !row.recipientEmail || row.type !== 'participation') continue;
+    const key = `${session}|${row.recipientEmail}`;
+    if (!kept.has(key)) kept.add(key);
+    // One made by hand in the admin panel has a creator; leave those alone.
+    else if (!row.createdBy) repeats.push(row.id);
+  }
+  for (let start = 0; start < repeats.length; start += 500) {
+    await db.update(certificates)
+      .set({ status: 'revoked', revokedAt: now(), revokeReason: 'Issued twice by mistake; the first certificate stays valid.' })
+      .where(inArray(certificates.id, repeats.slice(start, start + 500)));
+  }
+  await setSetting(REPEAT_CLEANUP, repeats.length);
+  console.log(`[automation] revoked ${repeats.length} repeat certificate(s)`);
+  return repeats.length;
+}
+
 let lastRun = null;
 let running = false;
 
@@ -156,6 +187,8 @@ export async function runAutomation({ reminders = true } = {}) {
   const startedAt = new Date().toISOString();
   const summary = { at: startedAt, statuses: 0, reminders: 0, certificates: 0, mail: mailerStatus().provider };
   try {
+    const revoked = await revokeRepeatCertificates();
+    if (revoked) summary.revokedRepeats = revoked;
     summary.statuses = await advanceStatuses();
     if (reminders && mailerStatus().configured) summary.reminders = await queueReminderEmails(26);
     summary.certificates = await issueCertificates();

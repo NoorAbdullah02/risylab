@@ -57,3 +57,4 @@ jobs:
       - run: cd backend && npm run test:registration
       - run: cd backend && npm run test:paid-webinar
       - run: cd backend && npm run test:outbox-retry
+      - run: cd backend && node test_cleanup.mjs
