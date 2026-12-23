@@ -202,7 +202,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenVolunteerModal, nextWebinar, s
 
             <div className="mt-6 flex flex-wrap items-center gap-2.5">
               <button type="button" onClick={onOpenVolunteerModal}
-                className="conic-border group inline-flex rounded-full shadow-[0_14px_30px_-16px_rgba(59,110,168,0.95)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-16px_rgba(59,110,168,1)] active:scale-95">
+                className="conic-border group inline-flex rounded-full shadow-[0_14px_30px_-16px_rgba(169,117,42,0.95)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-16px_rgba(169,117,42,1)] active:scale-95">
                 <span className="cta-fill inline-flex items-center gap-1.5 rounded-full px-5 py-3 text-sm font-semibold text-white transition-colors duration-200">
                   Join RisyLab <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>

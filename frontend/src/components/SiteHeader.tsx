@@ -213,7 +213,7 @@ export const SiteHeader: React.FC = () => {
             </button>
             <span className="hidden xl:inline-flex"><ThemeToggle tone={overHero ? 'dark' : 'light'} labeled /></span>
             <span className="xl:hidden"><ThemeToggle tone={overHero ? 'dark' : 'light'} /></span>
-            <Link to="/join" className="conic-border hidden rounded-full shadow-[0_8px_22px_-6px_rgba(59,110,168,0.9)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-6px_rgba(59,110,168,1)] sm:inline-flex">
+            <Link to="/join" className="conic-border hidden rounded-full shadow-[0_8px_22px_-6px_rgba(169,117,42,0.9)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-6px_rgba(169,117,42,1)] sm:inline-flex">
               <span className="cta-gradient inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold text-white">
                 Join RisyLab <ArrowUpRight className="h-4 w-4" />
               </span>
