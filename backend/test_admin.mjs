@@ -112,6 +112,25 @@ async function main() {
   } finally {
     await send(`/api/admin/events/${event.id}`, 'DELETE', null, 200);
   }
+  // Webinar: one registration per email, and one certificate however often the job runs.
+  const talk = (await send('/api/admin/webinars', 'POST', { title: `Repeat test ${Date.now()}`, startsAt: new Date(Date.now() + 86400000).toISOString(), status: 'registration_open', publish: true, certificateEnabled: true }, 201)).data;
+  try {
+    const mail = `repeat${Date.now()}@example.com`;
+    await send(`/api/webinars/${talk.slug}/register`, 'POST', { name: 'Repeat Tester', email: mail }, 201);
+    const second = await send(`/api/webinars/${talk.slug}/register`, 'POST', { name: 'Repeat Tester', email: mail }, 200);
+    if (second.token) throw new Error('the registration code was handed to a repeat request');
+    const mine = (await send('/api/admin/registrations?kind=webinar', 'GET', null, 200)).data.filter((row) => row.email === mail);
+    if (mine.length !== 1) throw new Error(`expected one registration, found ${mine.length}`);
+    await send(`/api/admin/registrations/webinar/${mine[0].id}`, 'PATCH', { status: 'attended' }, 200);
+    await send(`/api/admin/webinars/${talk.id}`, 'PATCH', { status: 'completed' }, 200);
+    await send('/api/admin/automation/run', 'POST', {}, 200);
+    await send('/api/admin/automation/run', 'POST', {}, 200);
+    const given = (await send('/api/admin/certificates?q=Repeat%20Tester', 'GET', null, 200)).data.filter((row) => row.recipientEmail === mail);
+    if (given.length !== 1) throw new Error(`expected one certificate, found ${given.length}`);
+    console.log('OK no repeats');
+  } finally {
+    await send(`/api/admin/webinars/${talk.id}`, 'DELETE', null, 200);
+  }
   console.log('admin tests passed');
 }
 

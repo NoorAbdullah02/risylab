@@ -490,13 +490,23 @@ router.post('/webinars/:slug/register', rateLimit({ windowMs: 60 * 60_000, max: 
   const existing = (await db
     .select()
     .from(webinarRegistrations)
-    .where(and(eq(webinarRegistrations.webinarId, webinar.id), eq(webinarRegistrations.email, mail)))[0]);
+    .where(and(eq(webinarRegistrations.webinarId, webinar.id), eq(webinarRegistrations.email, mail))))[0];
   if (existing) {
-    if (existing.status === 'cancelled') {
-      await db.update(webinarRegistrations).set({ status: 'registered' }).where(eq(webinarRegistrations.id, existing.id));
-      return res.json({ ok: true, message: 'Your registration is active again.', token: existing.token });
-    }
-    return res.json({ ok: true, message: 'You are already registered. Check your email for the join link.', token: existing.token });
+    const change = {};
+    if (existing.status === 'cancelled') change.status = 'registered';
+    // Someone who left without paying may send the TrxID now; one already given is never replaced.
+    const ref = text(req.body.paymentRef, { max: 60, field: 'Payment reference' });
+    const unpaid = existing.paymentStatus === 'pending';
+    if (unpaid && !existing.paymentRef && ref.replace(/[^A-Za-z0-9]/g, '').length >= 6) change.paymentRef = ref;
+    if (Object.keys(change).length) await db.update(webinarRegistrations).set(change).where(eq(webinarRegistrations.id, existing.id));
+    return res.json({
+      ok: true,
+      message: change.status ? 'Your registration is active again.'
+        : change.paymentRef ? 'We received your payment reference. The team checks it and confirms your seat by email.'
+          : 'You are already registered. Check your email, or contact us if you need to change something.',
+      // Needed to retry an unpaid checkout; not handed out otherwise.
+      ...(unpaid ? { token: existing.token } : {}),
+    });
   }
 
   const takenRows = await db

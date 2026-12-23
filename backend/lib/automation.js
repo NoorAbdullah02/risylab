@@ -125,8 +125,9 @@ async function issueCertificates() {
     const rows = await db.select().from(webinarRegistrations)
       .where(and(eq(webinarRegistrations.webinarId, webinar.id), isNotNull(webinarRegistrations.attendedAt)));
     for (const row of rows) {
-      const already = await db.select().from(certificates)
-        .where(and(eq(certificates.webinarId, webinar.id), eq(certificates.recipientEmail, row.email)))[0];
+      // The brackets matter: without them [0] is read from the query, not its result.
+      const already = (await db.select().from(certificates)
+        .where(and(eq(certificates.webinarId, webinar.id), eq(certificates.recipientEmail, row.email))))[0];
       if (already) continue;
       issued += await issueOne({
         title: `Participation in ${webinar.title}`,
