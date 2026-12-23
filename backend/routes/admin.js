@@ -400,9 +400,12 @@ router.get('/dashboard', wrap(async (req, res) => {
       messages: await n(contactMessages, eq(contactMessages.status, 'new')),
       subscribers: await n(newsletterSubscribers, eq(newsletterSubscribers.status, 'confirmed')),
       viewsWeek: views,
+      pendingPayments: can(req.user, 'webinars.registrations')
+        ? await n(webinarRegistrations, sql`${webinarRegistrations.paymentStatus} = 'pending' AND ${webinarRegistrations.status} != 'cancelled'`)
+        : 0,
     },
     nextWebinar: nextWebinar ? { title: nextWebinar.title, startsAt: nextWebinar.startsAt, slug: nextWebinar.slug } : null,
-    recentAudit,
+    recentAudit: can(req.user, 'audit.read') ? recentAudit : [],
     mail: await outboxStats(),
     can: req.user.permissions,
   });
@@ -702,7 +705,7 @@ router.patch('/registrations/:kind/:recordId', wrap(async (req, res) => {
   audit(req, 'registration.update', kind, row.id, [status, newPaymentStatus].filter(Boolean).join(' '));
 
   // When a paid registration is confirmed, email the attendee.
-  if (kind === 'webinar' && newPaymentStatus === 'paid' && row.email) {
+  if (kind === 'webinar' && newPaymentStatus === 'paid' && row.paymentStatus !== 'paid' && row.email) {
     const webinar = (await db.select().from(webinars).where(eq(webinars.id, row.webinarId)))[0];
     await sendMail({
       to: row.email,

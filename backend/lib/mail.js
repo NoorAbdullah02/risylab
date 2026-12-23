@@ -111,6 +111,9 @@ export async function retryFailedEmails() {
   return { total: rows.length, sent, failed, skipped };
 }
 
+/** For text a visitor typed: stops it becoming markup or a link in an email. */
+export const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
 export function emailTemplate(title, lines, action) {
   const body = lines.map((line) => `<p style="margin:0 0 12px;line-height:1.6">${line}</p>`).join('');
   const button = action
@@ -132,7 +135,8 @@ export async function queueReminderEmails(hoursAhead = 26) {
     SELECT r.email, r.name, w.title, w.starts_at, w.meeting_url, w.timezone
       FROM webinar_registrations r
       JOIN webinars w ON w.id = r.webinar_id
-     WHERE r.status IN ('registered','waitlisted')
+     WHERE r.status = 'registered'
+       AND r.payment_status IN ('free','paid')
        AND w.status IN ('registration_open','upcoming')
        AND w.starts_at::timestamp BETWEEN now() AND now() + interval '${Number(hoursAhead)} hours'
        AND NOT EXISTS (

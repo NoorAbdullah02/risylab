@@ -93,9 +93,13 @@ app.use((req, res, next) => {
 
 // loadUser returns the user (it is also used directly in routes); wrap it as middleware.
 app.use(async (req, _res, next) => {
-  const user = await loadUser(req);
-  if (user) req.user = user;
-  next();
+  try {
+    const user = await loadUser(req);
+    if (user) req.user = user;
+    next();
+  } catch (error) {
+    next(error);
+  }
 });
 app.use(csrfCheck);
 

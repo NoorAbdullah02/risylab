@@ -76,12 +76,10 @@ router.post(
     const userId = id();
     await db.insert(users).values({ id: userId, email: userEmail, passwordHash: hashPassword(password), name, role: 'member' });
 
-    // Attach to a member record with the same public email, or create a pending one.
+    // A member record with this email is linked only after the address is verified
+    // (see /verify-email-token). Without one, create a pending record.
     const existing = (await db.select().from(members).where(eq(members.publicEmail, userEmail)))[0];
-    if (existing && !existing.userId) {
-      await db.update(members).set({ userId, fullName: existing.fullName }).where(eq(members.id, existing.id));
-      await db.update(users).set({ name: existing.fullName }).where(eq(users.id, userId));
-    } else {
+    if (!existing || existing.userId) {
       const memberNo = await createCode('RISY-M-', members, members.memberNo);
       await db.insert(members).values({
         id: id(),
@@ -273,6 +271,11 @@ router.post('/verify-email-token', wrap(async (req, res) => {
   }
 
   await db.update(users).set({ isEmailVerified: 1, updatedAt: new Date().toISOString() }).where(eq(users.id, user.id));
+  const match = (await db.select().from(members).where(eq(members.publicEmail, user.email)))[0];
+  if (match && !match.userId) {
+    await db.update(members).set({ userId: user.id }).where(eq(members.id, match.id));
+    await db.update(users).set({ name: match.fullName }).where(eq(users.id, user.id));
+  }
   await db.delete(emailVerificationTokens).where(eq(emailVerificationTokens.userId, user.id));
   audit({ ...req, user }, 'auth.email_verified', 'user', user.id);
   res.json({ ok: true, message: 'Email verified successfully.' });

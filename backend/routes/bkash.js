@@ -6,6 +6,7 @@ import { wrap, text, bad, notFound } from '../lib/util.js';
 import { rateLimit, can } from '../lib/auth.js';
 import * as bkash from '../lib/bkash.js';
 import { publicUrl } from '../lib/documents.js';
+import { sendMail, emailTemplate } from '../lib/mail.js';
 
 const router = Router();
 const { bkashPayments, webinarRegistrations, webinars } = schema;
@@ -20,15 +21,36 @@ function adminCheck(req, res, next) {
   next();
 }
 
+async function sendPaidEmail(token) {
+  const registration = (await db.select().from(webinarRegistrations).where(eq(webinarRegistrations.token, token)))[0];
+  if (!registration) return;
+  const webinar = (await db.select().from(webinars).where(eq(webinars.id, registration.webinarId)))[0];
+  await sendMail({
+    to: registration.email,
+    subject: `Payment confirmed: ${webinar?.title || 'your webinar'}`,
+    category: 'webinar_payment',
+    body: emailTemplate('Your payment is confirmed', [
+      `Hello ${registration.name},`,
+      `We received your payment of ৳${registration.amount} for "${webinar?.title || 'the webinar'}". Your seat is confirmed.`,
+      `Start: ${webinar?.startsAt || ''} ${webinar?.timezone || ''}.`,
+      webinar?.meetingUrl ? `Join link: <a href="${webinar.meetingUrl}">${webinar.meetingUrl}</a>` : 'The join link will be sent before the session.',
+    ], { label: 'View the webinar page', url: publicUrl(`/webinars/${webinar?.slug || ''}`) }),
+  });
+}
+
 /* ---------- create payment ---------- */
 router.post('/bkash/create', enabledCheck, rateLimit({ windowMs: 60_000, max: 20 }), wrap(async (req, res) => {
-  const amount = Number(req.body.amount);
-  if (!Number.isFinite(amount) || amount <= 0) throw bad('Amount must be a positive number.');
-  const relatedType = text(req.body.relatedType, { max: 40, field: 'Related type' }) || null;
-  const relatedId = text(req.body.relatedId, { max: 80, field: 'Related id' }) || null;
+  // The price comes from the stored registration, never from the browser.
+  const relatedType = 'webinar_registration';
+  const relatedId = text(req.body.relatedId, { max: 80, field: 'Related id', required: true });
+  const registration = (await db.select().from(webinarRegistrations).where(eq(webinarRegistrations.token, relatedId)))[0];
+  if (!registration) throw notFound('Registration not found.');
+  if (registration.paymentStatus !== 'pending' || registration.status === 'cancelled') throw bad('This registration has no payment due.');
+  const amount = Number(registration.amount);
+  if (!(amount > 0)) throw bad('This registration has no payment due.');
   const payerReference = text(req.body.payerReference, { max: 60, field: 'Payer reference' }) || null;
-  const merchantInvoiceNumber = text(req.body.merchantInvoiceNumber, { max: 80, field: 'Invoice' }) || `INV-${Date.now()}`;
-  const callbackURL = text(req.body.callbackURL, { max: 400, field: 'Callback URL' }) || bkash.bkashConfig().callbackURL || publicUrl('/bkash/callback');
+  const merchantInvoiceNumber = relatedId;
+  const callbackURL = bkash.bkashConfig().callbackURL || publicUrl('/api/bkash/callback');
 
   const result = await bkash.createPayment({ amount, merchantInvoiceNumber, callbackURL, payerReference });
   if (!result || !result.paymentID) throw bad(result?.statusMessage || 'bKash createPayment failed.');
@@ -60,6 +82,10 @@ router.get('/bkash/callback', enabledCheck, wrap(async (req, res) => {
   const row = (await db.select().from(bkashPayments).where(eq(bkashPayments.paymentID, paymentID)))[0];
   if (!row) throw notFound('Payment not found.');
 
+  if (['completed', 'refunded'].includes(row.status)) {
+    return res.redirect(publicUrl(`/bkash/result?paymentID=${encodeURIComponent(paymentID)}&status=success${row.trxID ? `&trxID=${encodeURIComponent(row.trxID)}` : ''}`));
+  }
+
   if (status !== 'success') {
     await db.update(bkashPayments).set({ status: 'failed', callbackStatus: status, updatedAt: new Date().toISOString().slice(0, 19).replace('T', ' ') }).where(eq(bkashPayments.id, row.id));
     return res.redirect(publicUrl(`/bkash/result?paymentID=${encodeURIComponent(paymentID)}&status=failed`));
@@ -87,7 +113,10 @@ router.get('/bkash/callback', enabledCheck, wrap(async (req, res) => {
         .set({ paymentStatus: 'paid', paymentRef: trxID || row.paymentID, status: 'registered' })
         .where(eq(webinarRegistrations.token, row.relatedId))
         ;
-    } catch { /* ignore */ }
+      await sendPaidEmail(row.relatedId);
+    } catch (problem) {
+      console.error('bKash: payment completed but the registration was not updated', row.paymentID, problem);
+    }
   }
 
   const redirectStatus = ok ? 'success' : 'failed';
@@ -102,7 +131,12 @@ router.get('/bkash/payment/:paymentID', enabledCheck, wrap(async (req, res) => {
   // also query live
   let live = null;
   try { live = await bkash.queryPayment(paymentID); } catch { live = null; }
-  res.json({ ok: true, payment: row, live });
+  // Public route: no phone number, payer reference or registration token.
+  res.json({
+    ok: true,
+    payment: { paymentID: row.paymentID, status: row.status, amount: row.amount, currency: row.currency, trxID: row.trxID },
+    live: live ? { transactionStatus: live.transactionStatus } : null,
+  });
 }));
 
 /* ---------- admin: query ---------- */

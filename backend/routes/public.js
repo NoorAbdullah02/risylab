@@ -6,7 +6,7 @@ import { db, schema, STORAGE_DIR, setting, json } from '../db/index.js';
 import { rateLimit, randomToken, createCode, audit } from '../lib/auth.js';
 import { publicUrl, qrDataUrl } from '../lib/documents.js';
 import * as bkash from '../lib/bkash.js';
-import { sendMail, emailTemplate, mailerStatus } from '../lib/mail.js';
+import { sendMail, emailTemplate, mailerStatus, escapeHtml } from '../lib/mail.js';
 import {
   wrap, text, email, int, notFound, bad, conflict, pagination, paged, jsonFields, notify, notificationsForStaff,
 } from '../lib/util.js';
@@ -156,7 +156,8 @@ const publicWebinar = (row, extra = {}) => ({
   timezone: row.timezone,
   durationMin: row.durationMin,
   registrationDeadline: row.registrationDeadline,
-  meetingUrl: row.meetingUrl,
+  // A paid session's join link goes only to people whose payment is confirmed, by email.
+  meetingUrl: Number(row.fee || 0) > 0 ? '' : row.meetingUrl,
   registrationUrl: row.registrationUrl,
   poster: row.posterUrl,
   capacity: row.capacity,
@@ -509,6 +510,7 @@ router.post('/webinars/:slug/register', rateLimit({ windowMs: 60 * 60_000, max: 
   const fee = Number(webinar.fee || 0);
   const paymentMethod = text(req.body.paymentMethod, { max: 20, field: 'Payment method' }) || 'manual';
   const paymentRef = text(req.body.paymentRef, { max: 60, field: 'Payment reference' });
+  if (fee > 0 && paymentMethod === 'bkash' && !bkash.bkashEnabled()) throw bad('bKash checkout is not available. Send the fee and enter the TrxID.');
   if (fee > 0 && paymentMethod !== 'bkash') {
     if (!paymentRef) throw bad('Send the fee first, then enter the payment reference (TrxID).');
     if (paymentRef.replace(/[^A-Za-z0-9]/g, '').length < 6) throw bad('That payment reference looks too short. Copy the TrxID from your bKash or Nagad message.');
@@ -538,16 +540,20 @@ router.post('/webinars/:slug/register', rateLimit({ windowMs: 60 * 60_000, max: 
 
   await sendMail({
     to: mail,
-    subject: full ? `Waitlist: ${webinar.title}` : `Registration confirmed: ${webinar.title}`,
+    subject: full ? `Waitlist: ${webinar.title}` : fee > 0 ? `Registration received: ${webinar.title}` : `Registration confirmed: ${webinar.title}`,
     category: 'webinar_registration',
-    body: emailTemplate(full ? 'You are on the waitlist' : 'Your webinar seat is confirmed', [
-      `Hello ${name},`,
+    body: emailTemplate(full ? 'You are on the waitlist' : fee > 0 ? 'We received your registration' : 'Your webinar seat is confirmed', [
+      `Hello ${escapeHtml(name)},`,
       full
         ? `The webinar "${webinar.title}" is full, so you are on the waitlist. We will email you if a seat opens.`
-        : `You are registered for "${webinar.title}".`,
+        : fee > 0
+          ? `We have your registration for "${webinar.title}". Your seat is confirmed after the payment is checked.`
+          : `You are registered for "${webinar.title}".`,
       `Start: ${webinar.startsAt} UTC (${webinar.timezone}). Duration: ${webinar.durationMin} minutes.`,
-      webinar.meetingUrl ? `Join link: <a href="${webinar.meetingUrl}">${webinar.meetingUrl}</a>` : 'The join link will be sent before the session.',
-      fee > 0 ? `We received your payment reference ${paymentRef}. The team checks it and confirms your seat by email.` : '',
+      fee > 0
+        ? 'The join link is emailed once your payment is confirmed.'
+        : webinar.meetingUrl ? `Join link: <a href="${webinar.meetingUrl}">${webinar.meetingUrl}</a>` : 'The join link will be sent before the session.',
+      fee > 0 && paymentRef ? `We received your payment reference ${escapeHtml(paymentRef)}. The team checks it and confirms your seat by email.` : '',
       `Your registration reference: ${token}`,
     ], { label: 'View the webinar page', url: publicUrl(`/webinars/${webinar.slug}`) }),
   });
@@ -646,7 +652,7 @@ router.post('/events/:slug/register', rateLimit({ windowMs: 60 * 60_000, max: 15
     subject: `Ticket: ${event.title}`,
     category: 'event_registration',
     body: emailTemplate(full ? 'You are on the waitlist' : 'Your ticket is ready', [
-      `Hello ${name},`,
+      `Hello ${escapeHtml(name)},`,
       full ? 'This event is full, so you are on the waitlist.' : `You are registered for "${event.title}".`,
       `Start: ${event.startsAt} UTC. Location: ${event.location || 'To be announced'}.`,
       `Ticket code: <strong>${ticket}</strong>`,
@@ -720,7 +726,7 @@ router.get('/resources', wrap(async (req, res) => {
       tags: toList(row.tags),
       size: row.size,
       fileName: row.fileName,
-      externalUrl: row.externalUrl,
+      externalUrl: (row.isPrivate || row.requiresMember) && !req.user ? '' : row.externalUrl,
       isPrivate: !!row.isPrivate,
       requiresMember: !!row.requiresMember,
       downloads: row.downloadCount,
@@ -817,7 +823,7 @@ router.post('/newsletter/subscribe', rateLimit({ windowMs: 60 * 60_000, max: 8 }
     subject: 'Confirm your RisyLab newsletter subscription',
     category: 'newsletter_optin',
     body: emailTemplate('Confirm your subscription', [
-      `Hello ${name || 'there'},`,
+      `Hello ${escapeHtml(name) || 'there'},`,
       'Please confirm that you want to receive RisyLab news, webinar reminders and research updates.',
     ], { label: 'Confirm subscription', url: publicUrl(`/newsletter/confirm?token=${token}`) }),
   });
@@ -872,9 +878,9 @@ router.post('/contact', rateLimit({ windowMs: 60 * 60_000, max: 5 }), wrap(async
     subject: `Website contact: ${subject || name}`,
     category: 'contact',
     body: emailTemplate('New contact message', [
-      `From: ${name} &lt;${mail}&gt;`,
-      `Subject: ${subject || '(none)'}`,
-      message.replace(/\n/g, '<br/>'),
+      `From: ${escapeHtml(name)} &lt;${escapeHtml(mail)}&gt;`,
+      `Subject: ${escapeHtml(subject) || '(none)'}`,
+      escapeHtml(message).replace(/\n/g, '<br/>'),
     ], { label: 'Reply by email', url: `mailto:${mail}` }),
   });
 
@@ -1111,7 +1117,7 @@ router.post('/forms/:slug/submit', rateLimit({ windowMs: 60 * 60_000, max: 6, me
       subject: `We received your ${form.title} application`,
       category: 'application_received',
       body: emailTemplate(form.confirmationTitle, [
-        `Hello ${name},`,
+        `Hello ${escapeHtml(name)},`,
         form.confirmationMessage,
         `Your reference: <strong>${code}</strong>`,
       ], { label: 'Visit RisyLab', url: publicUrl('/') }),
