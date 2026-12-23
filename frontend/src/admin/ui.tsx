@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { Loader2, X } from 'lucide-react';
 
 export const PageTitle: React.FC<{ title: string; subtitle?: string; actions?: React.ReactNode }> = ({ title, subtitle, actions }) => (
@@ -58,8 +59,8 @@ export const Notice: React.FC<{ tone?: 'error' | 'success' | 'info'; children: R
   return <div className={`rounded-xl border p-3 text-sm ${tones[tone]}`}>{children}</div>;
 };
 
-export const Modal: React.FC<{ title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }> = ({ title, onClose, children, wide }) => (
-  <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm sm:p-8">
+export const Modal: React.FC<{ title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }> = ({ title, onClose, children, wide }) => createPortal(
+  <div className="admin-modal fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm sm:p-8">
     <div className={`shadow-soft-lg w-full ${wide ? 'max-w-4xl' : 'max-w-2xl'} overflow-hidden rounded-2xl border border-slate-200 bg-white`}>
       <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-5 py-3.5 backdrop-blur">
         <h2 className="text-sm font-bold tracking-tight text-slate-900">{title}</h2>
@@ -67,7 +68,8 @@ export const Modal: React.FC<{ title: string; onClose: () => void; children: Rea
       </div>
       <div className="px-5 py-4">{children}</div>
     </div>
-  </div>
+  </div>,
+  document.body,
 );
 
 export const Loading: React.FC = () => (

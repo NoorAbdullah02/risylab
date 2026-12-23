@@ -336,7 +336,7 @@ export const ResourcePage: React.FC<{ resource: Resource }> = ({ resource }) => 
               <thead className="border-b border-slate-200 bg-slate-50/90 text-[11px] uppercase tracking-wide text-slate-500">
                 <tr>
                   {resource.columns.map((column) => <th key={column.key} className="whitespace-nowrap px-3 py-3 font-semibold">{column.label}</th>)}
-                  <th className="px-3 py-3 text-right font-semibold">Actions</th>
+                  <th className="sticky right-0 bg-[#111d3a] px-3 py-3 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -351,7 +351,7 @@ export const ResourcePage: React.FC<{ resource: Resource }> = ({ resource }) => 
                             : displayValue(row, column.key)}
                       </td>
                     ))}
-                    <td className="whitespace-nowrap px-3 py-3 text-right">
+                    <td className="sticky right-0 whitespace-nowrap bg-white px-3 py-3 text-right shadow-[-10px_0_14px_-12px_rgba(15,23,42,0.35)]">
                       {resource.publicPath && (
                         <a href={resource.publicPath(row)} target="_blank" rel="noreferrer" title="Open the public page"
                           className="inline-flex rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand"><ExternalLink className="h-4 w-4" /></a>

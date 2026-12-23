@@ -902,3 +902,7 @@ button:active:not(:disabled) {
 .admin-shell main select:focus,
 .admin-shell main textarea:focus { border-color: #c9973f; box-shadow: 0 0 0 4px rgba(201, 151, 63, 0.14); outline: none; }
 .admin-shell input[type='checkbox'] { accent-color: #1b2d52; }
+.admin-shell main th, .admin-shell main td { padding-inline: 0.5rem; }
+.admin-shell .obsidian select { background: #111d3a; color: #fff; border-color: rgba(226, 189, 116, 0.45); }
+/* The global "svg max-width: 100%" lets icon columns collapse; keep icons at size. */
+.admin-shell main table svg { max-width: none; flex-shrink: 0; }
