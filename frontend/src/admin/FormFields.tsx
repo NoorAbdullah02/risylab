@@ -1,364 +1,365 @@
-import React, { useState } from 'react';
-import { ArrowDown, ArrowUp, Copy, ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  AlignLeft, ArrowDown, ArrowUp, AtSign, Calendar, Check, CheckSquare, ChevronDownCircle, CircleDot, Copy, ExternalLink, Eye,
+  GripHorizontal, Hash, ListPlus, Loader2, MoreVertical, Phone, PlusCircle, ShieldCheck, Trash2, Type, Upload, X,
+} from 'lucide-react';
 import { adminApi, useAdminApi } from './api';
 import { Btn, EmptyRow, Loading, Notice, PageTitle, Panel, Tag } from './ui';
 import { Link } from '../router';
+import { DynamicField, isShown } from '../components/DynamicField';
 
-const inputClass = 'w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5 text-sm focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10';
+const inputClass = 'w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5 text-sm';
 
-const TYPES: { value: string; label: string; group: string }[] = [
-  { value: 'text', label: 'Short answer', group: 'Text' },
-  { value: 'textarea', label: 'Paragraph', group: 'Text' },
-  { value: 'email', label: 'Email', group: 'Text' },
-  { value: 'phone', label: 'Phone', group: 'Text' },
-  { value: 'number', label: 'Number', group: 'Text' },
-  { value: 'date', label: 'Date', group: 'Text' },
-  { value: 'select', label: 'Dropdown', group: 'Choice' },
-  { value: 'radio', label: 'Multiple choice', group: 'Choice' },
-  { value: 'checkbox', label: 'Checkboxes', group: 'Choice' },
-  { value: 'consent', label: 'Agreement box', group: 'Choice' },
-  { value: 'photo', label: 'File upload', group: 'File' },
+const TYPES = [
+  { value: 'text', label: 'Short answer', Icon: Type },
+  { value: 'textarea', label: 'Paragraph', Icon: AlignLeft },
+  { value: 'radio', label: 'Multiple choice', Icon: CircleDot },
+  { value: 'checkbox', label: 'Checkboxes', Icon: CheckSquare },
+  { value: 'select', label: 'Dropdown', Icon: ChevronDownCircle },
+  { value: 'photo', label: 'File upload', Icon: Upload },
+  { value: 'email', label: 'Email', Icon: AtSign },
+  { value: 'phone', label: 'Phone', Icon: Phone },
+  { value: 'number', label: 'Number', Icon: Hash },
+  { value: 'date', label: 'Date', Icon: Calendar },
+  { value: 'consent', label: 'Agreement box', Icon: ShieldCheck },
 ];
 
-const typeLabel = (type: string) => TYPES.find((item) => item.value === type)?.label || type;
+const CHOICE = ['select', 'radio', 'checkbox'];
 
-const emptyDraft = { label: '', type: 'text', section: 'Details', placeholder: '', help: '', required: false, options: '', showIfField: '', showIfValue: '' };
+type Draft = {
+  label: string; type: string; section: string; placeholder: string; help: string;
+  required: boolean; options: string[]; showIfField: string; showIfValue: string;
+};
 
-const draftFromRow = (row: any) => ({
+const draftFromRow = (row: any): Draft => ({
   label: row.label || '',
   type: row.type || 'text',
   section: row.section || 'Details',
   placeholder: row.placeholder || '',
   help: row.help || '',
   required: !!row.required,
-  options: Array.isArray(row.options) ? row.options.join('\n') : '',
+  options: Array.isArray(row.options) ? row.options : [],
   showIfField: row.conditional?.field || '',
   showIfValue: row.conditional?.equals || '',
 });
 
-/** One question in the preview, drawn like the public form. */
-const PreviewField: React.FC<{ field: any }> = ({ field }) => {
-  const base = 'mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-400';
-  const types = field.options?.length ? field.options : [];
-  return (
-    <div className="rounded-lg px-3 py-3 transition hover:bg-slate-50">
-      <p className="text-sm font-medium text-slate-800">
-        {field.label || 'Untitled question'}{field.required && <span className="text-brand"> *</span>}
-      </p>
-      {field.help && <p className="mt-0.5 text-[11px] text-slate-500">{field.help}</p>}
-      {field.type === 'textarea' ? <div className={`${base} h-16`}>{field.placeholder}</div>
-        : field.type === 'select' ? <div className={base}>Choose ▾</div>
-          : field.type === 'radio' || field.type === 'checkbox' ? (
-            <div className="mt-1.5 space-y-1">
-              {(types.length ? types : ['Option 1']).slice(0, 6).map((option: string) => (
-                <p key={option} className="flex items-center gap-2 text-xs text-slate-600">
-                  <span className={`h-3.5 w-3.5 shrink-0 border border-slate-400 ${field.type === 'radio' ? 'rounded-full' : 'rounded'}`} />{option}
-                </p>
-              ))}
-            </div>
-          )
-            : field.type === 'consent' ? (
-              <p className="mt-1.5 flex items-start gap-2 text-xs text-slate-600"><span className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border border-slate-400" />I agree.</p>
-            )
-              : field.type === 'photo' ? <div className={`${base} text-center`}>Add file</div>
-                : <div className={base}>{field.placeholder || 'Your answer'}</div>}
-    </div>
-  );
-};
+const payload = (draft: Draft) => ({
+  ...draft,
+  options: draft.options.map((option) => option.trim()).filter(Boolean),
+  conditional: draft.showIfField ? { field: draft.showIfField, equals: draft.showIfValue } : {},
+});
 
-const FormPreview: React.FC<{ title: string; description: string; fields: any[] }> = ({ title, description, fields }) => {
-  const sections = fields.reduce<Record<string, any[]>>((groups, field) => {
-    const key = field.section || 'Details';
-    groups[key] = [...(groups[key] || []), field];
-    return groups;
-  }, {});
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-soft">
-      <div className="h-2 rounded-t-2xl bg-brand-strong" />
-      <div className="border-b border-slate-200 px-4 py-4">
-        <p className="text-lg font-bold text-slate-900">{title || 'Untitled form'}</p>
-        {description && <p className="mt-1 text-xs text-slate-500">{description}</p>}
-      </div>
-      <div className="max-h-[62vh] space-y-3 overflow-y-auto px-2 py-3">
-        {Object.entries(sections).map(([section, rows]) => (
-          <div key={section}>
-            <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-brand">{section}</p>
-            {rows.map((field) => <PreviewField key={field.id} field={field} />)}
-          </div>
-        ))}
-        {fields.length === 0 && <p className="px-3 py-6 text-center text-xs text-slate-500">Add a question to see it here.</p>}
-        <div className="px-3 pt-1">
-          <span className="inline-flex rounded-lg bg-brand-strong px-4 py-2.5 text-xs font-semibold text-white">Submit</span>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const FieldCard: React.FC<{
-  formId: string;
-  row: any;
-  allFields: any[];
-  index: number;
-  total: number;
-  sections: string[];
-  open: boolean;
-  onOpen: () => void;
-  onClose: () => void;
-  onChanged: (message: string) => void;
-  move: (index: number, direction: -1 | 1) => void;
-}> = ({ formId, row, allFields, index, total, sections, open, onOpen, onClose, onChanged, move }) => {
-  const [draft, setDraft] = useState(() => draftFromRow(row));
-  const [busy, setBusy] = useState(false);
+/** Saves a little after typing stops, one request at a time, and on leaving the page. */
+function useAutosave(value: unknown, save: () => Promise<unknown>) {
+  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [error, setError] = useState('');
+  const latest = useRef(save);
+  latest.current = save;
+  const key = JSON.stringify(value);
+  const saved = useRef(key);
+  const pending = useRef(false);
+  const chain = useRef<Promise<unknown>>(Promise.resolve());
+  const timer = useRef(0);
 
-  const close = () => { setDraft(draftFromRow(row)); setError(''); onClose(); };
-
-  const payload = () => ({
-    ...draft,
-    options: draft.options.split('\n').map((line) => line.trim()).filter(Boolean),
-    conditional: draft.showIfField ? { field: draft.showIfField, equals: draft.showIfValue } : {},
-  });
-
-  const save = async () => {
-    setBusy(true);
-    setError('');
-    try {
-      await adminApi(`/forms/${formId}/fields/${row.id}`, { method: 'PATCH', body: JSON.stringify(payload()) });
-      onChanged('Question saved.');
-      onClose();
-    } catch (problem: any) {
-      setError(problem.message);
-    } finally {
-      setBusy(false);
-    }
+  const flush = () => {
+    window.clearTimeout(timer.current);
+    if (!pending.current) return;
+    pending.current = false;
+    const run = latest.current;
+    setState('saving');
+    chain.current = chain.current.then(run).then(
+      () => { setState('saved'); setError(''); },
+      (problem: any) => { setState('error'); setError(problem.message); },
+    );
   };
 
+  useEffect(() => {
+    if (saved.current === key) return;
+    saved.current = key;
+    pending.current = true;
+    timer.current = window.setTimeout(flush, 800);
+    return () => window.clearTimeout(timer.current);
+  }, [key]);
+
+  useEffect(() => () => flush(), []);
+
+  const cancel = () => { window.clearTimeout(timer.current); pending.current = false; };
+  return { state, error, cancel };
+}
+
+const SaveState: React.FC<{ state: string; error: string }> = ({ state, error }) => (
+  <span className={`flex items-center gap-1 text-[11px] font-semibold ${state === 'error' ? 'text-red-600' : 'text-slate-400'}`} aria-live="polite">
+    {state === 'saving' && <><Loader2 className="h-3 w-3 animate-spin" /> Saving…</>}
+    {state === 'saved' && <><Check className="h-3 w-3" /> Saved</>}
+    {state === 'error' && `Not saved: ${error}`}
+  </span>
+);
+
+/** How the answer area of a question looks, as in the collapsed card. */
+const AnswerLine: React.FC<{ draft: Draft }> = ({ draft }) => {
+  if (CHOICE.includes(draft.type)) {
+    return (
+      <ul className="mt-3 space-y-2">
+        {draft.options.map((option, index) => (
+          <li key={index} className="flex items-center gap-3 text-sm text-slate-600">
+            {draft.type === 'select' ? <span className="w-4 text-xs text-slate-400">{index + 1}.</span>
+              : <span className={`h-4 w-4 shrink-0 border-2 border-slate-300 ${draft.type === 'radio' ? 'rounded-full' : 'rounded'}`} />}
+            {option}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  const text = draft.type === 'textarea' ? 'Long answer text' : draft.type === 'photo' ? 'Photo upload'
+    : draft.type === 'consent' ? '☐ I agree' : draft.type === 'date' ? 'Day, month, year' : draft.placeholder || 'Short answer text';
+  return <p className={`mt-4 border-b border-dotted border-slate-300 pb-1 text-sm text-slate-400 ${draft.type === 'textarea' ? 'w-4/5' : 'w-1/2'}`}>{text}</p>;
+};
+
+/** The body of a question while it is being edited. */
+const Editor: React.FC<{
+  draft: Draft; setDraft: (draft: Draft) => void; others: any[]; sections: string[]; onEnter?: () => void;
+}> = ({ draft, setDraft, others, sections, onEnter }) => {
+  const [more, setMore] = useState(() => !!(draft.help || draft.showIfField));
+  const list = useRef<HTMLDivElement>(null);
+  const set = (part: Partial<Draft>) => setDraft({ ...draft, ...part });
+  const setType = (type: string) => set({ type, options: CHOICE.includes(type) && !draft.options.length ? ['Option 1'] : draft.options });
+  const addOption = () => {
+    set({ options: [...draft.options, `Option ${draft.options.length + 1}`] });
+    window.setTimeout(() => { const inputs = list.current?.querySelectorAll('input'); inputs?.[inputs.length - 1]?.select(); }, 30);
+  };
+  const TypeIcon = TYPES.find((item) => item.value === draft.type)?.Icon || Type;
+
+  return (
+    <div>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <input autoFocus value={draft.label} onChange={(event) => set({ label: event.target.value })} aria-label="Question"
+          onKeyDown={(event) => { if (event.key === 'Enter') onEnter?.(); }} placeholder="Question" className="gf-line gf-question flex-1" />
+        <label className="relative flex shrink-0 items-center sm:w-56">
+          <TypeIcon className="pointer-events-none absolute left-3 h-4 w-4 text-slate-500" />
+          <select value={draft.type} onChange={(event) => setType(event.target.value)} aria-label="Answer type" className={`${inputClass} !pl-9`}>
+            {TYPES.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}
+          </select>
+        </label>
+      </div>
+
+      {CHOICE.includes(draft.type) ? (
+        <div ref={list} className="mt-3 space-y-1">
+          {draft.options.map((option, index) => (
+            <div key={index} className="group flex items-center gap-3">
+              {draft.type === 'select' ? <span className="w-4 text-xs text-slate-400">{index + 1}.</span>
+                : <span className={`h-4 w-4 shrink-0 border-2 border-slate-300 ${draft.type === 'radio' ? 'rounded-full' : 'rounded'}`} />}
+              <input value={option} aria-label={`Option ${index + 1}`} className="gf-line flex-1 !border-transparent hover:!border-slate-200"
+                onChange={(event) => set({ options: draft.options.map((item, at) => (at === index ? event.target.value : item)) })}
+                onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addOption(); } }} />
+              <button type="button" title="Remove option" aria-label={`Remove option ${index + 1}`} disabled={draft.options.length === 1}
+                onClick={() => set({ options: draft.options.filter((_, at) => at !== index) })} className="gf-icon disabled:invisible"><X className="h-4 w-4" /></button>
+            </div>
+          ))}
+          <button type="button" onClick={addOption} className="flex items-center gap-3 py-1.5 text-sm text-slate-500 hover:text-[#4338ca]">
+            <ListPlus className="h-4 w-4" /> Add option
+          </button>
+        </div>
+      ) : <AnswerLine draft={draft} />}
+
+      {more && (
+        <div className="mt-4 grid gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-2">
+          <label className="text-xs font-semibold text-slate-600">Description
+            <input value={draft.help} onChange={(event) => set({ help: event.target.value })} placeholder="Shown under the question" className={`${inputClass} mt-1`} />
+          </label>
+          <label className="text-xs font-semibold text-slate-600">Section
+            <input list="form-sections" value={draft.section} onChange={(event) => set({ section: event.target.value })} className={`${inputClass} mt-1`} />
+          </label>
+          <datalist id="form-sections">{sections.filter(Boolean).map((name) => <option key={name} value={name} />)}</datalist>
+          <label className="text-xs font-semibold text-slate-600">Placeholder
+            <input value={draft.placeholder} onChange={(event) => set({ placeholder: event.target.value })} className={`${inputClass} mt-1`} />
+          </label>
+          <div className="text-xs font-semibold text-slate-600">Show only if…
+            <select value={draft.showIfField} aria-label="Show only if question" className={`${inputClass} mt-1`}
+              onChange={(event) => set({ showIfField: event.target.value, showIfValue: event.target.value ? draft.showIfValue : '' })}>
+              <option value="">Always show</option>
+              {others.map((item) => <option key={item.id} value={item.name}>{item.label || item.name}</option>)}
+            </select>
+            {draft.showIfField && <input value={draft.showIfValue} onChange={(event) => set({ showIfValue: event.target.value })} placeholder="answer equals…" aria-label="Show only if answer equals" className={`${inputClass} mt-2`} />}
+          </div>
+        </div>
+      )}
+
+      <button type="button" onClick={() => setMore(!more)} aria-expanded={more} className="mt-3 flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-[#4338ca]">
+        <MoreVertical className="h-3.5 w-3.5" /> {more ? 'Fewer settings' : 'More settings'}
+      </button>
+    </div>
+  );
+};
+
+const Required: React.FC<{ on: boolean; onChange: (on: boolean) => void }> = ({ on, onChange }) => (
+  <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+    Required <span className={`gf-switch ${on ? 'gf-switch-on' : ''}`} aria-hidden="true" />
+  </button>
+);
+
+const FieldCard: React.FC<{
+  formId: string; row: any; allFields: any[]; sections: string[]; index: number; total: number; active: boolean;
+  onActivate: () => void; onChanged: () => void; onError: (message: string) => void;
+  move: (from: number, to: number) => void; drag: React.MutableRefObject<number | null>;
+}> = ({ formId, row, allFields, sections, index, total, active, onActivate, onChanged, onError, move, drag }) => {
+  const [draft, setDraft] = useState(() => draftFromRow(row));
+  const [grabbed, setGrabbed] = useState(false);
+  const url = `/forms/${formId}/fields/${row.id}`;
+  const autosave = useAutosave(draft, () => (
+    draft.label.trim()
+      ? adminApi(url, { method: 'PATCH', body: JSON.stringify(payload(draft)) })
+      : Promise.reject(new Error('the question needs a title'))
+  ));
+
   const duplicate = async () => {
-    setBusy(true);
     try {
-      await adminApi(`/forms/${formId}/fields`, {
-        method: 'POST',
-        body: JSON.stringify({ ...payload(), label: `${draft.label} (copy)` }),
-      });
-      onChanged('Question duplicated.');
-    } catch (problem: any) {
-      setError(problem.message);
-    } finally {
-      setBusy(false);
-    }
+      await adminApi(`/forms/${formId}/fields`, { method: 'POST', body: JSON.stringify({ ...payload(draft), label: `${draft.label} (copy)` }) });
+      onChanged();
+    } catch (problem: any) { onError(problem.message); }
   };
 
   const remove = async () => {
-    if (!window.confirm(`Delete the question "${row.label}"?`)) return;
+    if (!window.confirm(`Delete the question "${draft.label}"?`)) return;
+    autosave.cancel();
     try {
-      await adminApi(`/forms/${formId}/fields/${row.id}`, { method: 'DELETE' });
-      onChanged('Question deleted.');
-    } catch (problem: any) {
-      onChanged(problem.message);
-    }
+      await adminApi(url, { method: 'DELETE' });
+      onChanged();
+    } catch (problem: any) { onError(problem.message); }
   };
 
-  const needsChoices = ['select', 'radio', 'checkbox'].includes(draft.type);
-  const optionsCount = draft.options.split('\n').filter((line) => line.trim()).length;
-
   return (
-    <div className={`rounded-xl border bg-white transition ${open ? 'border-brand/50 shadow-soft' : 'border-slate-200 hover:border-slate-300'}`}>
-      <div className="flex items-start gap-3 p-3">
-        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-100 text-[11px] font-bold text-slate-500">{index + 1}</span>
-        <button type="button" onClick={open ? close : onOpen} className="min-w-0 flex-1 text-left">
-          <p className="truncate text-sm font-semibold text-slate-900">
-            {row.label} {row.required && <span className="text-brand">*</span>}
-          </p>
-          <p className="mt-0.5 truncate text-xs text-slate-500">
-            {typeLabel(row.type)} · {row.section || 'Details'}
-            {Array.isArray(row.options) && row.options.length > 0 ? ` · ${row.options.length} choices` : ''}
-          </p>
-        </button>
-        <div className="flex shrink-0 items-center gap-1">
-          <button type="button" onClick={() => move(index, -1)} disabled={index === 0} title="Move up"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
-          <button type="button" onClick={() => move(index, 1)} disabled={index === total - 1} title="Move down"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
-          <button type="button" onClick={duplicate} disabled={busy} title="Duplicate"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand"><Copy className="h-4 w-4" /></button>
-          <button type="button" onClick={open ? close : onOpen} title={open ? 'Close' : 'Edit'}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand"><Pencil className="h-4 w-4" /></button>
-          <button type="button" onClick={remove} title="Delete"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
-        </div>
+    <div className={`gf-card ${active ? 'gf-active' : ''}`} draggable={grabbed}
+      onDragStart={(event) => { drag.current = index; event.dataTransfer.effectAllowed = 'move'; }}
+      onDragEnd={() => { drag.current = null; setGrabbed(false); }}
+      onDragOver={(event) => { if (drag.current !== null) event.preventDefault(); }}
+      onDrop={(event) => { event.preventDefault(); if (drag.current !== null) move(drag.current, index); }}>
+      <div className="flex justify-center text-slate-300" title="Drag to reorder"
+        onMouseDown={() => setGrabbed(true)} onMouseUp={() => setGrabbed(false)}>
+        <GripHorizontal className="h-4 w-4 cursor-grab" />
       </div>
-
-      {open && (
-        <div className="space-y-3 border-t border-slate-100 p-3">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">Question</label>
-              <input autoFocus value={draft.label} onChange={(event) => setDraft({ ...draft, label: event.target.value })}
-                placeholder="Full name" className={inputClass} />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">Answer type</label>
-              <select value={draft.type} onChange={(event) => setDraft({ ...draft, type: event.target.value })} className={inputClass}>
-                {TYPES.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">Section</label>
-              <input list="form-sections" value={draft.section} onChange={(event) => setDraft({ ...draft, section: event.target.value })}
-                placeholder="Details" className={inputClass} />
-              <datalist id="form-sections">{sections.filter(Boolean).map((name) => <option key={name} value={name} />)}</datalist>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">Placeholder</label>
-              <input value={draft.placeholder} onChange={(event) => setDraft({ ...draft, placeholder: event.target.value })} className={inputClass} />
-            </div>
+      {active ? (
+        <>
+          <Editor draft={draft} setDraft={setDraft} others={allFields.filter((item) => item.id !== row.id)} sections={sections} />
+          <div className="mt-4 flex flex-wrap items-center justify-end gap-1 border-t border-slate-200 pt-3">
+            <span className="mr-auto"><SaveState state={autosave.state} error={autosave.error} /></span>
+            <button type="button" onClick={() => move(index, index - 1)} disabled={index === 0} title="Move up" aria-label="Move up" className="gf-icon disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
+            <button type="button" onClick={() => move(index, index + 1)} disabled={index === total - 1} title="Move down" aria-label="Move down" className="gf-icon disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
+            <button type="button" onClick={duplicate} title="Duplicate" aria-label="Duplicate" className="gf-icon"><Copy className="h-4 w-4" /></button>
+            <button type="button" onClick={remove} title="Delete" aria-label="Delete" className="gf-icon hover:!text-red-600"><Trash2 className="h-4 w-4" /></button>
+            <span className="mx-2 h-6 w-px bg-slate-200" />
+            <Required on={draft.required} onChange={(required) => setDraft({ ...draft, required })} />
           </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-600">Help text</label>
-            <input value={draft.help} onChange={(event) => setDraft({ ...draft, help: event.target.value })}
-              placeholder="Shown under the question" className={inputClass} />
-          </div>
-
-          {needsChoices && (
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">Choices (one per line)</label>
-              <textarea rows={4} value={draft.options} onChange={(event) => setDraft({ ...draft, options: event.target.value })}
-                placeholder={'Yes\nNo\nMaybe'} className={inputClass} />
-              <p className="mt-1 text-[11px] text-slate-500">{optionsCount} choice{optionsCount === 1 ? '' : 's'}. Empty lines are ignored.</p>
-            </div>
-          )}
-
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-600">Show this question only if…</label>
-            <div className="grid gap-2 sm:grid-cols-2">
-              <select value={draft.showIfField} onChange={(event) => setDraft({ ...draft, showIfField: event.target.value, showIfValue: event.target.value ? draft.showIfValue : '' })} className={inputClass}>
-                <option value="">Always show</option>
-                {allFields.filter((item) => item.id !== row.id).map((item) => (
-                  <option key={item.id} value={item.name}>{item.label || item.name}</option>
-                ))}
-              </select>
-              <input value={draft.showIfValue} onChange={(event) => setDraft({ ...draft, showIfValue: event.target.value })}
-                placeholder="answer equals…" disabled={!draft.showIfField} className={inputClass} />
-            </div>
-            <p className="mt-1 text-[11px] text-slate-500">Leave empty to always show. The question appears only when the chosen question's answer matches.</p>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="flex items-center gap-2 text-sm text-slate-700">
-              <input type="checkbox" checked={draft.required} onChange={(event) => setDraft({ ...draft, required: event.target.checked })}
-                className="h-4 w-4 rounded border-slate-300 text-brand focus:ring-brand" />
-              Required
-            </label>
-            <span className="text-[11px] text-slate-500">Answer key: <code className="rounded bg-slate-100 px-1">{row.name}</code></span>
-          </div>
-
-          {error && <Notice tone="error">{error}</Notice>}
-
-          <div className="flex justify-end gap-2">
-            <Btn tone="ghost" onClick={close}>Cancel</Btn>
-            <Btn busy={busy} onClick={save} disabled={!draft.label.trim()}>Save question</Btn>
-          </div>
-        </div>
+        </>
+      ) : (
+        <button type="button" onClick={onActivate} className="block w-full text-left">
+          <span className="block text-[15px] font-semibold text-slate-900">{draft.label || 'Untitled question'}{draft.required && <span className="text-red-600"> *</span>}</span>
+          {draft.help && <span className="block text-xs text-slate-500">{draft.help}</span>}
+          <AnswerLine draft={draft} />
+          {autosave.state === 'error' && <SaveState state="error" error={autosave.error} />}
+        </button>
       )}
     </div>
   );
 };
 
-const NewField: React.FC<{ formId: string; sections: string[]; onChanged: (message: string) => void }> = ({ formId, sections, onChanged }) => {
-  const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState({ ...emptyDraft });
+/** A question not yet on the form. It is created once it has a title, which also fixes its answer key. */
+const NewField: React.FC<{
+  formId: string; allFields: any[]; sections: string[]; section: string; onDone: (id?: string) => void;
+}> = ({ formId, allFields, sections, section, onDone }) => {
+  const [draft, setDraft] = useState<Draft>({ label: '', type: 'radio', section, placeholder: '', help: '', required: false, options: ['Option 1'], showIfField: '', showIfValue: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { box.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, []);
 
   const add = async () => {
+    if (!draft.label.trim() || busy) return;
     setBusy(true);
     setError('');
     try {
-      await adminApi(`/forms/${formId}/fields`, {
-        method: 'POST',
-        body: JSON.stringify({ ...draft, options: draft.options.split('\n').map((line) => line.trim()).filter(Boolean) }),
-      });
-      setDraft({ ...emptyDraft });
-      setOpen(false);
-      onChanged('Question added.');
+      const result = await adminApi<{ data: { id: string } }>(`/forms/${formId}/fields`, { method: 'POST', body: JSON.stringify(payload(draft)) });
+      onDone(result.data?.id);
     } catch (problem: any) {
       setError(problem.message);
-    } finally {
       setBusy(false);
     }
   };
 
-  if (!open) {
-    return (
-      <button type="button" onClick={() => setOpen(true)}
-        className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white p-3 text-sm font-semibold text-slate-600 transition hover:border-brand/60 hover:text-brand">
-        <Plus className="h-4 w-4" /> Add question
-      </button>
-    );
-  }
-
-  const needsChoices = ['select', 'radio', 'checkbox'].includes(draft.type);
-
   return (
-    <div className="rounded-xl border border-brand/50 bg-white p-3 shadow-soft">
-      <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-brand">New question</p>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div>
-          <label className="mb-1 block text-xs font-semibold text-slate-600">Question</label>
-          <input autoFocus value={draft.label} onChange={(event) => setDraft({ ...draft, label: event.target.value })} placeholder="Full name" className={inputClass} />
-        </div>
-        <div>
-          <label className="mb-1 block text-xs font-semibold text-slate-600">Answer type</label>
-          <select value={draft.type} onChange={(event) => setDraft({ ...draft, type: event.target.value })} className={inputClass}>
-            {TYPES.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}
-          </select>
-        </div>
-        <div>
-          <label className="mb-1 block text-xs font-semibold text-slate-600">Section</label>
-          <input list="form-sections" value={draft.section} onChange={(event) => setDraft({ ...draft, section: event.target.value })} className={inputClass} />
-        </div>
-        <div>
-          <label className="mb-1 block text-xs font-semibold text-slate-600">Help text</label>
-          <input value={draft.help} onChange={(event) => setDraft({ ...draft, help: event.target.value })} placeholder="Optional" className={inputClass} />
-        </div>
-      </div>
-      {needsChoices && (
-        <div className="mt-3">
-          <label className="mb-1 block text-xs font-semibold text-slate-600">Choices (one per line)</label>
-          <textarea rows={3} value={draft.options} onChange={(event) => setDraft({ ...draft, options: event.target.value })} className={inputClass} />
-        </div>
-      )}
-      <label className="mt-3 flex items-center gap-2 text-sm text-slate-700">
-        <input type="checkbox" checked={draft.required} onChange={(event) => setDraft({ ...draft, required: event.target.checked })}
-          className="h-4 w-4 rounded border-slate-300 text-brand focus:ring-brand" />
-        Required
-      </label>
+    <div ref={box} className="gf-card gf-active">
+      <Editor draft={draft} setDraft={setDraft} others={allFields} sections={sections} onEnter={add} />
       {error && <div className="mt-2"><Notice tone="error">{error}</Notice></div>}
-      <div className="mt-3 flex justify-end gap-2">
-        <Btn tone="ghost" onClick={() => { setOpen(false); setError(''); }}>Cancel</Btn>
-        <Btn busy={busy} onClick={add} disabled={!draft.label.trim()}>Add question</Btn>
+      <div className="mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 pt-3">
+        <span className="mr-auto text-[11px] text-slate-400">Type the question, then add it.</span>
+        <Required on={draft.required} onChange={(required) => setDraft({ ...draft, required })} />
+        <Btn tone="ghost" onClick={() => onDone()}>Discard</Btn>
+        <Btn busy={busy} onClick={add} disabled={!draft.label.trim()}>Add to form</Btn>
       </div>
+    </div>
+  );
+};
+
+/** The form as visitors see it. Answers typed here are only for trying it out. */
+const FormPreview: React.FC<{ title: string; description: string; fields: any[] }> = ({ title, description, fields }) => {
+  const [answers, setAnswers] = useState<Record<string, any>>({});
+  const set = (name: string, value: any) => setAnswers((old) => ({ ...old, [name]: value }));
+  const sections = [...new Set(fields.map((field) => field.section || 'Details'))] as string[];
+  return (
+    <div className="gform space-y-3">
+      <div className="gform-title">
+        <h2 className="text-2xl font-bold text-slate-900">{title || 'Untitled form'}</h2>
+        {description && <p className="mt-2 whitespace-pre-line text-sm text-slate-600">{description}</p>}
+      </div>
+      {sections.map((section) => (
+        <React.Fragment key={section}>
+          {sections.length > 1 && <h3 className="gform-section">{section}</h3>}
+          {fields.filter((field) => (field.section || 'Details') === section && isShown(field, answers)).map((field) => (
+            <div key={field.id} className="gform-q">
+              <DynamicField field={field} value={answers[field.name] ?? ''} set={set} />
+            </div>
+          ))}
+        </React.Fragment>
+      ))}
+      {fields.length === 0 && <p className="py-6 text-center text-sm text-slate-500">Add a question to see it here.</p>}
+    </div>
+  );
+};
+
+/** The coloured card at the top: title and description, edited in place. */
+const TitleCard: React.FC<{ form: any }> = ({ form }) => {
+  const [title, setTitle] = useState<string>(form.title || '');
+  const [description, setDescription] = useState<string>(form.description || '');
+  const autosave = useAutosave([title, description], () => (
+    title.trim()
+      ? adminApi(`/forms/${form.id}`, { method: 'PATCH', body: JSON.stringify({ title, description }) })
+      : Promise.reject(new Error('the form needs a title'))
+  ));
+  return (
+    <div className="gf-card gf-title">
+      <input value={title} onChange={(event) => setTitle(event.target.value)} aria-label="Form title" placeholder="Form title" className="gf-line w-full !text-2xl !font-bold" />
+      <textarea value={description} onChange={(event) => setDescription(event.target.value)} aria-label="Form description" placeholder="Form description" rows={2} className="gf-line mt-2 w-full resize-y" />
+      <SaveState state={autosave.state} error={autosave.error} />
     </div>
   );
 };
 
 export const FormFields: React.FC<{ formId: string; fallbackTitle?: string }> = ({ formId, fallbackTitle }) => {
   const { data, loading, error, reload } = useAdminApi<{ data: any[]; form: any }>(`/forms/${formId}/fields`);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [tab, setTab] = useState<'questions' | 'preview'>('questions');
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState('');
+  const drag = useRef<number | null>(null);
 
-  const changed = (message: string) => {
-    setNotice(message);
-    reload();
-  };
+  const form = data?.form;
+  const fields = data?.data || [];
+  const sections = [...new Set(fields.map((field: any) => field.section || 'Details'))] as string[];
+  const activeSection = fields.find((field: any) => field.id === activeId)?.section || sections[sections.length - 1] || 'Details';
 
-  const move = async (index: number, direction: -1 | 1) => {
-    const rows = [...(data?.data || [])];
-    const target = index + direction;
-    if (target < 0 || target >= rows.length) return;
-    [rows[index], rows[target]] = [rows[target], rows[index]];
+  const move = async (from: number, to: number) => {
+    if (from === to || to < 0 || to >= fields.length) return;
+    const rows = [...fields];
+    rows.splice(to, 0, ...rows.splice(from, 1));
     try {
       await adminApi(`/forms/${formId}/fields/reorder`, { method: 'POST', body: JSON.stringify({ order: rows.map((row) => row.id) }) });
       reload();
@@ -367,68 +368,66 @@ export const FormFields: React.FC<{ formId: string; fallbackTitle?: string }> = 
     }
   };
 
-  const form = data?.form;
-  const fields = data?.data || [];
-  const sections = [...new Set(fields.map((field: any) => field.section))] as string[];
-
   return (
     <>
-      <PageTitle title={form ? `Form: ${form.title || fallbackTitle}` : 'Form fields'}
-        subtitle="Build the form like a Google Form. The preview on the right matches the public page."
+      <PageTitle title={form ? `Form: ${form.title || fallbackTitle}` : 'Form'}
+        subtitle="Click a question to edit it. Changes save by themselves."
         actions={
           <>
-            <Link to="/admin/forms" className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:border-brand/50 hover:text-brand" title="Title, description and confirmation text">
+            <Link to="/admin/forms" className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700" title="Confirmation text, deadline, open or closed">
               Form settings
             </Link>
-            {form?.id && (
-              <Link to={`/admin/applications?formId=${form.id}`} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:border-brand/50 hover:text-brand">
-                View responses
-              </Link>
-            )}
+            {form?.id && <Link to={`/admin/applications?formId=${form.id}`} className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700">View responses</Link>}
             {form?.slug && (
-              <a href={`/forms/${form.slug}`} target="_blank" rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:border-brand/50 hover:text-brand">
+              <a href={`/forms/${form.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700">
                 <ExternalLink className="h-4 w-4" /> Open form
               </a>
             )}
           </>
         } />
 
-      {notice && <div className="mb-3"><Notice tone={/deleted|added|saved|duplicated/i.test(notice) ? 'success' : 'error'}>{notice}</Notice></div>}
-      {error && <div className="mb-3"><Notice tone="error">{error}</Notice></div>}
+      <div className="mx-auto max-w-3xl">
+        {notice && <div className="mb-3"><Notice tone="error">{notice}</Notice></div>}
+        {error && <div className="mb-3"><Notice tone="error">{error}</Notice></div>}
+        {loading && !data && <Panel><Loading /></Panel>}
 
-      <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
-        <div>
-          <Panel>
-            {loading && <Loading />}
-            {data && (
-              <div className="space-y-2 p-3">
-                {fields.map((row: any, index: number) => (
-                  <FieldCard key={row.id} formId={formId} row={row} allFields={fields} index={index} total={fields.length} sections={sections}
-                    open={openId === row.id}
-                    onOpen={() => setOpenId(row.id)}
-                    onClose={() => setOpenId(null)}
-                    onChanged={changed}
-                    move={move} />
-                ))}
-                {fields.length === 0 && <EmptyRow text="No questions yet. Add the first one." />}
-                <NewField formId={formId} sections={sections} onChanged={changed} />
+        {data && (
+          <>
+            <div className="mb-4 flex justify-center">
+              <div className="segmented" role="group" aria-label="Form view">
+                <button type="button" aria-pressed={tab === 'questions'} onClick={() => setTab('questions')}>Questions</button>
+                <button type="button" aria-pressed={tab === 'preview'} onClick={() => { setTab('preview'); reload(); }}><Eye className="mr-1 inline h-3.5 w-3.5" />Preview</button>
               </div>
-            )}
-          </Panel>
-          {data && (
-            <p className="mt-3 text-xs text-slate-500">
-              {form?.publish ? <Tag tone="green">Accepting submissions</Tag> : <Tag tone="amber">Closed</Tag>}
-              <span className="ml-2">{fields.length} question{fields.length === 1 ? '' : 's'} · {sections.length} section{sections.length === 1 ? '' : 's'}. Change open/closed in Form settings.</span>
-            </p>
-          )}
-        </div>
+            </div>
 
-        <div className="lg:sticky lg:top-4 lg:self-start">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">Public preview</p>
-          <FormPreview title={form?.title || fallbackTitle || ''} description={form?.description || ''} fields={fields} />
-          <p className="mt-2 text-[11px] text-slate-500">Saved questions show here. Changes appear after you click Save question.</p>
-        </div>
+            {/* Kept mounted while previewing, so nothing typed is lost. */}
+            <div className={tab === 'questions' ? 'space-y-3' : 'hidden'}>
+              <TitleCard form={form} />
+              {fields.map((row: any, index: number) => (
+                <React.Fragment key={row.id}>
+                  {sections.length > 1 && (index === 0 || fields[index - 1].section !== row.section) && <p className="gf-section">{row.section || 'Details'}</p>}
+                  <FieldCard formId={formId} row={row} allFields={fields} sections={sections} index={index} total={fields.length}
+                    active={activeId === row.id && !adding} onActivate={() => { setActiveId(row.id); setAdding(false); }}
+                    onChanged={reload} onError={setNotice} move={move} drag={drag} />
+                </React.Fragment>
+              ))}
+              {adding ? (
+                <NewField formId={formId} allFields={fields} sections={sections} section={activeSection}
+                  onDone={(id) => { setAdding(false); if (id) { setActiveId(id); reload(); } }} />
+              ) : (
+                <div className="sticky bottom-4 z-10 flex justify-center pt-2">
+                  <button type="button" onClick={() => setAdding(true)} className="gf-add"><PlusCircle className="h-5 w-5" /> Add question</button>
+                </div>
+              )}
+              <p className="pt-2 text-center text-xs text-slate-500">
+                {form.publish ? <Tag tone="green">Accepting responses</Tag> : <Tag tone="amber">Closed</Tag>}
+                <span className="ml-2">{fields.length} question{fields.length === 1 ? '' : 's'}</span>
+              </p>
+            </div>
+
+            {tab === 'preview' && <FormPreview title={form.title || fallbackTitle || ''} description={form.description || ''} fields={fields} />}
+          </>
+        )}
       </div>
     </>
   );

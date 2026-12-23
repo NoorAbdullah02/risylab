@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, BadgeCheck, ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronDown, Clock, ExternalLink, Loader2, Mail, MapPin, Phone, Search as SearchIcon, ShieldCheck } from 'lucide-react';
 import { Container, Section, PageHero, Badge, Card, Loading, Empty, ErrorBox, Prose, ShareBar } from '../components/ui';
 import { Link } from '../router';
-import { DynamicField } from '../components/DynamicField';
+import { DynamicField, isShown } from '../components/DynamicField';
 import MemberCardPreview from '../components/MemberCardPreview';
 import { api, useApi, ApiError } from '../lib/api';
 import { formatDateTime } from '../lib/format';
@@ -386,13 +386,13 @@ export const JoinPage: React.FC = () => {
                 ))}
               </ol>
             </div>
-            <form ref={formRef} onSubmit={submit} className="space-y-6 p-5 sm:p-8">
+            <form ref={formRef} onSubmit={submit} className="gform space-y-6 p-5 sm:p-8">
               <div key={step} className="rise">
                 <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-strong">Step {step + 1} of {sections.length}</p>
                 <h2 className="mb-5 mt-1 text-2xl font-bold text-slate-900 dark:text-white">{sections[step]}</h2>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {config.fields.filter((field: any) => field.section === sections[step]).map((field: any) => (
-                    <div key={field.id} className={['textarea', 'consent', 'checkbox', 'photo'].includes(field.type) ? 'sm:col-span-2' : ''}>
+                <div className="space-y-3">
+                  {config.fields.filter((field: any) => field.section === sections[step] && isShown(field, answers)).map((field: any) => (
+                    <div key={field.id} className="gform-q">
                       <DynamicField field={field} value={answers[field.name] ?? ''} set={set} />
                     </div>
                   ))}
@@ -813,30 +813,23 @@ export const FormPage: React.FC<{ slug: string }> = ({ slug }) => {
 
   return (
     <>
-      <PageHero eyebrow={form.category === 'custom' ? 'Form' : form.category} title={form.title} subtitle={form.description} />
-      <Section className="pt-0">
-        <Container className="max-w-3xl">
-          <Card className="overflow-hidden">
-            <form onSubmit={submit} className="space-y-8 p-5 sm:p-8">
-              {sections.map((section, index) => (
-                <div key={String(section)}>
-                  <div className="mb-4 flex items-center gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand/10 text-xs font-black text-brand">{String(index + 1).padStart(2, '0')}</span>
-                    <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">{String(section)}</h2>
-                    <span className="h-px flex-1 bg-gradient-to-r from-slate-200 to-transparent dark:from-slate-800" />
-                  </div>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    {fields.filter((field) => (field.section || 'Details') === section).map((field) => {
-                      const value = answers[field.name] ?? '';
-                      const wide = ['textarea', 'consent', 'checkbox', 'photo'].includes(field.type);
-                      return (
-                        <div key={field.id} className={wide ? 'sm:col-span-2' : ''}>
-                          <DynamicField field={field} value={value} set={set} />
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
+      <Section className="gform-page pt-28 sm:pt-32">
+        <Container className="max-w-2xl">
+            <form onSubmit={submit} className="gform space-y-3">
+              <div className="gform-title">
+                <h1>{form.title}</h1>
+                {form.description && <p className="mt-2 whitespace-pre-line text-sm text-slate-600 dark:text-slate-300">{form.description}</p>}
+                <p className="mt-3 border-t border-slate-200 pt-3 text-xs text-red-600 dark:border-slate-700">* Required question</p>
+              </div>
+              {sections.map((section) => (
+                <React.Fragment key={String(section)}>
+                  {sections.length > 1 && <h2 className="gform-section">{String(section)}</h2>}
+                  {fields.filter((field) => (field.section || 'Details') === section && isShown(field, answers)).map((field) => (
+                    <div key={field.id} className="gform-q">
+                      <DynamicField field={field} value={answers[field.name] ?? ''} set={set} />
+                    </div>
+                  ))}
+                </React.Fragment>
               ))}
 
               {state === 'error' && (
@@ -857,7 +850,6 @@ export const FormPage: React.FC<{ slug: string }> = ({ slug }) => {
                 </button>
               </div>
             </form>
-          </Card>
         </Container>
       </Section>
     </>

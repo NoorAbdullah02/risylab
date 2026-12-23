@@ -67,6 +67,11 @@ const PhotoField: React.FC<{ value: string; onChange: (value: string) => void }>
   );
 };
 
+/** "Show only if" rule, matched the same way the server checks it. */
+export const isShown = (field: any, answers: Record<string, any>) =>
+  !field.conditional?.field
+  || String(answers[field.conditional.field] ?? '').toLowerCase() === String(field.conditional.equals ?? '').toLowerCase();
+
 /** One field of an admin-built form. Shared by the join page and every custom form. */
 export const DynamicField: React.FC<{ field: any; value: any; set: (name: string, value: any) => void }> = ({ field, value, set }) => {
   const base = 'field';
