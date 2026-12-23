@@ -986,6 +986,7 @@ router.get('/forms/:slug', wrap(async (req, res) => {
       maxSubmissions: form.maxSubmissions,
       submissions: submitted,
       requireLogin: !!form.requireLogin,
+      theme: form.theme,
       open: !closedReason,
       closedReason,
       fields,
@@ -1061,6 +1062,8 @@ router.post('/forms/:slug/submit', rateLimit({ windowMs: 60 * 60_000, max: 6, me
     if (field.type === 'phone' && !/^[+0-9 ()-]{6,20}$/.test(String(value))) errors.push(`${field.label} is not a valid phone number.`);
     if (field.type === 'number' && !Number.isFinite(Number(value))) errors.push(`${field.label} must be a number.`);
     if (field.type === 'date' && Number.isNaN(new Date(String(value)).getTime())) errors.push(`${field.label} is not a valid date.`);
+    if (field.type === 'rating' && !/^[1-5]$/.test(String(value))) errors.push(`${field.label} must be 1 to 5.`);
+    if (field.type === 'time' && !/^\d{2}:\d{2}$/.test(String(value))) errors.push(`${field.label} is not a valid time.`);
     if (['select', 'radio'].includes(field.type)) {
       const options = json(field.options, []);
       if (options.length && !options.includes(String(value))) errors.push(`${field.label} has an invalid choice.`);

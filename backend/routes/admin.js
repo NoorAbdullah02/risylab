@@ -355,6 +355,7 @@ const RESOURCES = {
       onePerEmail: { type: 'bool' },
       requireLogin: { type: 'bool' },
       publish: { type: 'bool' },
+      theme: { type: 'text', max: 20 },
     },
   },
 };
@@ -726,7 +727,7 @@ router.patch('/registrations/:kind/:recordId', wrap(async (req, res) => {
 
 /* ------------------------------ form fields --------------------------- */
 
-const FIELD_TYPES = ['text', 'email', 'phone', 'number', 'date', 'textarea', 'select', 'radio', 'checkbox', 'consent', 'photo'];
+const FIELD_TYPES = ['text', 'email', 'phone', 'number', 'date', 'textarea', 'select', 'radio', 'checkbox', 'consent', 'photo', 'rating', 'time'];
 
 const fieldName = (label, taken) => {
   const base = String(label || 'field').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'field';
@@ -773,7 +774,7 @@ router.get('/forms/:formId/fields', requirePermission('forms.read'), wrap(async 
   const rows = (await db.select().from(formFields).where(eq(formFields.formId, form.id)).orderBy(asc(formFields.sortOrder)));
   res.json({
     data: rows.map(jsonFields),
-    form: { id: form.id, title: form.title, description: form.description || '', slug: form.slug, publish: !!form.publish },
+    form: { id: form.id, title: form.title, description: form.description || '', slug: form.slug, publish: !!form.publish, theme: form.theme },
   });
 }));
 

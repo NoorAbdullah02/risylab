@@ -3,6 +3,7 @@ import { Download, ExternalLink, ListChecks, Pencil, Plus, Search, Trash2, Uploa
 import { adminApi, useAdminApi } from './api';
 import { Field, Resource, statusTone } from './resources';
 import { Btn, EmptyRow, Loading, Modal, Notice, PageTitle, Panel, Tag, Person } from './ui';
+import { FormTemplates } from './FormTemplates';
 import { formatDateTime } from '../lib/format';
 
 const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm transition hover:border-slate-300 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 focus:ring-4 focus:ring-brand/10';
@@ -276,6 +277,8 @@ export const ResourcePage: React.FC<{ resource: Resource }> = ({ resource }) => 
 
       {notice && <div className="mb-3"><Notice tone={notice.includes('deleted') ? 'success' : 'error'}>{notice}</Notice></div>}
 
+      {resource.key === 'forms' && <FormTemplates />}
+
       <Panel>
         <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 p-3">
           <div className="relative min-w-[220px] flex-1">
@@ -324,7 +327,7 @@ export const ResourcePage: React.FC<{ resource: Resource }> = ({ resource }) => 
                     <button type="button" onClick={() => downloadCard(row)} className="rounded-lg border border-slate-200 p-2 text-slate-500"><Download className="h-4 w-4" /></button>
                   )}
                   {resource.key === 'forms' && (
-                    <a href={`/admin/forms/${row.id}/fields`} title="Fields" className="rounded-lg border border-slate-200 p-2 text-slate-500"><ListChecks className="h-4 w-4" /></a>
+                    <a href={`/admin/forms/${row.id}/fields`} title="Edit questions" aria-label="Edit questions" className="rounded-lg border border-slate-200 p-2 text-slate-500"><ListChecks className="h-4 w-4" /></a>
                   )}
                   <button type="button" onClick={() => setEditing(row)} className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-slate-200 py-2.5 text-xs font-semibold text-slate-600"><Pencil className="h-3.5 w-3.5" /> Edit</button>
                   <button type="button" onClick={() => remove(row)} className="rounded-lg border border-slate-200 p-2 text-slate-500"><Trash2 className="h-4 w-4" /></button>
@@ -366,7 +369,7 @@ export const ResourcePage: React.FC<{ resource: Resource }> = ({ resource }) => 
                           className="inline-flex rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand"><Download className="h-4 w-4" /></button>
                       )}
                       {resource.key === 'forms' && (
-                        <a href={`/admin/forms/${row.id}/fields`} title="Fields"
+                        <a href={`/admin/forms/${row.id}/fields`} title="Edit questions" aria-label="Edit questions"
                           className="inline-flex rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand"><ListChecks className="h-4 w-4" /></a>
                       )}
                       <button type="button" onClick={() => setEditing(row)} title="Edit"

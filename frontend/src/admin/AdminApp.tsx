@@ -50,7 +50,7 @@ export const AdminApp: React.FC = () => {
   let page: React.ReactNode;
 
   if (!slug) page = <Dashboard />;
-  else if (slug === 'forms' && parts[2] === 'fields' && parts[1]) page = <FormFields formId={parts[1]} />;
+  else if (slug === 'forms' && parts[2] === 'fields' && parts[1]) page = <FormFields key={parts[1]} formId={parts[1]} />;
   else if (slug === 'analytics') page = <Analytics />;
   else if (slug === 'applications') page = <Applications me={me} />;
   else if (slug === 'certificates') page = <Certificates me={me} />;

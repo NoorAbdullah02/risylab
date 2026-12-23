@@ -48,6 +48,27 @@ async function main() {
     if (data === null || data === undefined) throw new Error(`${p} empty body`);
     console.log('OK', r.status, p);
   }
+  // Own form: create, colour it, ask a rating and a time, publish, answer it, then remove it.
+  const send = async (url, method, body, expected) => {
+    const r = await fetch(`${BASE}${url}`, { method, headers: { ...H, 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+    const data = await r.json().catch(() => ({}));
+    if (r.status !== expected) throw new Error(`${method} ${url} -> ${r.status}: ${JSON.stringify(data).slice(0, 160)}`);
+    return data;
+  };
+  const made = await send('/api/admin/forms', 'POST', { title: `Form test ${Date.now()}`, theme: 'teal', publish: false }, 201);
+  const base = `/api/admin/forms/${made.data.id}`;
+  try {
+    await send(`${base}/fields`, 'POST', { label: 'Score', type: 'rating', required: true }, 201);
+    await send(`${base}/fields`, 'POST', { label: 'Arrival', type: 'time' }, 201);
+    await send(base, 'PATCH', { publish: true }, 200);
+    const shown = await send(`/api/forms/${made.data.slug}`, 'GET', null, 200);
+    if (shown.data.theme !== 'teal' || !shown.data.open) throw new Error('own form is not shown as saved');
+    await send(`/api/forms/${made.data.slug}/submit`, 'POST', { answers: { score: '9' } }, 400);
+    await send(`/api/forms/${made.data.slug}/submit`, 'POST', { answers: { score: '4', arrival: '10:30' } }, 201);
+    console.log('OK own form');
+  } finally {
+    await send(base, 'DELETE', null, 200);
+  }
   console.log('admin tests passed');
 }
 

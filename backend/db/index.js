@@ -44,6 +44,9 @@ export async function migrateDatabase() {
 }
 
 async function ensureTables() {
+  // Added after the first migration; safe to run on every start.
+  await pool.query(`ALTER TABLE forms ADD COLUMN IF NOT EXISTS theme TEXT NOT NULL DEFAULT ''`);
+
   // Create bkash_payments if not exists (idempotent).
   await pool.query(`CREATE TABLE IF NOT EXISTS bkash_payments (
     id TEXT PRIMARY KEY,

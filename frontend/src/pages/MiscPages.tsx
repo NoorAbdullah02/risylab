@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, BadgeCheck, ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronDown, Clock, ExternalLink, Loader2, Mail, MapPin, Phone, Search as SearchIcon, ShieldCheck } from 'lucide-react';
 import { Container, Section, PageHero, Badge, Card, Loading, Empty, ErrorBox, Prose, ShareBar } from '../components/ui';
 import { Link } from '../router';
-import { DynamicField, isShown } from '../components/DynamicField';
+import { DynamicField, isFilled, isShown } from '../components/DynamicField';
+import { themeStyle } from '../lib/formThemes';
 import MemberCardPreview from '../components/MemberCardPreview';
 import { api, useApi, ApiError } from '../lib/api';
 import { formatDateTime } from '../lib/format';
@@ -386,13 +387,13 @@ export const JoinPage: React.FC = () => {
                 ))}
               </ol>
             </div>
-            <form ref={formRef} onSubmit={submit} className="gform space-y-6 p-5 sm:p-8">
+            <form ref={formRef} onSubmit={submit} className="gform space-y-6 p-5 sm:p-8" style={themeStyle(config.theme)}>
               <div key={step} className="rise">
                 <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-strong">Step {step + 1} of {sections.length}</p>
                 <h2 className="mb-5 mt-1 text-2xl font-bold text-slate-900 dark:text-white">{sections[step]}</h2>
                 <div className="space-y-3">
                   {config.fields.filter((field: any) => field.section === sections[step] && isShown(field, answers)).map((field: any) => (
-                    <div key={field.id} className="gform-q">
+                    <div key={field.id} className={`gform-q ${isFilled(answers[field.name]) ? 'gform-done' : ''}`}>
                       <DynamicField field={field} value={answers[field.name] ?? ''} set={set} />
                     </div>
                   ))}
@@ -784,18 +785,19 @@ export const FormPage: React.FC<{ slug: string }> = ({ slug }) => {
 
   if (state === 'done') {
     return (
-      <>
-        <PageHero eyebrow="Form" title={form.confirmationTitle || 'Thank you'} subtitle={form.title} />
-        <Section className="pt-0">
-          <Container className="max-w-xl">
-            <Card className="p-6 text-center">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"><CheckCircle2 className="h-6 w-6" /></span>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{form.confirmationMessage || message}</p>
-              <Link to="/" className="mt-5 inline-flex rounded-full bg-brand-strong px-5 py-3 text-sm font-semibold text-white">Back to the home page</Link>
-            </Card>
-          </Container>
-        </Section>
-      </>
+      <Section className="gform-page pt-28 sm:pt-32">
+        <Container className="max-w-xl">
+          <div className="gform-title gform-thanks rise" style={themeStyle(form.theme)}>
+            <span className="gform-tick"><CheckCircle2 className="h-9 w-9" /></span>
+            <h1>{form.confirmationTitle || 'Thank you'}</h1>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{form.confirmationMessage || message}</p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Link to="/" className="btn-primary">Back to the home page</Link>
+              <button type="button" className="btn-outline" onClick={() => { setAnswers({}); setState('idle'); }}>Send another response</button>
+            </div>
+          </div>
+        </Container>
+      </Section>
     );
   }
 
@@ -810,22 +812,34 @@ export const FormPage: React.FC<{ slug: string }> = ({ slug }) => {
 
   const fields: any[] = form.fields || [];
   const sections = Array.from(new Set(fields.map((field) => field.section || 'Details')));
+  const shown = fields.filter((field) => isShown(field, answers));
+  const needed = shown.some((field) => field.required) ? shown.filter((field) => field.required) : shown;
+  const answered = needed.filter((field) => isFilled(answers[field.name])).length;
+  const percent = needed.length ? Math.round((answered / needed.length) * 100) : 0;
+  const clear = () => {
+    if (window.confirm('Clear everything you have typed in this form?')) { setAnswers({}); setState('idle'); }
+  };
 
   return (
     <>
       <Section className="gform-page pt-28 sm:pt-32">
         <Container className="max-w-2xl">
-            <form onSubmit={submit} className="gform space-y-3">
+            <form onSubmit={submit} className="gform space-y-3" style={themeStyle(form.theme)}>
               <div className="gform-title">
+                <span className="gform-mark">RisyLab form</span>
                 <h1>{form.title}</h1>
                 {form.description && <p className="mt-2 whitespace-pre-line text-sm text-slate-600 dark:text-slate-300">{form.description}</p>}
                 <p className="mt-3 border-t border-slate-200 pt-3 text-xs text-red-600 dark:border-slate-700">* Required question</p>
+              </div>
+              <div className="gform-progress" role="progressbar" aria-label="Form progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+                <div className="gform-track"><span style={{ width: `${percent}%` }} /></div>
+                <p>{answered} of {needed.length} answered</p>
               </div>
               {sections.map((section) => (
                 <React.Fragment key={String(section)}>
                   {sections.length > 1 && <h2 className="gform-section">{String(section)}</h2>}
                   {fields.filter((field) => (field.section || 'Details') === section && isShown(field, answers)).map((field) => (
-                    <div key={field.id} className="gform-q">
+                    <div key={field.id} className={`gform-q ${isFilled(answers[field.name]) ? 'gform-done' : ''}`}>
                       <DynamicField field={field} value={answers[field.name] ?? ''} set={set} />
                     </div>
                   ))}
@@ -839,16 +853,15 @@ export const FormPage: React.FC<{ slug: string }> = ({ slug }) => {
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
-                <p className="text-xs text-slate-500">
-                  {form.deadline ? `Closes ${formatDateTime(form.deadline)}.` : 'All fields marked * are needed.'}
-                </p>
-                <button type="submit" disabled={state === 'busy'}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-strong px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_28px_-14px_rgba(59,110,168,0.9)] transition hover:-translate-y-0.5 hover:bg-brand disabled:translate-y-0 disabled:opacity-60">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
+                <button type="submit" disabled={state === 'busy'} className="gform-submit">
                   {state === 'busy' && <Loader2 className="h-4 w-4 animate-spin" />}
                   {state === 'busy' ? 'Sending…' : 'Submit'}
+                  {state !== 'busy' && <ArrowRight className="h-4 w-4" />}
                 </button>
+                <button type="button" onClick={clear} className="text-sm font-semibold text-slate-500 hover:text-red-600">Clear form</button>
               </div>
+              {form.deadline && <p className="text-center text-xs text-slate-500">Closes {formatDateTime(form.deadline)}.</p>}
             </form>
         </Container>
       </Section>

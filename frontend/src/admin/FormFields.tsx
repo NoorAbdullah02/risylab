@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlignLeft, ArrowDown, ArrowUp, AtSign, Calendar, Check, CheckSquare, ChevronDownCircle, CircleDot, Copy, ExternalLink, Eye,
-  GripHorizontal, Hash, ListPlus, Loader2, MoreVertical, Phone, PlusCircle, ShieldCheck, Trash2, Type, Upload, X,
+  Clock, GripHorizontal, Hash, Link2, ListPlus, Loader2, MoreVertical, Phone, PlusCircle, ShieldCheck, Star, Trash2, Type, Upload, X,
 } from 'lucide-react';
 import { adminApi, useAdminApi } from './api';
-import { Btn, EmptyRow, Loading, Notice, PageTitle, Panel, Tag } from './ui';
+import { Btn, Loading, Notice, PageTitle, Panel } from './ui';
 import { Link } from '../router';
-import { DynamicField, isShown } from '../components/DynamicField';
+import { DynamicField, isFilled, isShown } from '../components/DynamicField';
+import { FORM_THEMES, themeStyle } from '../lib/formThemes';
+import { createForm } from './FormTemplates';
 
 const inputClass = 'w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5 text-sm';
 
@@ -22,6 +24,8 @@ const TYPES = [
   { value: 'number', label: 'Number', Icon: Hash },
   { value: 'date', label: 'Date', Icon: Calendar },
   { value: 'consent', label: 'Agreement box', Icon: ShieldCheck },
+  { value: 'rating', label: 'Star rating', Icon: Star },
+  { value: 'time', label: 'Time', Icon: Clock },
 ];
 
 const CHOICE = ['select', 'radio', 'checkbox'];
@@ -111,7 +115,7 @@ const AnswerLine: React.FC<{ draft: Draft }> = ({ draft }) => {
     );
   }
   const text = draft.type === 'textarea' ? 'Long answer text' : draft.type === 'photo' ? 'Photo upload'
-    : draft.type === 'consent' ? '☐ I agree' : draft.type === 'date' ? 'Day, month, year' : draft.placeholder || 'Short answer text';
+    : draft.type === 'consent' ? '☐ I agree' : draft.type === 'date' ? 'Day, month, year' : draft.type === 'time' ? 'Hour : minute' : draft.type === 'rating' ? '☆ ☆ ☆ ☆ ☆' : draft.placeholder || 'Short answer text';
   return <p className={`mt-4 border-b border-dotted border-slate-300 pb-1 text-sm text-slate-400 ${draft.type === 'textarea' ? 'w-4/5' : 'w-1/2'}`}>{text}</p>;
 };
 
@@ -252,7 +256,8 @@ const FieldCard: React.FC<{
         </>
       ) : (
         <button type="button" onClick={onActivate} className="block w-full text-left">
-          <span className="block text-[15px] font-semibold text-slate-900">{draft.label || 'Untitled question'}{draft.required && <span className="text-red-600"> *</span>}</span>
+          <span className="gf-type">{React.createElement(TYPES.find((type) => type.value === draft.type)?.Icon || Type, { className: 'h-3 w-3' })}{TYPES.find((type) => type.value === draft.type)?.label}</span>
+          <span className="block text-[15px] font-semibold text-slate-900"><span className="mr-1.5 text-[#4f46e5]">{index + 1}.</span>{draft.label || 'Untitled question'}{draft.required && <span className="text-red-600"> *</span>}</span>
           {draft.help && <span className="block text-xs text-slate-500">{draft.help}</span>}
           <AnswerLine draft={draft} />
           {autosave.state === 'error' && <SaveState state="error" error={autosave.error} />}
@@ -300,13 +305,14 @@ const NewField: React.FC<{
 };
 
 /** The form as visitors see it. Answers typed here are only for trying it out. */
-const FormPreview: React.FC<{ title: string; description: string; fields: any[] }> = ({ title, description, fields }) => {
+const FormPreview: React.FC<{ title: string; description: string; theme: string; fields: any[] }> = ({ title, description, theme, fields }) => {
   const [answers, setAnswers] = useState<Record<string, any>>({});
   const set = (name: string, value: any) => setAnswers((old) => ({ ...old, [name]: value }));
   const sections = [...new Set(fields.map((field) => field.section || 'Details'))] as string[];
   return (
-    <div className="gform space-y-3">
+    <div className="gform space-y-3" style={themeStyle(theme)}>
       <div className="gform-title">
+        <span className="gform-mark">RisyLab form</span>
         <h2 className="text-2xl font-bold text-slate-900">{title || 'Untitled form'}</h2>
         {description && <p className="mt-2 whitespace-pre-line text-sm text-slate-600">{description}</p>}
       </div>
@@ -314,7 +320,7 @@ const FormPreview: React.FC<{ title: string; description: string; fields: any[] 
         <React.Fragment key={section}>
           {sections.length > 1 && <h3 className="gform-section">{section}</h3>}
           {fields.filter((field) => (field.section || 'Details') === section && isShown(field, answers)).map((field) => (
-            <div key={field.id} className="gform-q">
+            <div key={field.id} className={`gform-q ${isFilled(answers[field.name]) ? 'gform-done' : ''}`}>
               <DynamicField field={field} value={answers[field.name] ?? ''} set={set} />
             </div>
           ))}
@@ -329,15 +335,23 @@ const FormPreview: React.FC<{ title: string; description: string; fields: any[] 
 const TitleCard: React.FC<{ form: any }> = ({ form }) => {
   const [title, setTitle] = useState<string>(form.title || '');
   const [description, setDescription] = useState<string>(form.description || '');
-  const autosave = useAutosave([title, description], () => (
+  const [theme, setTheme] = useState<string>(form.theme || '');
+  const autosave = useAutosave([title, description, theme], () => (
     title.trim()
-      ? adminApi(`/forms/${form.id}`, { method: 'PATCH', body: JSON.stringify({ title, description }) })
+      ? adminApi(`/forms/${form.id}`, { method: 'PATCH', body: JSON.stringify({ title, description, theme }) })
       : Promise.reject(new Error('the form needs a title'))
   ));
   return (
-    <div className="gf-card gf-title">
+    <div className="gf-card gf-title" style={themeStyle(theme)}>
       <input value={title} onChange={(event) => setTitle(event.target.value)} aria-label="Form title" placeholder="Form title" className="gf-line w-full !text-2xl !font-bold" />
       <textarea value={description} onChange={(event) => setDescription(event.target.value)} aria-label="Form description" placeholder="Form description" rows={2} className="gf-line mt-2 w-full resize-y" />
+      <div className="my-2 flex flex-wrap items-center gap-2" role="group" aria-label="Form colour">
+        <span className="text-xs font-semibold text-slate-500">Colour</span>
+        {FORM_THEMES.map((item) => (
+          <button key={item.key} type="button" title={item.label} aria-label={item.label} aria-pressed={theme === item.key} onClick={() => setTheme(item.key)}
+            className="gf-swatch" style={{ background: `linear-gradient(135deg, ${item.main} 50%, ${item.accent} 50%)` }} />
+        ))}
+      </div>
       <SaveState state={autosave.state} error={autosave.error} />
     </div>
   );
@@ -354,6 +368,31 @@ export const FormFields: React.FC<{ formId: string; fallbackTitle?: string }> = 
   const form = data?.form;
   const fields = data?.data || [];
   const sections = [...new Set(fields.map((field: any) => field.section || 'Details'))] as string[];
+  const link = form ? `${window.location.origin}/forms/${form.slug}` : '';
+  const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const run = async (task: () => Promise<unknown>) => {
+    setBusy(true);
+    setNotice('');
+    try { await task(); } catch (problem: any) { setNotice(problem.message); } finally { setBusy(false); }
+  };
+  const publish = () => run(async () => {
+    await adminApi(`/forms/${formId}`, { method: 'PATCH', body: JSON.stringify({ publish: !form.publish }) });
+    reload();
+  });
+  const copyLink = () => run(async () => {
+    await navigator.clipboard.writeText(link);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  });
+  const copyForm = () => run(async () => {
+    // Read again so edits saved since the page opened are included.
+    const latest = await adminApi<{ data: any[]; form: any }>(`/forms/${formId}/fields`);
+    await createForm(
+      { title: `${latest.form.title} (copy)`, description: latest.form.description, theme: latest.form.theme },
+      latest.data.map(({ label, type, section, placeholder, help, required, options }) => ({ label, type, section, placeholder, help, required: !!required, options })),
+    );
+  });
   const activeSection = fields.find((field: any) => field.id === activeId)?.section || sections[sections.length - 1] || 'Details';
 
   const move = async (from: number, to: number) => {
@@ -393,6 +432,12 @@ export const FormFields: React.FC<{ formId: string; fallbackTitle?: string }> = 
 
         {data && (
           <>
+            <div className={`gf-publish ${form.publish ? 'gf-live' : ''}`}>
+              <span className="mr-auto text-sm font-semibold">{form.publish ? 'Published: people can answer it now' : 'Not published yet: only you can see it'}</span>
+              <button type="button" onClick={copyLink} className="gf-btn"><Link2 className="h-4 w-4" /> {copied ? 'Copied' : 'Copy link'}</button>
+              <button type="button" onClick={copyForm} disabled={busy} className="gf-btn"><Copy className="h-4 w-4" /> Make a copy</button>
+              <button type="button" onClick={publish} disabled={busy} className="gf-btn gf-btn-main">{form.publish ? 'Close form' : 'Publish'}</button>
+            </div>
             <div className="mb-4 flex justify-center">
               <div className="segmented" role="group" aria-label="Form view">
                 <button type="button" aria-pressed={tab === 'questions'} onClick={() => setTab('questions')}>Questions</button>
@@ -419,13 +464,10 @@ export const FormFields: React.FC<{ formId: string; fallbackTitle?: string }> = 
                   <button type="button" onClick={() => setAdding(true)} className="gf-add"><PlusCircle className="h-5 w-5" /> Add question</button>
                 </div>
               )}
-              <p className="pt-2 text-center text-xs text-slate-500">
-                {form.publish ? <Tag tone="green">Accepting responses</Tag> : <Tag tone="amber">Closed</Tag>}
-                <span className="ml-2">{fields.length} question{fields.length === 1 ? '' : 's'}</span>
-              </p>
+              <p className="pt-2 text-center text-xs text-slate-500">{fields.length} question{fields.length === 1 ? '' : 's'}</p>
             </div>
 
-            {tab === 'preview' && <FormPreview title={form.title || fallbackTitle || ''} description={form.description || ''} fields={fields} />}
+            {tab === 'preview' && <FormPreview title={form.title || fallbackTitle || ''} description={form.description || ''} theme={form.theme} fields={fields} />}
           </>
         )}
       </div>

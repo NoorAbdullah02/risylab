@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Camera, ChevronDown, ImagePlus, Loader2, Trash2 } from 'lucide-react';
+import { Camera, ChevronDown, ImagePlus, Loader2, Star, Trash2 } from 'lucide-react';
 
 async function shrinkImage(file: File): Promise<string> {
   const bitmap = await createImageBitmap(file);
@@ -72,6 +72,9 @@ export const isShown = (field: any, answers: Record<string, any>) =>
   !field.conditional?.field
   || String(answers[field.conditional.field] ?? '').toLowerCase() === String(field.conditional.equals ?? '').toLowerCase();
 
+export const isFilled = (value: unknown) =>
+  Array.isArray(value) ? value.length > 0 : value === true || (typeof value === 'string' && value.trim() !== '');
+
 /** One field of an admin-built form. Shared by the join page and every custom form. */
 export const DynamicField: React.FC<{ field: any; value: any; set: (name: string, value: any) => void }> = ({ field, value, set }) => {
   const base = 'field';
@@ -83,13 +86,24 @@ export const DynamicField: React.FC<{ field: any; value: any; set: (name: string
           {field.label} {field.required ? <span className="text-brand">*</span> : null}
         </label>
       )}
-      {['text', 'email', 'phone', 'number', 'date'].includes(field.type) && (
+      {['text', 'email', 'phone', 'number', 'date', 'time'].includes(field.type) && (
         <input id={`field-${field.name}`} type={field.type === 'phone' ? 'tel' : field.type} required={field.required}
           placeholder={field.placeholder} value={value} onChange={(event) => set(field.name, event.target.value)} className={base} />
       )}
       {field.type === 'textarea' && (
         <textarea id={`field-${field.name}`} required={field.required} rows={4} placeholder={field.placeholder}
           value={value} onChange={(event) => set(field.name, event.target.value)} className={base} />
+      )}
+      {field.type === 'rating' && (
+        <div className="flex gap-1" role="radiogroup" aria-label={field.label}>
+          {[1, 2, 3, 4, 5].map((score) => (
+            <label key={score} className="cursor-pointer rounded-lg p-1.5 transition hover:scale-110 has-[:focus-visible]:outline-2">
+              <input type="radio" name={field.name} required={field.required} checked={Number(value) === score}
+                onChange={() => set(field.name, String(score))} className="sr-only" aria-label={`${score} of 5`} />
+              <Star className={`h-8 w-8 ${Number(value) >= score ? 'fill-amber-400 text-amber-500' : 'text-slate-300'}`} />
+            </label>
+          ))}
+        </div>
       )}
       {field.type === 'select' && (
         <div className="relative">

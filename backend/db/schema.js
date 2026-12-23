@@ -277,6 +277,7 @@ export const forms = pgTable('forms', {
   onePerEmail: bool('one_per_email', 1),
   requireLogin: bool('require_login'),
   publish: bool('publish'),
+  theme: text('theme').notNull().default(''),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
