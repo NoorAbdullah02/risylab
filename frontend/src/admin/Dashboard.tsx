@@ -31,6 +31,7 @@ export const Dashboard: React.FC = () => {
   const attention = [
     { n: counts.applications, label: 'applications to review', to: '/admin/applications' },
     { n: counts.pendingPayments, label: 'payments to verify', to: '/admin/registrations' },
+    { n: counts.formPayments, label: 'form payments to verify', to: '/admin/applications' },
     { n: counts.messages, label: 'new messages', to: '/admin/contacts' },
     { n: data?.mail?.failed, label: 'failed emails', to: '/admin/outbox' },
   ].filter((item) => item.n > 0);

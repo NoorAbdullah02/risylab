@@ -72,6 +72,10 @@ async function main() {
     const found = (await send(`/api/admin/submissions?formId=${made.data.id}`, 'GET', null, 200)).data.find((row) => row.code === done.code);
     if (found?.paymentStatus !== 'pending' || found.amount !== 50) throw new Error('payment was not recorded');
     await send(`/api/admin/submissions/${found.id}/payment`, 'PATCH', { paymentStatus: 'paid' }, 200);
+    // Approving an answer to an ordinary form must not turn the person into a member.
+    await send(`/api/admin/submissions/${found.id}`, 'PATCH', { status: 'approved' }, 200);
+    const after = (await send(`/api/admin/submissions/${found.id}`, 'GET', null, 200)).data;
+    if (after.memberId) throw new Error('an ordinary form created a member');
     console.log('OK own form');
   } finally {
     await send('/api/admin/settings', 'PUT', { payment_bkash: oldNumber }, 200);

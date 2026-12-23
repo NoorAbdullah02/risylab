@@ -999,7 +999,8 @@ router.get('/forms/:slug', wrap(async (req, res) => {
   });
 }));
 
-router.post('/forms/:slug/submit', rateLimit({ windowMs: 60 * 60_000, max: 6, message: 'Too many submissions. Try again later.' }), wrap(async (req, res) => {
+// Many students share one campus address, so the limit is per network, not per person.
+router.post('/forms/:slug/submit', rateLimit({ windowMs: 60 * 60_000, max: 40, message: 'Too many submissions. Try again later.' }), wrap(async (req, res) => {
   // Hidden field: real people leave it empty.
   if (req.body._website) return res.json({ ok: true, message: 'Thank you.' });
 

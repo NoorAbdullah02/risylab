@@ -406,6 +406,9 @@ router.get('/dashboard', wrap(async (req, res) => {
       pendingPayments: can(req.user, 'webinars.registrations')
         ? await n(webinarRegistrations, sql`${webinarRegistrations.paymentStatus} = 'pending' AND ${webinarRegistrations.status} != 'cancelled'`)
         : 0,
+      formPayments: can(req.user, 'applications.read')
+        ? await n(formSubmissions, sql`${formSubmissions.paymentStatus} = 'pending' AND ${formSubmissions.status} != 'rejected'`)
+        : 0,
     },
     nextWebinar: nextWebinar ? { title: nextWebinar.title, startsAt: nextWebinar.startsAt, slug: nextWebinar.slug } : null,
     recentAudit: can(req.user, 'audit.read') ? recentAudit : [],
@@ -578,7 +581,11 @@ router.get('/submissions', requirePermission('applications.read'), wrap(async (r
   const rows = (await db.select().from(formSubmissions).where(clause)
     .orderBy(desc(formSubmissions.createdAt)).limit(limit).offset(offset));
   const total = (await db.select({ n: count() }).from(formSubmissions).where(clause))[0].n;
-  res.json({ data: rows.map(jsonFields), pagination: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) } });
+  const owners = Object.fromEntries((await db.select({ id: forms.id, title: forms.title, category: forms.category }).from(forms)).map((form) => [form.id, form]));
+  res.json({
+    data: rows.map((row) => ({ ...jsonFields(row), formTitle: owners[row.formId]?.title || '', formCategory: owners[row.formId]?.category || '' })),
+    pagination: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) },
+  });
 }));
 
 router.get('/submissions/:recordId', requirePermission('applications.read'), wrap(async (req, res) => {
@@ -586,7 +593,7 @@ router.get('/submissions/:recordId', requirePermission('applications.read'), wra
   if (!row) throw notFound('Application not found.');
   const form = (await db.select().from(forms).where(eq(forms.id, row.formId)))[0];
   const fields = (await db.select().from(formFields).where(eq(formFields.formId, row.formId)).orderBy(asc(formFields.sortOrder)));
-  res.json({ data: { ...jsonFields(row), formTitle: form?.title || '', fields } });
+  res.json({ data: { ...jsonFields(row), formTitle: form?.title || '', formCategory: form?.category || '', fields } });
 }));
 
 router.patch('/submissions/:recordId/payment', requirePermission('applications.review'), wrap(async (req, res) => {
@@ -617,8 +624,11 @@ router.patch('/submissions/:recordId', requirePermission('applications.review'),
     status, reviewNote: note, reviewedBy: req.user.id, reviewedAt: now(), updatedAt: now(),
   }).where(eq(formSubmissions.id, row.id));
 
-  if (status === 'approved' && !row.memberId) {
-    // Approval is the only path from an application to a member record.
+  const owner = (await db.select({ title: forms.title, category: forms.category }).from(forms).where(eq(forms.id, row.formId)))[0];
+  const membership = owner?.category === 'membership';
+
+  if (membership && status === 'approved' && !row.memberId) {
+    // Approving a membership application is the only path to a member record.
     let answers = {};
     try { answers = JSON.parse(row.data || '{}') || {}; } catch { answers = {}; }
     const pick = (...keys) => {
@@ -653,11 +663,12 @@ router.patch('/submissions/:recordId', requirePermission('applications.review'),
   }
 
   if (row.applicantEmail) {
+    const what = membership ? 'application' : `response to "${owner?.title || 'our form'}"`;
     const messages = {
-      under_review: 'Your application is under review.',
+      under_review: `Your ${what} is under review.`,
       shortlisted: 'You are shortlisted. The team will contact you about the next step.',
-      approved: 'Your application is approved. Welcome to RisyLab.',
-      rejected: 'Your application was not accepted this time.',
+      approved: membership ? 'Your application is approved. Welcome to RisyLab.' : `Your ${what} is approved.`,
+      rejected: `Your ${what} was not accepted this time.`,
     };
     if (messages[status]) {
       await sendMail({

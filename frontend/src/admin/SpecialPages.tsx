@@ -59,7 +59,7 @@ export const Applications: React.FC<{ me: Me }> = ({ me }) => {
 
   return (
     <>
-      <PageTitle title={formIdFilter ? `Responses: ${formMeta.data?.title || 'form'}` : 'Applications'}
+      <PageTitle title={formIdFilter ? `Responses: ${formMeta.data?.data?.title || 'form'}` : 'Applications'}
         subtitle={formIdFilter ? 'Submitted answers for this form.' : 'A person becomes a member only after you approve the application. Approval creates the member record.'}
         actions={formIdFilter ? <Link to="/admin/forms" className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:border-brand/50 hover:text-brand">Back to forms</Link> : undefined} />
       {notice && <div className="mb-3"><Notice tone={notice.startsWith('Could not') ? 'error' : 'success'}>{notice}</Notice></div>}
@@ -85,13 +85,14 @@ export const Applications: React.FC<{ me: Me }> = ({ me }) => {
                 {list.data.data.map((row) => (
                   <tr key={row.id} className="hover:bg-slate-50">
                     <td className="px-3 py-2.5"><span className="code-chip">{row.code}</span></td>
-                    <td className="px-3 py-2.5"><Person name={row.applicantName} /><span className="block pl-[2.625rem] text-xs text-slate-500">{row.applicantEmail}</span></td>
+                    <td className="px-3 py-2.5"><Person name={row.applicantName} /><span className="block pl-[2.625rem] text-xs text-slate-500">{row.applicantEmail}</span>
+                      {!formIdFilter && <span className="block pl-[2.625rem] text-xs font-semibold text-slate-600">{row.formTitle}</span>}</td>
                     <td className="px-3 py-2.5"><Tag tone={statusTone(row.status) as any}>{row.status.replaceAll('_', ' ')}</Tag>
                       {row.amount > 0 && <span className="mt-1 block"><Tag tone={payTone(row.paymentStatus)}>৳{row.amount} {row.paymentStatus === 'pending' ? 'to check' : row.paymentStatus}</Tag></span>}</td>
                     <td className="px-3 py-2.5 text-xs text-slate-500">{formatDateTime(row.createdAt)}</td>
                     <td className="px-3 py-2.5 text-right">
                       <div className="flex justify-end gap-1.5">
-                        {can(me, 'applications.review') && !row.memberId && ['pending', 'under_review', 'shortlisted'].includes(row.status) && (
+                        {can(me, 'applications.review') && row.formCategory === 'membership' && !row.memberId && ['pending', 'under_review', 'shortlisted'].includes(row.status) && (
                           <Btn tone="primary" busy={busyId === row.id} onClick={() => approve(row)}>Approve</Btn>
                         )}
                         <Btn tone="ghost" onClick={() => setOpenId(row.id)}>Open</Btn>
@@ -196,7 +197,7 @@ const ApplicationModal: React.FC<{ application: any; canReview: boolean; onClose
             <select value={status} onChange={(event) => setStatus(event.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2.5 text-sm">
               {['pending', 'under_review', 'shortlisted', 'approved', 'rejected'].map((value) => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}
             </select>
-            <p className="mt-1 text-[11px] text-slate-500">Approval creates a member record with an ID and a card.</p>
+            {application.formCategory === 'membership' && <p className="mt-1 text-[11px] text-slate-500">Approval creates a member record with an ID and a card.</p>}
           </div>
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-600">Internal note</label>

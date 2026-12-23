@@ -32,8 +32,12 @@ const TEMPLATES = [
 /** Creates a closed form with its questions, then opens the builder. */
 export async function createForm(form: { title: string; description?: string; theme?: string }, questions: any[]) {
   const made = await adminApi<{ data: { id: string } }>('/forms', { method: 'POST', body: JSON.stringify({ ...form, publish: false }) });
-  for (const question of questions) {
-    await adminApi(`/forms/${made.data.id}/fields`, { method: 'POST', body: JSON.stringify({ section: 'Details', ...question }) });
+  // The server names each new question from its label, so "show only if" rules are pointed at the new names.
+  const renamed: Record<string, string> = {};
+  for (const { name: oldName, conditional, ...question } of questions) {
+    const rule = conditional?.field ? { field: renamed[conditional.field] || conditional.field, equals: conditional.equals } : {};
+    const added = await adminApi<{ data: { name?: string } }>(`/forms/${made.data.id}/fields`, { method: 'POST', body: JSON.stringify({ section: 'Details', ...question, conditional: rule }) });
+    if (oldName && added.data?.name) renamed[oldName] = added.data.name;
   }
   navigate(`/admin/forms/${made.data.id}/fields`);
 }

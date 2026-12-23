@@ -416,7 +416,7 @@ export const FormFields: React.FC<{ formId: string; fallbackTitle?: string }> = 
     const latest = await adminApi<{ data: any[]; form: any }>(`/forms/${formId}/fields`);
     await createForm(
       { title: `${latest.form.title} (copy)`, description: latest.form.description, theme: latest.form.theme },
-      latest.data.map(({ label, type, section, placeholder, help, required, options }) => ({ label, type, section, placeholder, help, required: !!required, options })),
+      latest.data.map(({ name, label, type, section, placeholder, help, required, options, conditional }) => ({ name, label, type, section, placeholder, help, required: !!required, options, conditional })),
     );
   });
   const activeSection = fields.find((field: any) => field.id === activeId)?.section || sections[sections.length - 1] || 'Details';
@@ -462,7 +462,7 @@ export const FormFields: React.FC<{ formId: string; fallbackTitle?: string }> = 
               <span className="mr-auto text-sm font-semibold">{form.publish ? 'Published: people can answer it now' : 'Not published yet: only you can see it'}</span>
               <button type="button" onClick={copyLink} className="gf-btn"><Link2 className="h-4 w-4" /> {copied ? 'Copied' : 'Copy link'}</button>
               <button type="button" onClick={copyForm} disabled={busy} className="gf-btn"><Copy className="h-4 w-4" /> Make a copy</button>
-              <button type="button" onClick={publish} disabled={busy} className="gf-btn gf-btn-main">{form.publish ? 'Close form' : 'Publish'}</button>
+              <button type="button" onClick={publish} disabled={busy || (!form.publish && !fields.length)} title={fields.length ? undefined : 'Add a question first'} className="gf-btn gf-btn-main">{form.publish ? 'Close form' : 'Publish'}</button>
             </div>
             <div className="mb-4 flex justify-center">
               <div className="segmented" role="group" aria-label="Form view">
