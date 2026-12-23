@@ -16,12 +16,13 @@ export const MethodJourney: React.FC = () => {
 
   return (
     <section className="obsidian relative overflow-hidden py-16 text-white sm:py-24">
+      <span data-drift className="hero-echo !z-0" aria-hidden="true">Method</span>
       <Container className="relative">
         <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#e2bd74]">The method</p>
         <h2 className="mt-3 max-w-xl text-3xl leading-[1.1] text-white sm:text-5xl">From a question to a <span className="gold-text italic">published answer</span></h2>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <ol className="relative space-y-3">
+          <ol data-rise className="relative space-y-3">
             {STEPS.map((item, index) => {
               const on = index === active;
               return (

@@ -357,6 +357,7 @@ export const PageHero: React.FC<{ eyebrow?: string; title: string; subtitle?: st
       <MoleculeField rgb={violet ? '167,139,250' : '226,189,116'} className="-z-10 [mask-image:linear-gradient(to_right,transparent_35%,#000_90%)]" />
       <span className="pointer-events-none absolute -bottom-24 -right-16 -z-10 h-72 w-72 rounded-full border border-[#e2bd74]/20" aria-hidden="true" />
       <span className="pointer-events-none absolute -bottom-36 -right-28 -z-10 h-[26rem] w-[26rem] rounded-full border border-[#e2bd74]/10" aria-hidden="true" />
+      {eyebrow && <span className="hero-echo" aria-hidden="true">{eyebrow}</span>}
       <Container className="relative">
         {eyebrow && (
           <p className={`mb-4 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.3em] ${violet ? 'text-violet-300' : 'text-[#e2bd74]'}`}>
@@ -437,14 +438,16 @@ export const ErrorBox: React.FC<{ message: string }> = ({ message }) => (
 );
 
 export const Empty: React.FC<{ title: string; hint?: string; children?: React.ReactNode }> = ({ title, hint, children }) => (
-  <div className="relative overflow-hidden rounded-2xl border border-dashed border-slate-200 bg-[#f9f5ec] px-6 py-12 text-center dark:border-slate-800 dark:bg-slate-900/40">
-    <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-brand/10 blur-2xl" aria-hidden="true" />
-    <span className="relative mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700" aria-hidden="true">
-      <Search className="h-5 w-5 text-slate-400 dark:text-slate-500" />
-    </span>
-    <p className="relative mt-4 text-base font-semibold text-slate-700 dark:text-slate-200">{title}</p>
+  <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-[#f9f5ec] px-6 py-14 text-center dark:border-slate-800 dark:bg-slate-900/40">
+    <span className="empty-rings" aria-hidden="true"><Search className="h-5 w-5" /></span>
+    <p className="relative mt-7 text-base font-semibold text-slate-800 dark:text-slate-100">{title}</p>
     {hint && <p className="relative mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400">{hint}</p>}
     {children && <div className="relative mt-5">{children}</div>}
+    <div className="relative mt-6 flex flex-wrap justify-center gap-2 text-xs font-semibold">
+      {[['Webinars', '/webinars'], ['Projects', '/projects'], ['Contact us', '/contact']].map(([label, to]) => (
+        <Link key={to} to={to} className="rounded-full border border-[#e2bd74]/50 bg-white px-4 py-2.5 text-slate-700 transition hover:-translate-y-0.5 hover:border-[#c9973f] hover:text-[#8a601c] dark:bg-slate-900 dark:text-slate-200">{label}</Link>
+      ))}
+    </div>
   </div>
 );
 

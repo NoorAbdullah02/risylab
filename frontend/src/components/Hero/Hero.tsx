@@ -4,6 +4,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { Container, Countdown, CountUp, Kinetic, Aurora, useSpotlight, useTilt } from '../ui';
 import SocialIcons from './SocialIcons';
 import MoleculeField from '../MoleculeField';
+import HeroScene from '../HeroScene';
 import { Link } from '../../router';
 import { formatDateTime } from '../../lib/format';
 import heroImg from '../../../assets/img/Home--Banner-2.webp';
@@ -151,6 +152,8 @@ export const Hero: React.FC<HeroProps> = ({ onOpenVolunteerModal, nextWebinar, s
       <div className="pointer-events-none absolute -right-10 bottom-10 z-10 h-56 w-56 rounded-full bg-amber-400/20 blur-3xl" />
 
       <MoleculeField rgb="186,215,255" className="z-10 [mask-image:linear-gradient(to_right,transparent_20%,#000_75%)]" />
+
+      <HeroScene className="absolute -right-10 top-10 z-10 hidden h-[520px] w-[520px] opacity-80 lg:block" />
 
       <motion.div
         className="relative z-20 w-full"

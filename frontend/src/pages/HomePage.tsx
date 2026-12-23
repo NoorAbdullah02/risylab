@@ -12,6 +12,7 @@ import { Container, Section, Badge, Empty, Loading, Countdown, Reveal, SectionHe
 import { Link, navigate } from '../router';
 import { useApi, ListResponse } from '../lib/api';
 import { formatDateTime } from '../lib/format';
+import { useScrollFx } from '../lib/useScrollFx';
 
 const goJoin = () => navigate('/join');
 
@@ -78,6 +79,7 @@ const dayOf = (iso: string) => {
 };
 
 export const HomePage: React.FC = () => {
+  const motionRoot = useScrollFx<HTMLDivElement>();
   const webinars = useApi<ListResponse<any>>('/webinars?upcoming=1');
   const publications = useApi<{ data: any[] }>('/publications');
   const members = useApi<ListResponse<any>>('/members?limit=1');
@@ -96,7 +98,7 @@ export const HomePage: React.FC = () => {
   ];
 
   return (
-    <>
+    <div ref={motionRoot} className="overflow-x-clip">
       <Hero
         onOpenVolunteerModal={goJoin}
         nextWebinar={upcoming[0] ?? null}
@@ -137,7 +139,7 @@ export const HomePage: React.FC = () => {
             <Empty title="No published webinars yet" hint="The next session of the weekly series will be announced here." />
           )}
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div data-rise className="grid gap-4 md:grid-cols-2">
             {upcoming.map((webinar) => {
               const { day, month } = dayOf(webinar.startsAt);
               return (
@@ -189,7 +191,7 @@ export const HomePage: React.FC = () => {
               <p className="relative mt-3.5 max-w-md text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
                 Every number below comes from work our members did: papers, projects and people.
               </p>
-              <div className="relative mt-7 grid gap-3 sm:grid-cols-3">
+              <div data-rise className="relative mt-7 grid gap-3 sm:grid-cols-3">
                 {stats.map(({ icon: Icon, value, label, to }, index) => (
                   <StatTile key={label} to={to} icon={Icon} value={value} label={label} index={index} />
                 ))}
@@ -234,7 +236,7 @@ export const HomePage: React.FC = () => {
           </div>
         </Container>
       </Section>
-    </>
+    </div>
   );
 };
 
