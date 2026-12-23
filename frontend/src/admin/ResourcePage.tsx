@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, ExternalLink, ListChecks, Pencil, Plus, Search, Trash2, Upload } from 'lucide-react';
 import { adminApi, useAdminApi } from './api';
 import { Field, Resource, statusTone } from './resources';
-import { Btn, EmptyRow, Loading, Modal, Notice, PageTitle, Panel, Tag } from './ui';
+import { Btn, EmptyRow, Loading, Modal, Notice, PageTitle, Panel, Tag, Person } from './ui';
 import { formatDateTime } from '../lib/format';
 
 const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm transition hover:border-slate-300 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 focus:ring-4 focus:ring-brand/10';
@@ -230,6 +230,9 @@ export const ResourcePage: React.FC<{ resource: Resource }> = ({ resource }) => 
     return () => clearTimeout(timer);
   }, [query]);
 
+  // A member's position sits under their name, which keeps the wide table on one screen.
+  const columns = resource.key === 'members' ? resource.columns.filter((column) => column.key !== 'position') : resource.columns;
+
   const params = new URLSearchParams({ page: String(page), limit: '20' });
   if (search) params.set('q', search);
   for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value);
@@ -335,17 +338,19 @@ export const ResourcePage: React.FC<{ resource: Resource }> = ({ resource }) => 
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50/90 text-[11px] uppercase tracking-wide text-slate-500">
                 <tr>
-                  {resource.columns.map((column) => <th key={column.key} className="whitespace-nowrap px-3 py-3 font-semibold">{column.label}</th>)}
+                  {columns.map((column) => <th key={column.key} className="whitespace-nowrap px-3 py-3 font-semibold">{column.label}</th>)}
                   <th className="sticky right-0 bg-[#111d3a] px-3 py-3 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {data.data.map((row) => (
                   <tr key={row.id} className="transition hover:bg-brand-soft/50">
-                    {resource.columns.map((column) => (
+                    {columns.map((column) => (
                       <td key={column.key} className="max-w-[320px] truncate px-3 py-3 text-slate-700">
                         {['status', 'publish', 'published', 'type'].includes(column.key)
                           ? <Tag tone={statusTone(row[column.key]) as any}>{displayValue(row, column.key)}</Tag>
+                          : column.key === resource.titleKey && ['members', 'speakers', 'teams'].includes(resource.key)
+                            ? <><Person name={displayValue(row, column.key)} photo={row.photoUrl} />{resource.key === 'members' && row.position && <span className="block truncate pl-[2.625rem] text-xs text-slate-500">{row.position}</span>}</>
                           : column.key.endsWith('At') || column.key.endsWith('On')
                             ? formatDateTime(row[column.key]) || '—'
                             : displayValue(row, column.key)}
@@ -371,7 +376,7 @@ export const ResourcePage: React.FC<{ resource: Resource }> = ({ resource }) => 
                     </td>
                   </tr>
                 ))}
-                {data.data.length === 0 && <tr><td colSpan={resource.columns.length + 1}><EmptyRow text={`No ${resource.label.toLowerCase()} found.`} /></td></tr>}
+                {data.data.length === 0 && <tr><td colSpan={columns.length + 1}><EmptyRow text={`No ${resource.label.toLowerCase()} found.`} /></td></tr>}
               </tbody>
             </table>
           </div>

@@ -1,6 +1,19 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { Loader2, X } from 'lucide-react';
+import { Inbox, Loader2, X } from 'lucide-react';
+
+/* A small coloured monogram so people are easy to tell apart in a long list. */
+export const Person: React.FC<{ name?: string; photo?: string }> = ({ name, photo }) => {
+  const text = String(name || '—');
+  const letters = text.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('');
+  const hue = [...text].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 4;
+  return (
+    <span className="inline-flex min-w-0 items-center gap-2.5 font-semibold text-slate-900">
+      {photo ? <img src={photo} alt="" loading="lazy" className="monogram object-cover" /> : <span className={`monogram monogram-${hue}`} aria-hidden="true">{letters}</span>}
+      <span className="truncate">{text}</span>
+    </span>
+  );
+};
 
 export const PageTitle: React.FC<{ title: string; subtitle?: string; actions?: React.ReactNode }> = ({ title, subtitle, actions }) => (
   <div className="dark obsidian relative mb-6 flex flex-wrap items-end justify-between gap-3 overflow-hidden rounded-3xl px-5 py-6 sm:px-7">
@@ -35,14 +48,15 @@ export const Btn: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> & { ton
   );
 };
 
-export const Tag: React.FC<{ tone?: 'green' | 'amber' | 'red' | 'gray'; children: React.ReactNode }> = ({ tone = 'gray', children }) => {
+export const Tag: React.FC<{ tone?: 'green' | 'amber' | 'red' | 'blue' | 'gray'; children: React.ReactNode }> = ({ tone = 'gray', children }) => {
   const tones = {
     green: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     amber: 'bg-amber-50 text-amber-700 border-amber-200',
     red: 'bg-red-50 text-red-700 border-red-200',
+    blue: 'bg-[#eef2fb] text-[#1b2d52] border-[#c5d0e8]',
     gray: 'bg-slate-100 text-slate-600 border-slate-200',
   };
-  const dots = { green: 'bg-emerald-500', amber: 'bg-amber-500', red: 'bg-red-500', gray: 'bg-slate-400' };
+  const dots = { green: 'bg-emerald-500', amber: 'bg-amber-500', red: 'bg-red-500', blue: 'bg-[#3b5ba8]', gray: 'bg-slate-400' };
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${tones[tone]}`}>
       <span className={`h-1.5 w-1.5 rounded-full ${dots[tone]}`} />{children}
@@ -77,5 +91,8 @@ export const Loading: React.FC = () => (
 );
 
 export const EmptyRow: React.FC<{ text: string }> = ({ text }) => (
-  <div className="px-4 py-12 text-center text-sm text-slate-500">{text}</div>
+  <div className="flex flex-col items-center gap-3 px-4 py-12 text-center text-sm text-slate-500">
+    <span className="empty-orbit"><Inbox className="h-5 w-5" /></span>
+    {text}
+  </div>
 );

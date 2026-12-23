@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Download, ExternalLink, FileBadge, Plus, RefreshCw, XCircle } from 'lucide-react';
 import { adminApi, can, Me, useAdminApi } from './api';
-import { Btn, EmptyRow, Loading, Modal, Notice, PageTitle, Panel, Tag } from './ui';
+import { Btn, EmptyRow, Loading, Modal, Notice, PageTitle, Panel, Tag, Person } from './ui';
 import { Link } from '../router';
 import { formatDateTime, formatDate } from '../lib/format';
 import { statusTone } from './resources';
@@ -61,13 +61,12 @@ export const Applications: React.FC<{ me: Me }> = ({ me }) => {
         subtitle={formIdFilter ? 'Submitted answers for this form.' : 'A person becomes a member only after you approve the application. Approval creates the member record.'}
         actions={formIdFilter ? <Link to="/admin/forms" className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:border-brand/50 hover:text-brand">Back to forms</Link> : undefined} />
       {notice && <div className="mb-3"><Notice tone={notice.startsWith('Could not') ? 'error' : 'success'}>{notice}</Notice></div>}
-      <div className="mb-3 flex flex-wrap gap-1.5">
-        {!formIdFilter && ['pending', 'under_review', 'shortlisted', 'approved', 'rejected', ''].map((value) => (
-          <button key={value || 'all'} type="button" onClick={() => setStatus(value)}
-            className={`rounded-full border px-3 py-2 text-xs font-semibold ${status === value ? 'border-brand bg-brand-strong text-white' : 'border-slate-300 bg-white text-slate-600'}`}>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        {!formIdFilter && <div className="segmented" role="group" aria-label="Filter by status">{['pending', 'under_review', 'shortlisted', 'approved', 'rejected', ''].map((value) => (
+          <button key={value || 'all'} type="button" onClick={() => setStatus(value)} aria-pressed={status === value}>
             {value ? value.replaceAll('_', ' ') : 'All'}
           </button>
-        ))}
+        ))}</div>}
         <Btn tone="ghost" onClick={list.reload}><RefreshCw className="h-3.5 w-3.5" /> Refresh</Btn>
       </div>
 
@@ -78,14 +77,13 @@ export const Applications: React.FC<{ me: Me }> = ({ me }) => {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-sm [&_td]:!px-2 [&_th]:!px-2">
               <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
-                <tr>{['Code', 'Applicant', 'Email', 'Status', 'Received'].map((head) => <th key={head} className="px-3 py-2.5 font-semibold">{head}</th>)}<th /></tr>
+                <tr>{['Code', 'Applicant', 'Status', 'Received'].map((head) => <th key={head} className="px-3 py-2.5 font-semibold">{head}</th>)}<th /></tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {list.data.data.map((row) => (
                   <tr key={row.id} className="hover:bg-slate-50">
-                    <td className="px-3 py-2.5 font-mono text-xs">{row.code}</td>
-                    <td className="px-3 py-2.5 font-medium">{row.applicantName || '—'}</td>
-                    <td className="px-3 py-2.5 text-slate-500">{row.applicantEmail}</td>
+                    <td className="px-3 py-2.5"><span className="code-chip">{row.code}</span></td>
+                    <td className="px-3 py-2.5"><Person name={row.applicantName} /><span className="block pl-[2.625rem] text-xs text-slate-500">{row.applicantEmail}</span></td>
                     <td className="px-3 py-2.5"><Tag tone={statusTone(row.status) as any}>{row.status.replaceAll('_', ' ')}</Tag></td>
                     <td className="px-3 py-2.5 text-xs text-slate-500">{formatDateTime(row.createdAt)}</td>
                     <td className="px-3 py-2.5 text-right">
@@ -98,7 +96,7 @@ export const Applications: React.FC<{ me: Me }> = ({ me }) => {
                     </td>
                   </tr>
                 ))}
-                {list.data.data.length === 0 && <tr><td colSpan={6}><EmptyRow text="No applications with this status." /></td></tr>}
+                {list.data.data.length === 0 && <tr><td colSpan={5}><EmptyRow text="No applications with this status." /></td></tr>}
               </tbody>
             </table>
           </div>
@@ -214,8 +212,8 @@ export const Certificates: React.FC<{ me: Me }> = ({ me }) => {
               <tbody className="divide-y divide-slate-100">
                 {data.data.map((row) => (
                   <tr key={row.id} className="hover:bg-slate-50">
-                    <td className="px-3 py-2.5 font-mono text-xs">{row.certNo}</td>
-                    <td className="px-3 py-2.5 font-medium">{row.recipientName}</td>
+                    <td className="px-3 py-2.5"><span className="code-chip">{row.certNo}</span></td>
+                    <td className="px-3 py-2.5"><Person name={row.recipientName} /></td>
                     <td className="max-w-[280px] truncate px-3 py-2.5 text-slate-600">{row.title}</td>
                     <td className="px-3 py-2.5 text-xs capitalize">{row.type}</td>
                     <td className="px-3 py-2.5 text-xs">{formatDate(row.issuedOn)}</td>
@@ -413,7 +411,7 @@ export const Registrations: React.FC = () => {
       </div>
       <div className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map((stat) => (
-          <Panel key={stat.label} className="p-3.5">
+          <Panel key={stat.label} className="stat-tile p-3.5">
             <p className="text-xl font-black leading-none tabular-nums text-slate-900">{stat.value}</p>
             <p className="mt-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">{stat.label}</p>
           </Panel>
@@ -424,8 +422,7 @@ export const Registrations: React.FC = () => {
           placeholder="Search name, email, session or transaction ID"
           className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm sm:max-w-xs" />
         {kind === 'webinar' && (['all', 'pending', 'paid', 'free'] as const).map((value) => (
-          <button key={value} type="button" onClick={() => setPayment(value)} aria-pressed={payment === value}
-            className={`rounded-full border px-3 py-2 text-xs font-semibold capitalize ${payment === value ? 'border-brand bg-brand/10 text-brand-strong' : 'border-slate-200 bg-white text-slate-600'}`}>{value}</button>
+          <button key={value} type="button" onClick={() => setPayment(value)} aria-pressed={payment === value} className="chip">{value}</button>
         ))}
       </div>
       <Panel>
@@ -476,7 +473,7 @@ export const Registrations: React.FC = () => {
               <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="px-3 py-2.5 font-semibold"><input type="checkbox" checked={rows.length > 0 && selected.size === rows.length} onChange={toggleAll} /></th>
-                  {['Session', 'Name', 'Email', 'Status', ...(kind === 'webinar' ? ['Payment'] : []), 'Registered', 'Mark'].map((head) => <th key={head} className="px-3 py-2.5 font-semibold">{head}</th>)}
+                  {['Session', 'Name', 'Status', ...(kind === 'webinar' ? ['Payment'] : []), 'Registered', 'Mark'].map((head) => <th key={head} className="px-3 py-2.5 font-semibold">{head}</th>)}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -484,8 +481,7 @@ export const Registrations: React.FC = () => {
                   <tr key={row.id} className="transition hover:bg-slate-50/70">
                     <td className="px-3 py-2.5"><input type="checkbox" checked={selected.has(row.id)} onChange={() => toggle(row.id)} /></td>
                     <td className="max-w-[240px] truncate px-3 py-2.5">{row.eventTitle}</td>
-                    <td className="whitespace-nowrap px-3 py-2.5 font-medium">{row.name}</td>
-                    <td className="px-3 py-2.5 text-slate-500">{row.email}</td>
+                    <td className="whitespace-nowrap px-3 py-2.5"><Person name={row.name} /><span className="block pl-[2.625rem] text-xs text-slate-500">{row.email}</span></td>
                     <td className="px-3 py-2.5"><Tag tone={statusTone(row.status) as any}>{row.status.replaceAll('_', ' ')}</Tag></td>
                     {kind === 'webinar' && (
                       <td className="px-3 py-2.5">
@@ -506,7 +502,7 @@ export const Registrations: React.FC = () => {
                     <td className="px-3 py-2.5"><Btn tone="ghost" onClick={() => update(row, row.status === 'attended' ? 'registered' : 'attended')}>{row.status === 'attended' ? 'Undo' : 'Attended'}</Btn></td>
                   </tr>
                 ))}
-                {rows.length === 0 && <tr><td colSpan={8}><EmptyRow text={all.length ? 'Nothing matches this filter.' : 'No registrations yet.'} /></td></tr>}
+                {rows.length === 0 && <tr><td colSpan={7}><EmptyRow text={all.length ? 'Nothing matches this filter.' : 'No registrations yet.'} /></td></tr>}
               </tbody>
             </table>
           </div>
@@ -949,7 +945,7 @@ export const Staff: React.FC<{ me: Me }> = ({ me }) => {
           <tbody className="divide-y divide-slate-100">
             {(data?.data || []).map((row) => (
               <tr key={row.id}>
-                <td className="whitespace-nowrap px-3 py-2.5 font-medium">{row.name}</td>
+                <td className="whitespace-nowrap px-3 py-2.5"><Person name={row.name} /></td>
                 <td className="px-3 py-2.5 text-slate-500">{row.email}</td>
                 <td className="px-3 py-2.5">
                   {can(me, 'users.write') && row.role !== 'super_admin' ? (

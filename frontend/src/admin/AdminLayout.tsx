@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight, BarChart3, Bell, BookOpen, CalendarClock, CalendarDays, ClipboardList, FileBadge, FileText, FlaskConical, FolderOpen,
-  GalleryHorizontal, Globe, LayoutDashboard, LogOut, Mail, Mailbox, Menu, MessageSquare, Settings,
+  CornerDownLeft, GalleryHorizontal, Globe, LayoutDashboard, LogOut, Mail, Mailbox, Menu, MessageSquare, Search, Settings,
   ShieldCheck, Sparkles, Users, UserSquare2, X, BookMarked, ListChecks,
 } from 'lucide-react';
 import { Link, useRouter } from '../router';
@@ -81,6 +81,54 @@ export const AdminLayout: React.FC<{ me: Me; onSignOut: () => void; children: Re
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
   const [unread, setUnread] = useState(0);
+  const [find, setFind] = useState('');
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const searchRef = useRef<HTMLInputElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+
+  // What is waiting for someone, shown beside the page that deals with it.
+  useEffect(() => {
+    if (!can(me, 'dashboard.read')) return;
+    const load = () => adminApi<any>('/dashboard').then((res) => setCounts({
+      '/admin/applications': res.counts?.applications || 0,
+      '/admin/registrations': res.counts?.pendingPayments || 0,
+      '/admin/contacts': res.counts?.messages || 0,
+      '/admin/outbox': res.mail?.failed || 0,
+    })).catch(() => {});
+    load();
+    const timer = window.setInterval(load, 60000);
+    return () => window.clearInterval(timer);
+  }, [me, path]);
+
+  // Ctrl+K (or Cmd+K) jumps to any page by name.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      setOpen(true);
+      window.setTimeout(() => searchRef.current?.focus(), 50);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
+  useEffect(() => {
+    navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
+  }, [path]);
+
+  const needle = find.trim().toLowerCase();
+  const visible = groups
+    .map((group) => ({ ...group, items: group.items.filter((item) => can(me, item.permission) && (!needle || `${item.label} ${group.title}`.toLowerCase().includes(needle))) }))
+    .filter((group) => group.items.length);
+  const jump = (event: React.FormEvent) => {
+    event.preventDefault();
+    const first = visible[0]?.items[0];
+    if (!first) return;
+    navigate(first.to);
+    setFind('');
+    setOpen(false);
+    searchRef.current?.blur();
+  };
 
   const loadNotifications = async () => {
     try {
@@ -153,7 +201,7 @@ export const AdminLayout: React.FC<{ me: Me; onSignOut: () => void; children: Re
                 <img src="/icon-192.png" alt="" className="h-9 w-9 rounded-xl object-cover" />
               </span>
               <span>
-                <span className="block text-sm font-black tracking-tight text-slate-900">Risy<span className="bg-gradient-to-r from-brand-strong to-brand bg-clip-text text-transparent">Lab</span></span>
+                <span className="block text-sm font-black tracking-tight text-slate-900">Risy<span className="bg-gradient-to-r from-[#f6e3b4] to-[#d9a94f] bg-clip-text text-transparent">Lab</span></span>
                 <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Admin panel</span>
               </span>
             </Link>
@@ -161,42 +209,39 @@ export const AdminLayout: React.FC<{ me: Me; onSignOut: () => void; children: Re
           </div>
         </div>
 
-        <nav className="admin-scroll min-h-0 flex-1 space-y-5 overflow-y-auto px-3 pb-4">
-          {groups.map((group) => {
-            const items = group.items.filter((item) => can(me, item.permission));
-            if (!items.length) return null;
-            return (
-              <div key={group.title}>
-                <p className="mb-1.5 flex items-center gap-2 px-2.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
-                  {group.title}
-                  <span className="h-px flex-1 bg-gradient-to-r from-slate-200 to-transparent" />
-                </p>
-                <ul className="space-y-0.5">
-                  {items.map((item) => {
-                    const active = path === item.to || (item.to !== '/admin' && path.startsWith(item.to));
-                    return (
-                      <li key={item.to}>
-                        <Link
-                          to={item.to}
-                          onClick={() => setOpen(false)}
-                          aria-current={active ? 'page' : undefined}
-                          className={`group relative flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition-all duration-200 ${
-                            active
-                              ? 'bg-gradient-to-r from-[#e2bd74]/25 to-transparent font-semibold text-[#f6e3b4] ring-1 ring-inset ring-[#e2bd74]/30'
-                              : 'text-slate-300 hover:translate-x-0.5 hover:bg-white/5 hover:text-white'
-                          }`}
-                        >
-                          {active && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-gradient-to-b from-[#f6e3b4] to-[#c9973f] shadow-[0_0_10px_rgba(226,189,116,0.8)]" />}
-                          <item.icon className={`h-4 w-4 shrink-0 transition ${active ? 'text-[#e2bd74]' : 'text-slate-400 group-hover:text-[#e2bd74]'}`} />
-                          <span className="truncate">{item.label}</span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            );
-          })}
+        <form onSubmit={jump} role="search" className="shrink-0 px-3 pb-3">
+          <label className="side-search">
+            <Search className="h-3.5 w-3.5 shrink-0" />
+            <input ref={searchRef} value={find} onChange={(event) => setFind(event.target.value)} aria-label="Find a page"
+              onKeyDown={(event) => { if (event.key === 'Escape') { setFind(''); event.currentTarget.blur(); } }}
+              placeholder="Find a page" />
+            {needle ? <CornerDownLeft className="h-3.5 w-3.5 shrink-0" /> : <kbd>Ctrl K</kbd>}
+          </label>
+        </form>
+
+        <nav ref={navRef} className="admin-scroll min-h-0 flex-1 space-y-4 overflow-y-auto px-3 pb-4">
+          {!visible.length && <p className="px-3 py-4 text-xs text-slate-400">No page matches “{find}”.</p>}
+          {visible.map((group) => (
+            <div key={group.title}>
+              <p className="side-heading">{group.title}</p>
+              <ul className="space-y-0.5">
+                {group.items.map((item) => {
+                  const active = path === item.to || (item.to !== '/admin' && path.startsWith(item.to));
+                  const count = counts[item.to] || 0;
+                  return (
+                    <li key={item.to}>
+                      <Link to={item.to} onClick={() => { setOpen(false); setFind(''); }}
+                        aria-current={active ? 'page' : undefined} className="side-link">
+                        <span className="side-icon"><item.icon className="h-4 w-4" /></span>
+                        <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                        {count > 0 && <span className="side-badge" title={`${count} waiting`}>{count > 99 ? '99+' : count}</span>}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </nav>
 
         <div className="shrink-0 space-y-3 border-t border-white/10 p-3">

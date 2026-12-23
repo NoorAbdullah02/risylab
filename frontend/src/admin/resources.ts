@@ -363,5 +363,6 @@ export const statusTone = (value: any) => {
   if (['active', 'published', 'completed', 'operational', 'approved', 'sent', 'valid'].includes(text) || value === true) return 'green';
   if (['pending', 'draft', 'planned', 'beta', 'in_development', 'under_review', 'shortlisted'].includes(text)) return 'amber';
   if (['suspended', 'rejected', 'revoked', 'cancelled', 'failed', 'expired'].includes(text)) return 'red';
+  if (['registration_open', 'upcoming', 'scheduled', 'live', 'new', 'open'].includes(text)) return 'blue';
   return 'gray';
 };
