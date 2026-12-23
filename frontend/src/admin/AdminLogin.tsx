@@ -32,7 +32,8 @@ export const AdminLogin: React.FC<{ onDone: (me: Me) => void }> = ({ onDone }) =
   return (
     <div className="grid min-h-screen bg-[#f8f4ec] dark:bg-slate-950 lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel */}
-      <section className="relative hidden overflow-hidden border-r border-slate-200 bg-gradient-to-br from-white via-brand-soft/30 to-white lg:flex lg:flex-col lg:justify-between lg:p-10 dark:border-slate-800 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+      <section className="dark obsidian relative hidden overflow-hidden text-slate-200 lg:flex lg:flex-col lg:justify-between lg:p-10">
+        <span className="pointer-events-none absolute -bottom-40 -right-32 h-[30rem] w-[30rem] rounded-full border border-[#e2bd74]/20" aria-hidden="true" />
         <div className="relative flex items-center gap-3">
           <img src={logo} alt="RisyLab" className="h-11 w-11 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-slate-700" />
           <div>
@@ -42,9 +43,9 @@ export const AdminLogin: React.FC<{ onDone: (me: Me) => void }> = ({ onDone }) =
         </div>
 
         <div className="relative max-w-md">
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-brand-strong">Staff workspace</p>
+          <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#e2bd74]">Staff workspace</p>
           <h1 className="mt-3 text-3xl font-black leading-tight text-slate-900 xl:text-4xl dark:text-white">
-            One place to run the research programme.
+            One place to run the <span className="gold-text italic">research programme.</span>
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
             Members, applications, webinars, publications, certificates and analytics. Every action is checked against a permission and written to the audit log.
@@ -53,7 +54,7 @@ export const AdminLogin: React.FC<{ onDone: (me: Me) => void }> = ({ onDone }) =
           <ul className="mt-8 space-y-4">
             {highlights.map(({ Icon, title, text }) => (
               <li key={title} className="flex gap-3">
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-brand-strong ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/5 text-[#e2bd74] ring-1 ring-[#e2bd74]/30">
                   <Icon className="h-4 w-4" />
                 </span>
                 <div>
@@ -131,7 +132,7 @@ export const AdminLogin: React.FC<{ onDone: (me: Me) => void }> = ({ onDone }) =
               )}
 
               <button type="submit" disabled={busy}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-strong px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-60">
+                className="btn-primary inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-60">
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
                 {busy ? 'Signing in…' : 'Sign in'}
               </button>

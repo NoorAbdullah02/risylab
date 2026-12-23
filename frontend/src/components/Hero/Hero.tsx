@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useScroll, useTransform } from 'motion/react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { Container, Countdown, CountUp, Kinetic, Aurora, useSpotlight, useTilt } from '../ui';
 import SocialIcons from './SocialIcons';
+import MoleculeField from '../MoleculeField';
 import { Link } from '../../router';
 import { formatDateTime } from '../../lib/format';
 import heroImg from '../../../assets/img/Home--Banner-2.webp';
@@ -149,6 +150,8 @@ export const Hero: React.FC<HeroProps> = ({ onOpenVolunteerModal, nextWebinar, s
       <div className="pointer-events-none absolute -left-24 top-1/4 z-10 h-72 w-72 rounded-full bg-blue-500/25 blur-3xl" />
       <div className="pointer-events-none absolute -right-10 bottom-10 z-10 h-56 w-56 rounded-full bg-amber-400/20 blur-3xl" />
 
+      <MoleculeField rgb="186,215,255" className="z-10 [mask-image:linear-gradient(to_right,transparent_20%,#000_75%)]" />
+
       <motion.div
         className="relative z-20 w-full"
         style={{ y: contentY, opacity: fadeOut }}
@@ -158,6 +161,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenVolunteerModal, nextWebinar, s
         onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false); }}
       >
         <Container className="pb-12 pt-10 sm:pb-16">
+          <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="max-w-2xl text-white">
             <motion.div
               initial={{ opacity: 0, y: 12 }}
@@ -229,28 +233,29 @@ export const Hero: React.FC<HeroProps> = ({ onOpenVolunteerModal, nextWebinar, s
               <SocialIcons variant="dark" className="hidden sm:flex" />
             </div>
 
+          </div>
             {nextWebinar?.startsAt && (
               <div
                 ref={setWebinarRef}
                 onPointerMove={onWebinarMove}
                 onPointerLeave={webinarTilt.onPointerLeave}
-                className="spotlight tilt mt-6 max-w-xl rounded-2xl border border-slate-200 bg-white/85 p-4 shadow-soft backdrop-blur dark:border-slate-700 dark:bg-slate-900/70"
+                className="spotlight tilt w-full max-w-xl rounded-3xl border border-white/60 bg-white/95 p-5 shadow-[0_30px_60px_-24px_rgba(2,6,23,0.75)] lg:rotate-2 lg:justify-self-end dark:border-slate-700 dark:bg-slate-900/90"
               >
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-col items-start gap-3">
                   <div className="min-w-0">
                     <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-600 dark:text-slate-400">
                       <span className="live-dot inline-block h-1.5 w-1.5 rounded-full bg-brand-strong" aria-hidden="true" />
                       Next webinar
                     </p>
-                    <p className="mt-1 truncate text-sm font-bold text-slate-900 sm:text-base dark:text-white">{nextWebinar.title}</p>
+                    <p className="mt-2 font-heading text-xl font-semibold leading-snug text-slate-900 dark:text-white">{nextWebinar.title}</p>
                     <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{formatDateTime(nextWebinar.startsAt)}</p>
                   </div>
                   <Link to={`/webinars/${nextWebinar.slug}`}
-                    className="group inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand-strong px-4 py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-brand">
+                    className="group inline-flex shrink-0 items-center gap-1.5 rounded-full cta-gradient px-4 py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5">
                     Register <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </Link>
                 </div>
-                <div className="mt-3">
+                <div className="ticket-tear -mx-5 mt-4 px-5 pt-4">
                   <Countdown value={nextWebinar.startsAt} tiles tone="light" className="text-slate-900" />
                 </div>
               </div>

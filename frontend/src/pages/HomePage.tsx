@@ -6,6 +6,8 @@ import ResearchArea from '../components/ResearchArea/ResearchArea';
 import HomeAchievements from '../components/Achievements/HomeAchievements';
 import Collaboration from '../components/Collaboration/Collaboration';
 import FounderSpotlight from '../components/Founder/FounderSpotlight';
+import ResearchCompass from '../components/ResearchCompass';
+import MethodJourney from '../components/MethodJourney';
 import { Container, Section, Badge, Empty, Loading, Countdown, Reveal, SectionHeading, Marquee, useSpotlight, CountUp } from '../components/ui';
 import { Link, navigate } from '../router';
 import { useApi, ListResponse } from '../lib/api';
@@ -105,7 +107,9 @@ export const HomePage: React.FC = () => {
         ]}
       />
       <Ticker />
+      <ResearchCompass projects={projects.data?.data || []} publications={allPublications} />
       <Reveal><Mission /></Reveal>
+      <MethodJourney />
       <Reveal delay={80}><FounderSpotlight /></Reveal>
       <Reveal delay={120}><ResearchArea onOpenVolunteerModal={goJoin} /></Reveal>
       <Reveal delay={160}><HomeAchievements /></Reveal>

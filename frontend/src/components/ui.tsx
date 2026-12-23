@@ -3,6 +3,7 @@ import { AlertCircle, ArrowUp, CalendarPlus, Check, Copy, Facebook, Instagram, L
 import { countdown, countdownParts } from '../lib/format';
 import { downloadIcs, parseStoredTime } from '../lib/ics';
 import { Link } from '../router';
+import MoleculeField from './MoleculeField';
 
 
 export const Container: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => {
@@ -350,13 +351,16 @@ export const PageHero: React.FC<{ eyebrow?: string; title: string; subtitle?: st
 }) => {
   const violet = accent === 'violet';
   return (
-    <header className={`relative isolate overflow-hidden border-b border-slate-200/70 pt-24 pb-12 sm:pt-28 sm:pb-14 ${violet ? 'bg-[linear-gradient(160deg,#f4f1ff_0%,#faf7f0_100%)] dark:bg-[linear-gradient(160deg,#1e1b2e_0%,#0f0d1a_100%)]' : 'bg-[linear-gradient(160deg,#f3f7fb_0%,#faf7f0_100%)] dark:bg-[linear-gradient(160deg,#0f172a_0%,#020617_100%)]'}`}>
-      <div className={`pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(120%_100%_at_100%_0%,${violet ? 'rgba(124,58,237,0.12)' : 'rgba(59,110,168,0.10)'},transparent_55%),radial-gradient(90%_90%_at_0%_100%,rgba(201,154,63,0.10),transparent_60%)]`} />
-      <div className="dots-grid pointer-events-none absolute inset-0 -z-10 opacity-70" aria-hidden="true" />
+    // Carries its own "dark" class, so anything placed inside reads on the ink surface.
+    <header className="dark obsidian relative isolate overflow-hidden pt-24 pb-12 text-white sm:pt-32 sm:pb-16">
+      <div className="dots-grid pointer-events-none absolute inset-0 -z-10 opacity-30" aria-hidden="true" />
+      <MoleculeField rgb={violet ? '167,139,250' : '226,189,116'} className="-z-10 [mask-image:linear-gradient(to_right,transparent_35%,#000_90%)]" />
+      <span className="pointer-events-none absolute -bottom-24 -right-16 -z-10 h-72 w-72 rounded-full border border-[#e2bd74]/20" aria-hidden="true" />
+      <span className="pointer-events-none absolute -bottom-36 -right-28 -z-10 h-[26rem] w-[26rem] rounded-full border border-[#e2bd74]/10" aria-hidden="true" />
       <Container className="relative">
         {eyebrow && (
-          <p className={`mb-3 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] ${violet ? 'text-[#6d28d9] dark:text-violet-300' : 'text-brand-strong'}`}>
-            <span className={`h-px w-5 ${violet ? 'bg-[#7c3aed]/60' : 'bg-brand/60'}`} /> {eyebrow}
+          <p className={`mb-4 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.3em] ${violet ? 'text-violet-300' : 'text-[#e2bd74]'}`}>
+            <span className="h-px w-8 bg-current opacity-60" /> {eyebrow}
           </p>
         )}
         <h1 className="max-w-4xl text-[1.9rem] font-black leading-[1.08] tracking-tight text-slate-900 sm:text-4xl md:text-[2.75rem] lg:text-[3.1rem] dark:text-white">
@@ -365,7 +369,7 @@ export const PageHero: React.FC<{ eyebrow?: string; title: string; subtitle?: st
         </h1>
         {subtitle && <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">{subtitle}</p>}
         <div className="mt-6 flex items-center gap-2">
-          <span className={`h-1 w-14 rounded-full bg-gradient-to-r ${violet ? 'from-[#7c3aed] to-[#a78bfa]' : 'from-brand to-gold'}`} />
+          <span className={`h-1 w-14 rounded-full bg-gradient-to-r ${violet ? 'from-[#7c3aed] to-[#a78bfa]' : 'from-[#f6e3b4] to-[#c9973f]'}`} />
           <span className="h-1 w-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
         </div>
         {children}
@@ -391,7 +395,12 @@ export const Badge: React.FC<{ children: React.ReactNode; tone?: 'brand' | 'gree
 };
 
 export const Card: React.FC<{ children: React.ReactNode; className?: string; style?: React.CSSProperties }> = ({ children, className = '', style }) => (
-  <div style={style} className={`premium-card ${className}`}>{children}</div>
+  <div style={style} className={`premium-card ${className}`}
+    onPointerMove={(event) => {
+      const box = event.currentTarget.getBoundingClientRect();
+      event.currentTarget.style.setProperty('--mx', `${event.clientX - box.left}px`);
+      event.currentTarget.style.setProperty('--my', `${event.clientY - box.top}px`);
+    }}>{children}</div>
 );
 
 export const Reveal: React.FC<{ children: React.ReactNode; className?: string; delay?: number }> = ({ children, className = '', delay = 0 }) => {

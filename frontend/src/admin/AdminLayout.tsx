@@ -139,13 +139,13 @@ export const AdminLayout: React.FC<{ me: Me; onSignOut: () => void; children: Re
     .sort((a, b) => b.to.length - a.to.length)[0]?.label || 'Dashboard';
 
   return (
-    <div className="min-h-screen bg-[#f6f5f1] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="admin-shell min-h-screen bg-[#f6f5f1] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {open && <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-sm lg:hidden" />}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-[272px] flex-col overflow-hidden border-r border-slate-200/80 bg-gradient-to-b from-white via-white to-slate-50/80 shadow-[0_0_40px_-24px_rgba(15,23,42,0.35)] backdrop-blur-xl transition-transform duration-300 ease-out lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`dark obsidian admin-side fixed inset-y-0 left-0 z-40 flex w-[272px] flex-col overflow-hidden text-slate-200 shadow-[0_0_60px_-24px_rgba(11,18,36,0.8)] transition-transform duration-300 ease-out lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}
       >
-        <div className="h-1 w-full bg-gradient-to-r from-brand-strong via-brand to-gold" />
+        <div className="h-1 w-full bg-gradient-to-r from-[#c9973f] via-[#f6e3b4] to-[#c9973f]" />
         <div className="relative shrink-0 px-4 pb-4 pt-5">
           <div className="relative flex items-center justify-between">
             <Link to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2.5">
@@ -182,12 +182,12 @@ export const AdminLayout: React.FC<{ me: Me; onSignOut: () => void; children: Re
                           aria-current={active ? 'page' : undefined}
                           className={`group relative flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition-all duration-200 ${
                             active
-                              ? 'bg-gradient-to-r from-brand/15 via-brand/8 to-transparent font-semibold text-brand shadow-[0_2px_8px_-4px_rgba(37,99,235,0.4)] ring-1 ring-inset ring-brand/20'
-                              : 'text-slate-600 hover:translate-x-0.5 hover:bg-slate-50 hover:text-slate-900'
+                              ? 'bg-gradient-to-r from-[#e2bd74]/25 to-transparent font-semibold text-[#f6e3b4] ring-1 ring-inset ring-[#e2bd74]/30'
+                              : 'text-slate-300 hover:translate-x-0.5 hover:bg-white/5 hover:text-white'
                           }`}
                         >
-                          {active && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-gradient-to-b from-brand-strong to-gold shadow-[0_0_8px_rgba(37,99,235,0.6)]" />}
-                          <item.icon className={`h-4 w-4 shrink-0 transition ${active ? 'text-brand' : 'text-slate-400 group-hover:text-brand'}`} />
+                          {active && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-gradient-to-b from-[#f6e3b4] to-[#c9973f] shadow-[0_0_10px_rgba(226,189,116,0.8)]" />}
+                          <item.icon className={`h-4 w-4 shrink-0 transition ${active ? 'text-[#e2bd74]' : 'text-slate-400 group-hover:text-[#e2bd74]'}`} />
                           <span className="truncate">{item.label}</span>
                         </Link>
                       </li>
@@ -199,13 +199,13 @@ export const AdminLayout: React.FC<{ me: Me; onSignOut: () => void; children: Re
           })}
         </nav>
 
-        <div className="shrink-0 space-y-3 border-t border-slate-200/80 bg-gradient-to-b from-white to-slate-50/80 p-3">
-          <Link to="/" onClick={() => setOpen(false)} className="flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-medium text-slate-500 transition hover:bg-white hover:text-brand hover:shadow-sm">
+        <div className="shrink-0 space-y-3 border-t border-white/10 p-3">
+          <Link to="/" onClick={() => setOpen(false)} className="flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-medium text-slate-300 transition hover:bg-white/5 hover:text-[#f6e3b4]">
             <span className="flex items-center gap-2"><Globe className="h-3.5 w-3.5" /> View public site</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
 
-          <div className="flex items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-gradient-to-br from-white to-brand-soft/40 p-2.5 shadow-[0_4px_12px_-6px_rgba(37,99,235,0.25)]">
+          <div className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/5 p-2.5">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-strong to-brand text-[11px] font-bold text-white shadow-[0_4px_10px_-4px_rgba(37,99,235,0.7)]">{initials(me.name)}</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-xs font-semibold text-slate-900">{me.name}</span>

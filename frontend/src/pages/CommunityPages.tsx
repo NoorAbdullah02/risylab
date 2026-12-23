@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import {
-  ArrowUpRight, Building2, CalendarClock, CalendarDays, CheckCircle2, ClipboardCheck, Clock, Download, ExternalLink, Globe, Heart, ImagePlus, Info, Loader2, Lock, Mail, MapPin, Phone, PlayCircle, Receipt, ShieldCheck, User, Users, X,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight,
+  ArrowUpRight, Building2, CalendarClock, CalendarDays, CheckCircle2, ClipboardCheck, Clock, Download, ExternalLink, Globe, Heart, ImagePlus, Info, Loader2, Lock, Mail, MapPin, Phone, PlayCircle, Receipt, ShieldCheck, User, Users, X, Ticket } from 'lucide-react';
 import { AddToCalendar, Container, Section, PageHero, Badge, Card, Loading, Empty, ErrorBox, Prose, ShareBar, CtaBand, Countdown } from '../components/ui';
 import { Link } from '../router';
 import { api, useApi, ListResponse } from '../lib/api';
@@ -127,6 +126,10 @@ const SignupBox: React.FC<SignupProps> = ({ endpoint, label, fee = 0 }) => {
         </div>
         <div className="p-5">
           <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{message}</p>
+          <div className="ticket-tear my-4 pt-4">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">Ticket holder</p>
+            <p className="mt-1 break-words font-heading text-xl font-semibold text-slate-900 dark:text-white">{form.name}</p>
+          </div>
           <ul className="mt-4 space-y-2 text-xs text-slate-500">
             {price > 0 && <li className="flex gap-2"><Receipt className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" /> We check your TrxID and confirm the seat by email.</li>}
             <li className="flex gap-2"><Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" /> The join link goes to your email before the session.</li>
@@ -154,6 +157,14 @@ const SignupBox: React.FC<SignupProps> = ({ endpoint, label, fee = 0 }) => {
             {price > 0 ? `৳${price}` : 'Free'}
           </span>
         </div>
+      </div>
+
+      <div className="ticket-tear flex items-center justify-between gap-3 px-5 py-3" aria-hidden="true">
+        <div className="min-w-0">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Admit one</p>
+          <p className={`truncate font-heading text-lg font-semibold ${form.name ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-600'}`}>{form.name || 'Your name here'}</p>
+        </div>
+        <Ticket className="h-6 w-6 shrink-0 -rotate-12 text-gold" />
       </div>
 
       <form onSubmit={submit} className="space-y-4 p-5">
@@ -640,7 +651,7 @@ export const WebinarRegisterPage: React.FC<{ slug: string }> = ({ slug }) => {
         subtitle={data ? `${formatDateTime(data.startsAt, { bd: true })} · ${data.timezone || 'Asia/Dhaka'} · ${fee > 0 ? `৳${fee}` : 'Free'}` : undefined} />
       <Section className="pt-0">
         <Container className="max-w-3xl">
-          <div className="-mt-8 mb-6 flex flex-wrap items-center gap-3 text-xs text-slate-500">
+          <div className="mt-6 mb-6 flex flex-wrap items-center gap-3 text-xs text-slate-500">
             <Link to={`/webinars/${slug}`} className="-my-2 inline-flex min-h-9 items-center gap-1 py-2.5 font-semibold text-slate-600 hover:text-brand dark:text-slate-300">← Back to the session</Link>
             {data && <span className="hidden sm:inline">·</span>}
             {data && <span className="hidden sm:inline">{data.durationMin} min · {data.timezone || 'Asia/Dhaka'}</span>}
@@ -922,9 +933,18 @@ export const GalleryPage: React.FC = () => {
   const rows = (gallery.data?.data || []).filter((item) => !category || item.category === category);
   const categories = Array.from(new Set((gallery.data?.data || []).map((item) => item.category)));
 
+  const step = (by: number) => setActive((current: any) => {
+    const index = rows.findIndex((item) => item.id === current?.id);
+    return index < 0 ? current : rows[(index + by + rows.length) % rows.length];
+  });
+
   useEffect(() => {
     if (!active) return;
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setActive(null); };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setActive(null);
+      else if (event.key === 'ArrowRight') step(1);
+      else if (event.key === 'ArrowLeft') step(-1);
+    };
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKey);
     return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', onKey); };
@@ -1021,7 +1041,11 @@ export const GalleryPage: React.FC = () => {
                 onClick={(event) => event.stopPropagation()}
                 className="mx-auto my-auto min-h-0 max-h-full w-auto max-w-full rounded-xl object-contain shadow-2xl"
               />
-              <p className="shrink-0 text-center text-[11px] uppercase tracking-[0.2em] text-white/50">Click anywhere or press Esc to close</p>
+              <div className="flex shrink-0 items-center justify-center gap-4 pt-3" onClick={(event) => event.stopPropagation()}>
+                <button type="button" onClick={() => step(-1)} aria-label="Previous photograph" className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#e2bd74]/50 text-[#f1d9a5] transition hover:bg-[#e2bd74] hover:text-slate-900"><ChevronLeft className="h-5 w-5" /></button>
+                <p className="min-w-16 text-center text-xs tabular-nums text-white/70">{rows.findIndex((item) => item.id === active.id) + 1} / {rows.length}</p>
+                <button type="button" onClick={() => step(1)} aria-label="Next photograph" className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#e2bd74]/50 text-[#f1d9a5] transition hover:bg-[#e2bd74] hover:text-slate-900"><ChevronRight className="h-5 w-5" /></button>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>,

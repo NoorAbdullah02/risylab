@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, BadgeCheck, Camera, CheckCircle2, ChevronDown, Clock, ExternalLink, ImagePlus, Loader2, Mail, MapPin, Phone, Search as SearchIcon, ShieldCheck, Trash2 } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronDown, Clock, ExternalLink, Loader2, Mail, MapPin, Phone, Search as SearchIcon, ShieldCheck } from 'lucide-react';
 import { Container, Section, PageHero, Badge, Card, Loading, Empty, ErrorBox, Prose, ShareBar } from '../components/ui';
 import { Link } from '../router';
+import { DynamicField } from '../components/DynamicField';
+import MemberCardPreview from '../components/MemberCardPreview';
 import { api, useApi, ApiError } from '../lib/api';
 import { formatDateTime } from '../lib/format';
 import joinHero from '../../assets/img/activity/join-hero.webp';
@@ -216,71 +218,8 @@ export const ContactPage: React.FC = () => {
 /* -------------------------------- join ------------------------------ */
 
 /** Shrinks a photo in the browser so the upload stays small and fast. */
-async function shrinkImage(file: File): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const max = 900;
-  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  const context = canvas.getContext('2d');
-  if (!context) throw new Error('Canvas is not available.');
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close?.();
-  return canvas.toDataURL('image/jpeg', 0.82);
-}
 
-const PhotoField: React.FC<{ value: string; onChange: (value: string) => void }> = ({ value, onChange }) => {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [over, setOver] = useState(false);
-
-  const take = async (file?: File | null) => {
-    if (!file) return;
-    if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) { setError('Use a JPG, PNG or WebP image.'); return; }
-    if (file.size > 8_000_000) { setError('That image is too large. Use one under 8 MB.'); return; }
-    setError('');
-    setBusy(true);
-    try { onChange(await shrinkImage(file)); }
-    catch { setError('That image could not be read. Try another file.'); }
-    finally { setBusy(false); }
-  };
-
-  return (
-    <div>
-      <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden"
-        onChange={(event) => { take(event.target.files?.[0]); event.target.value = ''; }} />
-
-      {value ? (
-        <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-[#f9f5ec] p-3 dark:border-slate-500 dark:bg-slate-900/50">
-          <img loading="lazy" decoding="async" src={value} alt="Your photo" className="h-16 w-16 rounded-lg object-cover ring-1 ring-black/5" />
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">Photo added</p>
-            <p className="text-[11px] text-slate-500">It is resized before sending, so the form stays quick.</p>
-          </div>
-          <button type="button" onClick={() => inputRef.current?.click()} className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:border-brand hover:text-brand dark:border-slate-500" aria-label="Change photo"><Camera className="h-4 w-4" /></button>
-          <button type="button" onClick={() => onChange('')} className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:border-red-300 hover:text-red-600 dark:border-slate-500" aria-label="Remove photo"><Trash2 className="h-4 w-4" /></button>
-        </div>
-      ) : (
-        <button type="button" onClick={() => inputRef.current?.click()}
-          onDragOver={(event) => { event.preventDefault(); setOver(true); }}
-          onDragLeave={() => setOver(false)}
-          onDrop={(event) => { event.preventDefault(); setOver(false); take(event.dataTransfer.files?.[0]); }}
-          className={`flex w-full items-center gap-3 rounded-xl border-2 border-dashed px-4 py-4 text-left transition ${over ? 'border-brand bg-brand/5' : 'border-slate-200 hover:border-brand/50 hover:bg-[#f9f5ec] dark:border-slate-500 dark:hover:bg-slate-900/50'}`}>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
-            {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}
-          </span>
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">{busy ? 'Preparing the photo…' : 'Add a photo'}</span>
-            <span className="block text-[11px] text-slate-500">Drag a file here or tap to choose. JPG, PNG or WebP.</span>
-          </span>
-        </button>
-      )}
-      {error && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{error}</p>}
-    </div>
-  );
-};
+const JOIN_DRAFT = 'risylab:join-draft';
 
 export const JoinPage: React.FC = () => {
   const form = useApi<{ data: any }>('/forms/join-risylab');
@@ -288,7 +227,20 @@ export const JoinPage: React.FC = () => {
   const config = form.data?.data;
   const photo = siteInfo.data?.site?.join_photo_url || joinHero;
   const photoCredit = siteInfo.data?.site?.join_photo_credit || '';
-  const [answers, setAnswers] = useState<Record<string, any>>({});
+  // A draft survives a reload, in this tab only. The photo is left out: it is too large to store.
+  const [answers, setAnswers] = useState<Record<string, any>>(() => {
+    let draft: Record<string, any> = {};
+    try { draft = JSON.parse(sessionStorage.getItem(JOIN_DRAFT) || '{}'); } catch { /* storage blocked */ }
+    const interest = new URLSearchParams(window.location.search).get('interest');
+    if (interest && !draft.research_interests) draft.research_interests = interest.slice(0, 120);
+    return draft;
+  });
+  useEffect(() => {
+    const { photo: _photo, consent: _consent, ...draft } = answers;
+    try { sessionStorage.setItem(JOIN_DRAFT, JSON.stringify(draft)); } catch { /* storage blocked */ }
+  }, [answers]);
+  const [step, setStep] = useState(0);
+  const formRef = useRef<HTMLFormElement>(null);
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
   const [result, setResult] = useState<{ title: string; message: string; code: string } | null>(null);
   const [error, setError] = useState('');
@@ -296,8 +248,18 @@ export const JoinPage: React.FC = () => {
 
   const set = (name: string, value: any) => setAnswers((current) => ({ ...current, [name]: value }));
 
+  const sections: string[] = Array.from(new Set<string>((config?.fields || []).map((field: any) => field.section)));
+  const goTo = (next: number) => {
+    // Moving forward checks the fields on screen first; moving back never blocks.
+    if (next > step && !formRef.current?.reportValidity()) return;
+    setStep(next);
+    formRef.current?.closest('[data-join-card]')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
+
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    // Enter on an earlier step moves forward instead of sending half a form.
+    if (step < sections.length - 1) { goTo(step + 1); return; }
     setState('busy');
     setDetails([]);
     try {
@@ -307,6 +269,7 @@ export const JoinPage: React.FC = () => {
       });
       setResult(response);
       setState('done');
+      setAnswers({});
     } catch (problem: any) {
       setError(problem.message);
       setDetails(problem instanceof ApiError ? problem.details || [] : []);
@@ -362,7 +325,6 @@ export const JoinPage: React.FC = () => {
     );
   }
 
-  const sections = Array.from(new Set(config.fields.map((field: any) => field.section)));
   const requiredFields = (config.fields as any[]).filter((field) => field.required);
   const done = requiredFields.filter((field) => {
     const value = answers[field.name];
@@ -376,7 +338,7 @@ export const JoinPage: React.FC = () => {
     <>
       <PageHero eyebrow="Membership" title={config.title} subtitle={config.description} />
       <Section className="pt-0">
-        <Container className="max-w-4xl">
+        <Container className="max-w-5xl">
           <div className="page-enter relative -mt-10 overflow-hidden rounded-3xl border border-slate-200 bg-slate-900 shadow-xl dark:border-slate-800">
             <img src={photo} alt="A RisyLab researcher working in the laboratory" width={1600} height={900}
               loading="eager" decoding="async" fetchPriority="high"
@@ -405,126 +367,64 @@ export const JoinPage: React.FC = () => {
             ))}
           </div>
 
-          <Card className="mt-8 overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 bg-[#f9f5ec] px-5 py-4 sm:px-8 dark:border-slate-800 dark:bg-slate-900/60">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-strong">Application form</p>
-              <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">All fields marked * are needed</p>
+          <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
+          <div data-join-card className="scroll-mt-24">
+          <Card className="overflow-hidden">
+            <div className="border-b border-slate-200/70 bg-[#f9f5ec] px-5 py-4 sm:px-8 dark:border-slate-800 dark:bg-slate-900/60">
+              <ol className="flex gap-2">
+                {sections.map((name, index) => (
+                  <li key={name} className="min-w-0 flex-1">
+                    <button type="button" onClick={() => index < step && goTo(index)} disabled={index > step}
+                      aria-current={index === step ? 'step' : undefined} className="w-full text-left disabled:cursor-default">
+                      <span className={`block h-1.5 rounded-full transition-colors duration-500 ${index <= step ? 'bg-gradient-to-r from-brand-strong to-brand' : 'bg-slate-200 dark:bg-slate-800'}`} />
+                      <span className={`mt-2 flex items-center gap-1.5 text-xs font-semibold ${index === step ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>
+                        {index < step ? <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" /> : <span className="tabular-nums">{index + 1}.</span>}
+                        <span className="truncate">{name}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
             </div>
-            <div className="flex items-center gap-3">
-              <div className="h-1.5 w-28 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-                <div className="h-full rounded-full bg-brand-strong transition-all duration-500" style={{ width: `${progress}%` }} />
-              </div>
-              <span className="text-xs font-semibold tabular-nums text-slate-500">{done}/{requiredFields.length || 0}</span>
-            </div>
-          </div>
-          <form onSubmit={submit} className="space-y-9 p-5 sm:p-8">
-            {sections.map((section, index) => (
-              <div key={section as string}>
-                <div className="mb-4 flex items-center gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand/10 text-xs font-black text-brand">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <h2 className="text-lg font-bold leading-snug text-slate-900 dark:text-white">{section as string}</h2>
-                  <span className="h-px flex-1 bg-gradient-to-r from-slate-200 to-transparent dark:from-slate-800" />
-                </div>
+            <form ref={formRef} onSubmit={submit} className="space-y-6 p-5 sm:p-8">
+              <div key={step} className="rise">
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-strong">Step {step + 1} of {sections.length}</p>
+                <h2 className="mb-5 mt-1 text-2xl font-bold text-slate-900 dark:text-white">{sections[step]}</h2>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  {config.fields.filter((field: any) => field.section === section).map((field: any) => {
-                    const value = answers[field.name] ?? '';
-                    const base = 'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 shadow-[inset_0_1px_1px_rgba(15,23,42,0.03)] transition placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 dark:border-slate-500 dark:bg-slate-900 dark:text-white';
-                    const wide = ['textarea', 'consent', 'checkbox', 'photo'].includes(field.type);
-                    return (
-                      <div key={field.id} className={wide ? 'sm:col-span-2' : ''}>
-                        {field.type !== 'consent' && (
-                          <label htmlFor={`field-${field.name}`} className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                            {field.label} {field.required ? <span className="text-brand">*</span> : null}
-                          </label>
-                        )}
-                        {['text', 'email', 'phone', 'number', 'date'].includes(field.type) && (
-                          <input id={`field-${field.name}`} type={field.type === 'phone' ? 'tel' : field.type} required={field.required}
-                            placeholder={field.placeholder} value={value} onChange={(event) => set(field.name, event.target.value)} className={base} />
-                        )}
-                        {field.type === 'textarea' && (
-                          <textarea id={`field-${field.name}`} required={field.required} rows={4} placeholder={field.placeholder}
-                            value={value} onChange={(event) => set(field.name, event.target.value)} className={base} />
-                        )}
-                        {field.type === 'select' && (
-                          <div className="relative">
-                            <select id={`field-${field.name}`} required={field.required} value={value} onChange={(event) => set(field.name, event.target.value)}
-                              className={`${base} appearance-none pr-10 ${value ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>
-                              <option value="">Choose…</option>
-                              {(field.options || []).map((option: string) => <option key={option} value={option}>{option}</option>)}
-                            </select>
-                            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                          </div>
-                        )}
-                        {field.type === 'photo' && (
-                          <PhotoField value={typeof value === 'string' ? value : ''} onChange={(next) => set(field.name, next)} />
-                        )}
-                        {field.type === 'radio' && (
-                          <div className="flex flex-wrap gap-2">
-                            {(field.options || []).map((option: string) => {
-                              const active = value === option;
-                              return (
-                                <label key={option}
-                                  className={`cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${active ? 'border-brand bg-brand/5 text-brand ring-1 ring-brand/30' : 'border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-500 dark:text-slate-300 dark:hover:bg-slate-800'}`}>
-                                  <input type="radio" name={field.name} required={field.required} checked={active} onChange={() => set(field.name, option)} className="sr-only" /> {option}
-                                </label>
-                              );
-                            })}
-                          </div>
-                        )}
-                        {field.type === 'checkbox' && (
-                          <div className="flex flex-wrap gap-3">
-                            {(field.options || []).map((option: string) => {
-                              const list: string[] = Array.isArray(value) ? value : [];
-                              const active = list.includes(option);
-                              return (
-                                <label key={option}
-                                  className={`cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${active ? 'border-brand bg-brand/5 text-brand ring-1 ring-brand/30' : 'border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-500 dark:text-slate-300 dark:hover:bg-slate-800'}`}>
-                                  <input type="checkbox" checked={active}
-                                    onChange={(event) => set(field.name, event.target.checked ? [...list, option] : list.filter((item) => item !== option))} className="sr-only" /> {option}
-                                </label>
-                              );
-                            })}
-                          </div>
-                        )}
-                        {field.type === 'consent' && (
-                          <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-sm transition ${value === true ? 'border-brand bg-brand/5' : 'border-slate-200 hover:border-slate-300 dark:border-slate-500'}`}>
-                            <input type="checkbox" required checked={value === true} onChange={(event) => set(field.name, event.target.checked)} className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#3b6ea8] dark:border-slate-500 dark:bg-slate-900" />
-                            <span className="text-slate-600 dark:text-slate-300">{field.label}{field.help ? ` — ${field.help}` : ''}</span>
-                          </label>
-                        )}
-                        {field.help && field.type !== 'consent' && <p className="mt-1 text-xs text-slate-500">{field.help}</p>}
-                      </div>
-                    );
-                  })}
+                  {config.fields.filter((field: any) => field.section === sections[step]).map((field: any) => (
+                    <div key={field.id} className={['textarea', 'consent', 'checkbox', 'photo'].includes(field.type) ? 'sm:col-span-2' : ''}>
+                      <DynamicField field={field} value={answers[field.name] ?? ''} set={set} />
+                    </div>
+                  ))}
                 </div>
               </div>
-            ))}
 
-            {state === 'error' && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
-                <p className="font-semibold">{error}</p>
-                {details.length > 0 && <ul className="mt-2 list-disc pl-5">{details.map((detail) => <li key={detail}>{detail}</li>)}</ul>}
-              </div>
-            )}
+              {state === 'error' && (
+                <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+                  <p className="font-semibold">{error}</p>
+                  {details.length > 0 && <ul className="mt-2 list-disc pl-5">{details.map((detail) => <li key={detail}>{detail}</li>)}</ul>}
+                </div>
+              )}
 
-            <div className="rounded-2xl border border-slate-200/80 bg-[#f9f5ec] p-4 dark:border-slate-800 dark:bg-slate-900/50">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs text-slate-500">
-                  {progress === 100 ? 'All required fields are filled. Ready to send.' : `${requiredFields.length - done} required ${requiredFields.length - done === 1 ? 'field' : 'fields'} left.`}
-                </p>
-                <button type="submit" disabled={state === 'busy'}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-strong px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_28px_-14px_rgba(59,110,168,0.9)] transition hover:-translate-y-0.5 hover:bg-brand disabled:translate-y-0 disabled:opacity-60">
-                  {state === 'busy' && <Loader2 className="h-4 w-4 animate-spin" />}
-                  {state === 'busy' ? 'Submitting…' : 'Submit application'}
-                </button>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5 dark:border-slate-800">
+                {step > 0
+                  ? <button type="button" onClick={() => goTo(step - 1)} className="btn-outline"><ArrowLeft className="h-4 w-4" /> Back</button>
+                  : <span className="text-xs text-slate-500">All fields marked * are needed</span>}
+                {step < sections.length - 1
+                  ? <button key="next" type="button" onClick={() => goTo(step + 1)} className="btn-primary">Continue <ArrowRight className="h-4 w-4" /></button>
+                  : (
+                    <button key="send" type="submit" disabled={state === 'busy'} className="btn-primary disabled:opacity-60">
+                      {state === 'busy' && <Loader2 className="h-4 w-4 animate-spin" />}
+                      {state === 'busy' ? 'Submitting…' : 'Submit application'}
+                    </button>
+                  )}
               </div>
-              <p className="mt-3 text-center text-[11px] text-slate-500 sm:text-left">By submitting you agree to our <Link to="/privacy?from=/join" className="font-semibold text-brand hover:underline">privacy policy</Link>. You can ask us to delete your data at any time.</p>
-            </div>
-          </form>
+              <p className="text-[11px] text-slate-500">By submitting you agree to our <Link to="/privacy?from=/join" className="font-semibold text-brand hover:underline">privacy policy</Link>. You can ask us to delete your data at any time.</p>
+            </form>
           </Card>
+          </div>
+          <MemberCardPreview answers={answers} progress={progress} />
+          </div>
 
           <p className="mt-6 text-center text-sm text-slate-500">
             Already a member? Read the <Link to="/faq" className="font-semibold text-brand hover:underline">FAQ</Link> or <Link to="/contact" className="font-semibold text-brand hover:underline">contact the team</Link>.
@@ -539,6 +439,9 @@ export const JoinPage: React.FC = () => {
 
 export const FaqPage: React.FC = () => {
   const faq = useApi<{ data: { question: string; answer: string }[] }>('/faq');
+  const [query, setQuery] = useState('');
+  const needle = query.trim().toLowerCase();
+  const rows = (faq.data?.data || []).filter((item) => `${item.question} ${item.answer}`.toLowerCase().includes(needle));
   return (
     <>
       <PageHero eyebrow="Help" title="Frequently asked questions" subtitle="Short answers about membership, webinars, cards and verification." />
@@ -546,8 +449,14 @@ export const FaqPage: React.FC = () => {
         <Container className="max-w-3xl">
           {faq.loading && <Loading />}
           {faq.error && <ErrorBox message={faq.error} />}
+          <label className="relative mb-6 block">
+            <span className="sr-only">Search the questions</span>
+            <SearchIcon className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Type a word: certificate, webinar, card…" className="field !pl-11" />
+          </label>
+          {!faq.loading && !faq.error && rows.length === 0 && <Empty title="No question matches" hint="Try another word, or write to us from the Contact page." />}
           <div className="space-y-3">
-            {(faq.data?.data || []).map((item, index) => (
+            {rows.map((item, index) => (
               <details key={item.question} className="faq-item group overflow-hidden rounded-2xl border border-slate-200/80 bg-[#f9f5ec] transition hover:border-brand/40 dark:border-slate-800 dark:bg-slate-900/50">
                 <summary className="flex cursor-pointer list-none items-start gap-3 px-5 py-4 text-[15px] font-semibold text-slate-900 outline-none transition hover:text-brand-strong focus-visible:ring-2 focus-visible:ring-brand/40 dark:text-white dark:hover:text-blue-300">
                   <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-black tabular-nums text-brand-strong ring-1 ring-slate-200 transition duration-300 group-open:bg-brand-strong group-open:text-white dark:bg-slate-800 dark:ring-slate-700">
@@ -901,7 +810,6 @@ export const FormPage: React.FC<{ slug: string }> = ({ slug }) => {
 
   const fields: any[] = form.fields || [];
   const sections = Array.from(new Set(fields.map((field) => field.section || 'Details')));
-  const base = 'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 shadow-[inset_0_1px_1px_rgba(15,23,42,0.03)] transition placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white';
 
   return (
     <>
@@ -923,67 +831,7 @@ export const FormPage: React.FC<{ slug: string }> = ({ slug }) => {
                       const wide = ['textarea', 'consent', 'checkbox', 'photo'].includes(field.type);
                       return (
                         <div key={field.id} className={wide ? 'sm:col-span-2' : ''}>
-                          {field.type !== 'consent' && (
-                            <label htmlFor={`field-${field.name}`} className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                              {field.label} {field.required ? <span className="text-brand">*</span> : null}
-                            </label>
-                          )}
-                          {['text', 'email', 'phone', 'number', 'date'].includes(field.type) && (
-                            <input id={`field-${field.name}`} type={field.type === 'phone' ? 'tel' : field.type} required={field.required}
-                              placeholder={field.placeholder} value={value} onChange={(event) => set(field.name, event.target.value)} className={base} />
-                          )}
-                          {field.type === 'textarea' && (
-                            <textarea id={`field-${field.name}`} required={field.required} rows={4} placeholder={field.placeholder}
-                              value={value} onChange={(event) => set(field.name, event.target.value)} className={base} />
-                          )}
-                          {field.type === 'select' && (
-                            <div className="relative">
-                              <select id={`field-${field.name}`} required={field.required} value={value} onChange={(event) => set(field.name, event.target.value)}
-                                className={`${base} appearance-none pr-10 ${value ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>
-                                <option value="">Choose…</option>
-                                {(field.options || []).map((option: string) => <option key={option} value={option}>{option}</option>)}
-                              </select>
-                              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                            </div>
-                          )}
-                          {field.type === 'photo' && (
-                            <PhotoField value={typeof value === 'string' ? value : ''} onChange={(next) => set(field.name, next)} />
-                          )}
-                          {field.type === 'radio' && (
-                            <div className="flex flex-wrap gap-2">
-                              {(field.options || []).map((option: string) => {
-                                const active = value === option;
-                                return (
-                                  <label key={option}
-                                    className={`cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${active ? 'border-brand bg-brand/5 text-brand ring-1 ring-brand/30' : 'border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'}`}>
-                                    <input type="radio" name={field.name} required={field.required} checked={active} onChange={() => set(field.name, option)} className="sr-only" /> {option}
-                                  </label>
-                                );
-                              })}
-                            </div>
-                          )}
-                          {field.type === 'checkbox' && (
-                            <div className="flex flex-wrap gap-3">
-                              {(field.options || []).map((option: string) => {
-                                const list: string[] = Array.isArray(value) ? value : [];
-                                const active = list.includes(option);
-                                return (
-                                  <label key={option}
-                                    className={`cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${active ? 'border-brand bg-brand/5 text-brand ring-1 ring-brand/30' : 'border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'}`}>
-                                    <input type="checkbox" checked={active}
-                                      onChange={(event) => set(field.name, event.target.checked ? [...list, option] : list.filter((item) => item !== option))} className="sr-only" /> {option}
-                                  </label>
-                                );
-                              })}
-                            </div>
-                          )}
-                          {field.type === 'consent' && (
-                            <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-sm transition ${value === true ? 'border-brand bg-brand/5' : 'border-slate-200 hover:border-slate-300 dark:border-slate-700'}`}>
-                              <input type="checkbox" required checked={value === true} onChange={(event) => set(field.name, event.target.checked)} className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#3b6ea8]" />
-                              <span className="text-slate-600 dark:text-slate-300">{field.label}{field.help ? ` — ${field.help}` : ''}</span>
-                            </label>
-                          )}
-                          {field.help && field.type !== 'consent' && <p className="mt-1 text-xs text-slate-500">{field.help}</p>}
+                          <DynamicField field={field} value={value} set={set} />
                         </div>
                       );
                     })}

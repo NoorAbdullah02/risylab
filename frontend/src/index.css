@@ -492,15 +492,15 @@ button:active:not(:disabled) {
 /* Gloss on solid inline CTA links and buttons across the site.
    A top highlight is layered over the solid colour; the text stays above it. */
 /* Primary CTA links and buttons: vivid royal blue (5.17:1 with white). */
-:is(a, button)[class*="bg-brand-strong"]:not([class*="from-"]) {
+:is(a, button):is([class^="bg-brand-strong"], [class*=" bg-brand-strong"]):not([class*="from-"]) {
   background-color: #2563eb;
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 54%);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.3) inset, 0 12px 24px -14px rgba(30, 64, 175, 0.55);
 }
-:is(a, button)[class*="bg-brand-strong"]:not([class*="from-"]):hover {
+:is(a, button):is([class^="bg-brand-strong"], [class*=" bg-brand-strong"]):not([class*="from-"]):hover {
   background-color: #1d4ed8;
 }
-:is(a, button)[class*="bg-slate-900"]:not([class*="from-"]) {
+:is(a, button):is([class^="bg-slate-900"], [class*=" bg-slate-900"]):not([class*="from-"]) {
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 54%);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 12px 24px -14px rgba(15, 23, 42, 0.5);
 }
@@ -754,3 +754,150 @@ button:active:not(:disabled) {
   .faq-answer > p { animation: none; }
   .chat-panel, .msg-in, .launcher { animation: none; }
 }
+
+/* ------------------------------ form fields ----------------------------- */
+.field {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  padding: 0.75rem 0.875rem;
+  font-size: 0.875rem;
+  color: #0f172a;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.field:hover { border-color: #94a3b8; }
+.field:focus { outline: none; border-color: #3b6ea8; box-shadow: 0 0 0 4px rgba(59, 110, 168, 0.16); }
+.dark .field { background: #0f172a; border-color: #475569; color: #fff; }
+.field-chip {
+  cursor: pointer;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  padding: 0.55rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #475569;
+}
+.dark .field-chip { border-color: #475569; color: #cbd5e1; }
+.field-chip-on, .dark .field-chip-on { border-color: #24507f; background: #24507f; color: #fff; }
+.field-chip:focus-within { outline: 2px solid #3b6ea8; outline-offset: 2px; }
+
+/* Perforation between a ticket and its stub: two notches and a dashed line. */
+.ticket-tear {
+  position: relative;
+  border-top: 2px dashed rgba(100, 116, 139, 0.35);
+}
+.ticket-tear::before, .ticket-tear::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #fbf9f4;
+}
+.ticket-tear::before { left: -8px; }
+.ticket-tear::after { right: -8px; }
+.dark .ticket-tear::before, .dark .ticket-tear::after { background: #020617; }
+
+/* A light pool that follows the cursor across every card. */
+.premium-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(59, 110, 168, 0.1), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+@media (hover: hover) { .premium-card:hover::after { opacity: 1; } }
+
+/* --------------------------- Premium layer ---------------------------- *
+ * Ink navy with champagne gold: used for the deep feature bands, primary
+ * actions and card edges.
+ */
+.obsidian {
+  background-color: #0b1224;
+  background-image:
+    radial-gradient(700px 420px at 85% 0%, rgba(59, 110, 168, 0.35), transparent 65%),
+    radial-gradient(560px 360px at 0% 100%, rgba(201, 151, 63, 0.18), transparent 65%);
+  border-block: 1px solid rgba(226, 189, 116, 0.25);
+}
+.gold-text {
+  background-image: linear-gradient(100deg, #f6e3b4, #e2bd74 45%, #c9973f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.orbit { transform-origin: 100px 100px; animation: orbit 60s linear infinite; }
+@keyframes orbit { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .orbit { animation: none; } }
+
+/* Member cards: a gold sheen sweeps across on hover. */
+.holo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 40%, rgba(246, 227, 180, 0.4) 50%, transparent 60%) 150% 0 / 250% 100% no-repeat;
+  transition: background-position 0.8s ease;
+}
+.holo:hover::before { background-position: -50% 0; }
+.premium-card:hover { border-color: rgba(201, 151, 63, 0.55); }
+@media (prefers-reduced-motion: reduce) { .holo::before { display: none; } }
+
+/* ------------------------------ Buttons ------------------------------- *
+ * One system for the whole site and the admin panel.
+ *   gold: the main call to action (.btn-primary, .cta-gradient, .cta-fill)
+ *   ink:  every other solid button and selected chip (bg-brand-strong)
+ * A light follows the cursor (--bx/--by, set in main.tsx).
+ */
+:root .btn-primary,
+:root .cta-gradient,
+:root .cta-fill {
+  color: #14203d !important;
+  text-shadow: none;
+  border-color: transparent;
+  background:
+    radial-gradient(90px circle at var(--bx, -100px) var(--by, -100px), rgba(255, 255, 255, 0.75), transparent 70%),
+    linear-gradient(110deg, #c9973f 0%, #f3dca6 28%, #e2bd74 50%, #fbeecb 70%, #c9973f 100%) 0% 0 / 220% 100%;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -2px 0 rgba(122, 84, 22, 0.28), 0 14px 28px -16px rgba(169, 117, 42, 0.95);
+  transition: background-position 0.6s ease, box-shadow 0.25s ease, transform 0.2s ease;
+}
+:root .btn-primary:hover,
+:root .cta-gradient:hover,
+:root a:hover > .cta-gradient,
+:root button:hover > .cta-fill,
+:root a:hover > .cta-fill {
+  background-position: 0 0, 100% 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -2px 0 rgba(122, 84, 22, 0.28), 0 20px 36px -16px rgba(201, 151, 63, 1);
+}
+:root :is(a, button):is([class^="bg-brand-strong"], [class*=" bg-brand-strong"]):not([class*="from-"]) {
+  color: #fff;
+  background:
+    radial-gradient(90px circle at var(--bx, -100px) var(--by, -100px), rgba(226, 189, 116, 0.45), transparent 70%),
+    linear-gradient(135deg, #2b4a7f 0%, #111d3a 100%);
+  box-shadow: inset 0 0 0 1px rgba(226, 189, 116, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 26px -16px rgba(11, 18, 36, 0.85);
+}
+:root :is(a, button):is([class^="bg-brand-strong"], [class*=" bg-brand-strong"]):not([class*="from-"]):hover {
+  box-shadow: inset 0 0 0 1px #e2bd74, inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 18px 32px -16px rgba(201, 151, 63, 0.8);
+}
+/* Quiet buttons pick up the gold on hover. */
+:root .btn-outline:hover { border-color: #c9973f; color: #8a601c; box-shadow: 0 12px 24px -18px rgba(201, 151, 63, 0.9); }
+.dark .btn-outline:hover { color: #f1d9a5; }
+:is(.btn-primary, .btn-outline):active, :root :is(a, button):is([class^="bg-brand-strong"], [class*=" bg-brand-strong"]):active { transform: scale(0.97); }
+
+/* ------------------------------- Admin -------------------------------- */
+.admin-shell .admin-side { border-block: 0; border-right: 1px solid rgba(226, 189, 116, 0.3); }
+.admin-side .admin-scroll { scrollbar-color: rgba(226, 189, 116, 0.35) transparent; }
+.admin-shell main thead { background: #111d3a !important; }
+.admin-shell main thead th { color: #f1d9a5; letter-spacing: 0.08em; }
+.admin-shell main tbody tr { transition: background-color 0.15s ease, box-shadow 0.15s ease; }
+.admin-shell main tbody tr:hover { background: #fbf6ea; box-shadow: inset 3px 0 0 #c9973f; }
+.admin-shell main input:not([type='checkbox']):focus,
+.admin-shell main select:focus,
+.admin-shell main textarea:focus { border-color: #c9973f; box-shadow: 0 0 0 4px rgba(201, 151, 63, 0.14); outline: none; }
+.admin-shell input[type='checkbox'] { accent-color: #1b2d52; }

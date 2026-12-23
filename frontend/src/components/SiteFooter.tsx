@@ -39,7 +39,7 @@ export const SiteFooter: React.FC = () => {
   };
 
   return (
-    <footer className="lab-grid safe-bottom relative mt-8 overflow-hidden border-t border-slate-200 bg-[#f8f4ec] text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
+    <footer className="dark obsidian safe-bottom relative mt-8 overflow-hidden text-slate-300">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-strong via-brand to-gold opacity-80" />
       <span className="pointer-events-none absolute -bottom-6 right-2 select-none text-[5.5rem] font-black leading-none tracking-tighter text-slate-900/[0.04] sm:text-[8rem] dark:text-white/[0.04]">RisyLab</span>
 
@@ -109,7 +109,7 @@ export const SiteFooter: React.FC = () => {
             <div className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-brand/10 blur-3xl" />
             <div className="relative">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] text-white shadow-[0_1px_0_rgba(255,255,255,0.35)_inset,0_8px_18px_-8px_rgba(29,78,216,0.9)]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl cta-gradient">
                   <Send className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
@@ -134,7 +134,7 @@ export const SiteFooter: React.FC = () => {
                   />
                 </div>
                 <button type="submit" disabled={state === 'busy'}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#2563eb] to-[#1d4ed8] px-3 py-3 text-xs font-bold text-white shadow-[0_1px_0_rgba(255,255,255,0.4)_inset,0_10px_22px_-12px_rgba(29,78,216,0.9)] transition hover:-translate-y-0.5 disabled:opacity-60">
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl cta-gradient px-3 py-3 text-xs font-bold transition hover:-translate-y-0.5 disabled:opacity-60">
                   {state === 'busy' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />} Subscribe
                 </button>
                 <p className="text-center text-[11px] text-slate-600 dark:text-slate-400">No spam. Unsubscribe anytime.</p>

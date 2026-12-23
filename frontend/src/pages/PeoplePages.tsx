@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowUpRight, Github, GraduationCap, Linkedin, Mail, MapPin, BadgeCheck, Search } from 'lucide-react';
-import { Container, Section, PageHero, Badge, Card, Loading, Empty, ErrorBox, Prose, ShareBar, CtaBand } from '../components/ui';
+import { Container, Section, PageHero, Badge, Card, Loading, Empty, ErrorBox, Prose, ShareBar, CtaBand, useTilt } from '../components/ui';
 import FounderSpotlight from '../components/Founder/FounderSpotlight';
 import { Link } from '../router';
 import { useApi, ListResponse } from '../lib/api';
@@ -99,6 +99,18 @@ We keep our records honest:                   every publication, project and cer
 
 /* ------------------------------ Members ----------------------------- */
 
+/** A member card that leans toward the cursor, with a passing gold sheen. */
+const TiltCard: React.FC<{ delay: number; children: React.ReactNode }> = ({ delay, children }) => {
+  const tilt = useTilt<HTMLDivElement>(7);
+  return (
+    <div className="rise" style={{ animationDelay: `${delay}ms` }}>
+      <div ref={tilt.ref} onPointerMove={tilt.onPointerMove} onPointerLeave={tilt.onPointerLeave} className="tilt h-full">
+        <Card className="holo group h-full overflow-hidden">{children}</Card>
+      </div>
+    </div>
+  );
+};
+
 export const MembersPage: React.FC = () => {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
@@ -145,7 +157,7 @@ export const MembersPage: React.FC = () => {
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {shown.map((member, index) => (
-              <Card key={member.id} style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }} className="rise lift group overflow-hidden">
+              <TiltCard key={member.id} delay={Math.min(index, 8) * 60}>
                 <Link to={`/members/${member.id}`} className="block">
                   <div className="relative aspect-[4/5] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
                     {member.photo ? (
@@ -168,7 +180,7 @@ export const MembersPage: React.FC = () => {
                     <span className="inline-flex items-center gap-0.5 font-semibold text-brand transition group-hover:gap-1.5">View profile <ArrowUpRight className="h-3 w-3" /></span>
                   </div>
                 </Link>
-              </Card>
+              </TiltCard>
             ))}
           </div>
 

@@ -2,6 +2,7 @@ import React, { useEffect, Suspense, lazy } from 'react';
 import { RouterProvider, matches, useRouter } from './router';
 import { SiteHeader } from './components/SiteHeader';
 import { SiteFooter } from './components/SiteFooter';
+import { CommandPalette } from './components/CommandPalette';
 import { BackToTop } from './components/ui';
 // The home page is in the main bundle — it is the landing route and its code
 // must not cost an extra round trip before the hero paints.
@@ -226,6 +227,7 @@ const Shell: React.FC = () => {
       </main>
       <SiteFooter />
       <BackToTop />
+      <CommandPalette />
       <Suspense fallback={null}><ChatWidget /></Suspense>
     </div>
   );

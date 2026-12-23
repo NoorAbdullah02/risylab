@@ -15,7 +15,7 @@ export const Dashboard: React.FC = () => {
 
   const counts = data?.counts || {};
   const cards = [
-    { label: 'Members', value: counts.members, hint: `${counts.activeMembers} active`, to: '/admin/members', Icon: Users, tone: 'from-[#2563eb] to-[#1d4ed8] text-white' },
+    { label: 'Members', value: counts.members, hint: `${counts.activeMembers} active`, to: '/admin/members', Icon: Users, tone: 'from-[#1b2d52] to-[#0b1224] text-white' },
     { label: 'Applications', value: counts.applications, hint: `${counts.submissionTotal} total`, to: '/admin/applications', Icon: ClipboardList },
     { label: 'Certificates', value: counts.certificates, hint: 'valid', to: '/admin/certificates', Icon: FileBadge },
     { label: 'Webinars', value: counts.webinars, hint: 'all sessions', to: '/admin/webinars', Icon: CalendarDays },
@@ -24,6 +24,13 @@ export const Dashboard: React.FC = () => {
     { label: 'New messages', value: counts.messages, hint: 'contact form', to: '/admin/contacts', Icon: Mail },
     { label: 'Subscribers', value: counts.subscribers, hint: 'confirmed', to: '/admin/newsletter', Icon: Mailbox },
   ];
+
+  const attention = [
+    { n: counts.applications, label: 'applications to review', to: '/admin/applications' },
+    { n: counts.pendingPayments, label: 'payments to verify', to: '/admin/registrations' },
+    { n: counts.messages, label: 'new messages', to: '/admin/contacts' },
+    { n: data?.mail?.failed, label: 'failed emails', to: '/admin/outbox' },
+  ].filter((item) => item.n > 0);
 
   const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -53,22 +60,32 @@ export const Dashboard: React.FC = () => {
         </div>
       )}
 
-      {data?.mail?.failed > 0 && (
-        <div className="mb-5">
-          <Notice tone="error">
-            {data.mail.failed} email{data.mail.failed === 1 ? '' : 's'} failed to send. Open <Link to="/admin/outbox" className="font-semibold underline">Email outbox</Link> to see the errors.
-          </Notice>
-        </div>
-      )}
+      <Panel className="mb-5 p-4">
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Needs your attention</p>
+        {attention.length ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {attention.map((item) => (
+              <Link key={item.label} to={item.to}
+                className="group inline-flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50 py-2 pl-2 pr-3 text-sm font-semibold text-amber-800 transition hover:-translate-y-0.5 hover:shadow-sm">
+                <span className="flex h-7 min-w-7 items-center justify-center rounded-lg bg-white px-1.5 text-sm font-black tabular-nums">{item.n}</span>
+                {item.label}
+                <ArrowUpRight className="h-3.5 w-3.5 opacity-60 transition group-hover:opacity-100" />
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-2 text-sm text-slate-500">All clear. Nothing is waiting for you.</p>
+        )}
+      </Panel>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map(({ label, value, hint, to, Icon, tone }) => (
           <Link key={label} to={to}
             className={`group relative overflow-hidden rounded-2xl border p-4 transition duration-300 hover:-translate-y-0.5 ${
-              tone ? `border-transparent bg-gradient-to-br ${tone} shadow-[0_18px_40px_-24px_rgba(59,110,168,0.9)]` : 'shadow-soft border-slate-200/80 bg-white hover:border-brand/40 hover:shadow-soft-lg'
+              tone ? `border-[#e2bd74]/50 bg-gradient-to-br ${tone} shadow-[0_20px_44px_-24px_rgba(11,18,36,0.9)]` : 'shadow-soft border-slate-200/80 bg-white hover:border-[#c9973f]/60 hover:shadow-soft-lg'
             }`}>
             <div className="relative flex items-center justify-between">
-              <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${tone ? 'bg-white/15 text-white' : 'bg-brand/10 text-brand'}`}>
+              <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${tone ? 'bg-[#e2bd74]/20 text-[#f6e3b4]' : 'bg-[#c9973f]/10 text-[#8a601c]'}`}>
                 <Icon className="h-4 w-4" />
               </span>
               <ArrowUpRight className={`h-3.5 w-3.5 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${tone ? 'text-white/70' : 'text-slate-300'}`} />

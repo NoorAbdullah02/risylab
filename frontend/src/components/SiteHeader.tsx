@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, BookOpen, CalendarDays, ChevronDown, FlaskConical, Mail, Menu, Moon, Sun, Users, Building2, X } from 'lucide-react';
+import { Search, ArrowUpRight, BookOpen, CalendarDays, ChevronDown, FlaskConical, Mail, Menu, Moon, Sun, Users, Building2, X } from 'lucide-react';
+import { openPalette } from './CommandPalette';
 import { Container } from './ui';
 import { Link, useRouter } from '../router';
 const logo = '/icon-192.png';
@@ -206,6 +207,10 @@ export const SiteHeader: React.FC = () => {
           </nav>
 
           <div className="flex items-center gap-2">
+            <button type="button" onClick={openPalette} aria-label="Search (Ctrl+K)" title="Search (Ctrl+K)"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center gap-2 rounded-full border border-slate-200 text-slate-600 transition hover:border-gold hover:text-brand-strong dark:border-slate-700 dark:text-slate-300">
+              <Search className="h-4 w-4" />
+            </button>
             <span className="hidden xl:inline-flex"><ThemeToggle tone={overHero ? 'dark' : 'light'} labeled /></span>
             <span className="xl:hidden"><ThemeToggle tone={overHero ? 'dark' : 'light'} /></span>
             <Link to="/join" className="conic-border hidden rounded-full shadow-[0_8px_22px_-6px_rgba(59,110,168,0.9)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-6px_rgba(59,110,168,1)] sm:inline-flex">

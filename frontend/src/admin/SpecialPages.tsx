@@ -76,7 +76,7 @@ export const Applications: React.FC<{ me: Me }> = ({ me }) => {
         {list.error && <div className="p-4"><Notice tone="error">{list.error}</Notice></div>}
         {list.data && (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-sm">
+            <table className="w-full min-w-[720px] text-left text-sm [&_td]:!px-2 [&_th]:!px-2">
               <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
                 <tr>{['Code', 'Applicant', 'Email', 'Status', 'Received'].map((head) => <th key={head} className="px-3 py-2.5 font-semibold">{head}</th>)}<th /></tr>
               </thead>
@@ -207,7 +207,7 @@ export const Certificates: React.FC<{ me: Me }> = ({ me }) => {
         {error && <div className="p-4"><Notice tone="error">{error}</Notice></div>}
         {data && (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-sm">
+            <table className="w-full min-w-[720px] text-left text-sm [&_td]:!px-2 [&_th]:!px-2">
               <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
                 <tr>{['Certificate ID', 'Recipient', 'Title', 'Type', 'Issued', 'Status', ''].map((head) => <th key={head} className="px-3 py-2.5 font-semibold">{head}</th>)}</tr>
               </thead>
@@ -337,7 +337,26 @@ const IssueCertificate: React.FC<{ onClose: () => void; onSaved: (message: strin
 export const Registrations: React.FC = () => {
   const [kind, setKind] = useState<'webinar' | 'event'>('webinar');
   const { data, loading, error, reload } = useAdminApi<{ data: any[] }>(`/registrations?kind=${kind}`, [kind]);
-  React.useEffect(() => { setSelected(new Set()); }, [kind, data]);
+  const [query, setQuery] = useState('');
+  const [payment, setPayment] = useState<'all' | 'pending' | 'paid' | 'free'>('all');
+  // The list refreshes itself, so selection is reset only when the view changes.
+  React.useEffect(() => { setSelected(new Set()); }, [kind, payment, query]);
+
+  const all: any[] = (data as any)?.kind === kind ? data!.data : [];
+  const needle = query.trim().toLowerCase();
+  const rows = all.filter((row) =>
+    (kind === 'event' || payment === 'all' || row.paymentStatus === payment)
+    && (!needle || [row.name, row.email, row.eventTitle, row.paymentRef].some((value) => String(value || '').toLowerCase().includes(needle))));
+  const pending = all.filter((row) => row.paymentStatus === 'pending' && row.status !== 'cancelled');
+  const collected = all.filter((row) => row.paymentStatus === 'paid').reduce((sum, row) => sum + Number(row.amount || 0), 0);
+  const stats = [
+    { label: 'Registrations', value: all.length },
+    { label: 'Attended', value: all.filter((row) => row.status === 'attended').length },
+    ...(kind === 'webinar' ? [
+      { label: 'Payments to verify', value: pending.length },
+      { label: 'Collected', value: `৳${collected.toLocaleString('en-US')}` },
+    ] : []),
+  ];
 
   // Refresh automatically so new registrations show up without a manual reload.
   React.useEffect(() => {
@@ -352,8 +371,8 @@ export const Registrations: React.FC = () => {
     return next;
   });
   const toggleAll = () => setSelected((current) => {
-    if (current.size === (data?.data?.length || 0)) return new Set();
-    return new Set((data?.data || []).map((row: any) => row.id));
+    if (current.size === rows.length) return new Set();
+    return new Set(rows.map((row) => row.id));
   });
   const bulkUpdate = async (status: 'attended' | 'registered') => {
     if (selected.size === 0) return;
@@ -367,6 +386,7 @@ export const Registrations: React.FC = () => {
   };
 
   const update = async (row: any, status: string, paymentStatus?: string) => {
+    if (paymentStatus === 'paid' && !window.confirm(`Mark ৳${row.amount} from ${row.name} as paid?\nTransaction: ${row.paymentRef || 'none given'}\n\nA confirmation email with the join link is sent.`)) return;
     try {
       await adminApi(`/registrations/${kind}/${row.id}`, { method: 'PATCH', body: JSON.stringify({ status, ...(paymentStatus ? { paymentStatus } : {}) }) });
       reload();
@@ -391,13 +411,30 @@ export const Registrations: React.FC = () => {
           </>
         )}
       </div>
+      <div className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {stats.map((stat) => (
+          <Panel key={stat.label} className="p-3.5">
+            <p className="text-xl font-black leading-none tabular-nums text-slate-900">{stat.value}</p>
+            <p className="mt-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">{stat.label}</p>
+          </Panel>
+        ))}
+      </div>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search registrations"
+          placeholder="Search name, email, session or transaction ID"
+          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm sm:max-w-xs" />
+        {kind === 'webinar' && (['all', 'pending', 'paid', 'free'] as const).map((value) => (
+          <button key={value} type="button" onClick={() => setPayment(value)} aria-pressed={payment === value}
+            className={`rounded-full border px-3 py-2 text-xs font-semibold capitalize ${payment === value ? 'border-brand bg-brand/10 text-brand-strong' : 'border-slate-200 bg-white text-slate-600'}`}>{value}</button>
+        ))}
+      </div>
       <Panel>
-        {loading && <Loading />}
+        {loading && !all.length && <Loading />}
         {error && <div className="p-4"><Notice tone="error">{error}</Notice></div>}
         {data && (
           <>
           <ul className="divide-y divide-slate-100 sm:hidden">
-            {data.data.map((row) => (
+            {rows.map((row) => (
               <li key={row.id} className="p-3">
                 <div className="flex items-start justify-between gap-2">
                   <input type="checkbox" checked={selected.has(row.id)} onChange={() => toggle(row.id)} className="mt-1" />
@@ -413,7 +450,7 @@ export const Registrations: React.FC = () => {
                     {row.paymentStatus === 'pending' ? (
                       <>
                         <Tag tone="amber">৳{row.amount} pending</Tag>
-                        <Btn tone="ghost" onClick={() => update(row, row.status, 'paid')}>Mark paid</Btn>
+                        <Btn tone="ghost" className="whitespace-nowrap" onClick={() => update(row, row.status, 'paid')}>Mark paid</Btn>
                       </>
                     ) : row.paymentStatus === 'paid' ? (
                       <Tag tone="green">৳{row.amount} paid</Tag>
@@ -431,23 +468,23 @@ export const Registrations: React.FC = () => {
                 </div>
               </li>
             ))}
-            {data.data.length === 0 && <li><EmptyRow text="No registrations yet." /></li>}
+            {rows.length === 0 && <li><EmptyRow text={all.length ? 'Nothing matches this filter.' : 'No registrations yet.'} /></li>}
           </ul>
 
           <div className="hidden overflow-x-auto sm:block">
-            <table className="w-full min-w-[720px] text-left text-sm">
+            <table className="w-full min-w-[720px] text-left text-sm [&_td]:!px-2 [&_th]:!px-2">
               <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th className="px-3 py-2.5 font-semibold"><input type="checkbox" checked={selected.size === (data?.data?.length || 0) && (data?.data?.length || 0) > 0} onChange={toggleAll} /></th>
+                  <th className="px-3 py-2.5 font-semibold"><input type="checkbox" checked={rows.length > 0 && selected.size === rows.length} onChange={toggleAll} /></th>
                   {['Session', 'Name', 'Email', 'Status', ...(kind === 'webinar' ? ['Payment'] : []), 'Registered', 'Mark'].map((head) => <th key={head} className="px-3 py-2.5 font-semibold">{head}</th>)}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {data.data.map((row) => (
-                  <tr key={row.id}>
+                {rows.map((row) => (
+                  <tr key={row.id} className="transition hover:bg-slate-50/70">
                     <td className="px-3 py-2.5"><input type="checkbox" checked={selected.has(row.id)} onChange={() => toggle(row.id)} /></td>
                     <td className="max-w-[240px] truncate px-3 py-2.5">{row.eventTitle}</td>
-                    <td className="px-3 py-2.5 font-medium">{row.name}</td>
+                    <td className="whitespace-nowrap px-3 py-2.5 font-medium">{row.name}</td>
                     <td className="px-3 py-2.5 text-slate-500">{row.email}</td>
                     <td className="px-3 py-2.5"><Tag tone={statusTone(row.status) as any}>{row.status.replaceAll('_', ' ')}</Tag></td>
                     {kind === 'webinar' && (
@@ -455,7 +492,7 @@ export const Registrations: React.FC = () => {
                         {row.paymentStatus === 'pending' ? (
                           <div className="flex items-center gap-1.5">
                             <Tag tone="amber">৳{row.amount} pending</Tag>
-                            <Btn tone="ghost" onClick={() => update(row, row.status, 'paid')}>Mark paid</Btn>
+                            <Btn tone="ghost" className="whitespace-nowrap" onClick={() => update(row, row.status, 'paid')}>Mark paid</Btn>
                           </div>
                         ) : row.paymentStatus === 'paid' ? (
                           <Tag tone="green">৳{row.amount} paid</Tag>
@@ -469,7 +506,7 @@ export const Registrations: React.FC = () => {
                     <td className="px-3 py-2.5"><Btn tone="ghost" onClick={() => update(row, row.status === 'attended' ? 'registered' : 'attended')}>{row.status === 'attended' ? 'Undo' : 'Attended'}</Btn></td>
                   </tr>
                 ))}
-                {data.data.length === 0 && <tr><td colSpan={7}><EmptyRow text="No registrations yet." /></td></tr>}
+                {rows.length === 0 && <tr><td colSpan={8}><EmptyRow text={all.length ? 'Nothing matches this filter.' : 'No registrations yet.'} /></td></tr>}
               </tbody>
             </table>
           </div>
@@ -912,7 +949,7 @@ export const Staff: React.FC<{ me: Me }> = ({ me }) => {
           <tbody className="divide-y divide-slate-100">
             {(data?.data || []).map((row) => (
               <tr key={row.id}>
-                <td className="px-3 py-2.5 font-medium">{row.name}</td>
+                <td className="whitespace-nowrap px-3 py-2.5 font-medium">{row.name}</td>
                 <td className="px-3 py-2.5 text-slate-500">{row.email}</td>
                 <td className="px-3 py-2.5">
                   {can(me, 'users.write') && row.role !== 'super_admin' ? (

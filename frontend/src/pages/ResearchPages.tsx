@@ -175,6 +175,8 @@ export const PublicationsPage: React.FC = () => {
   const [query, setQuery] = useState('');
   const publications = useApi<ListResponse<any>>('/publications');
   const rows = (publications.data?.data || []).filter((item) => !query || `${item.title} ${item.venue} ${item.doi}`.toLowerCase().includes(query.toLowerCase()));
+  const yearOf = (item: any) => String(item.publishedOn || '').slice(0, 4) || 'Undated';
+  const years = Array.from(new Set(rows.map(yearOf))).sort().reverse();
 
   return (
     <>
@@ -189,9 +191,14 @@ export const PublicationsPage: React.FC = () => {
           {publications.loading && <Loading />}
           {publications.error && <ErrorBox message={publications.error} />}
           {!publications.loading && rows.length === 0 && <Empty title="No publications match" hint="Try another search." />}
-          <div className="space-y-5">
-            {rows.map((item) => (
-              <Card key={item.id} className="group p-5 transition hover:-translate-y-1 hover:border-brand/40 hover:shadow-soft-lg sm:p-6">
+          {years.map((year) => (
+            <section key={year} className="relative grid gap-4 pb-10 sm:grid-cols-[5.5rem_minmax(0,1fr)]" aria-label={`Published ${year}`}>
+              <h2 className="self-start font-heading text-3xl font-semibold tabular-nums text-brand-strong sm:sticky sm:top-24 dark:text-blue-300">{year}</h2>
+              <div className="space-y-5 border-l-2 border-dashed border-slate-300 pl-4 sm:pl-6 dark:border-slate-700">
+            {rows.filter((item) => yearOf(item) === year).map((item) => (
+              <div key={item.id} className="relative">
+                <span className="absolute -left-[23px] top-7 h-3 w-3 rotate-45 bg-gold sm:-left-[31px]" aria-hidden="true" />
+              <Card className="group p-5 transition hover:-translate-y-1 hover:border-brand/40 hover:shadow-soft-lg sm:p-6">
                 <div className="flex flex-col gap-4 sm:flex-row">
                   {item.image && <img src={item.image} alt="" loading="lazy" decoding="async" className="h-24 w-32 shrink-0 rounded-lg object-contain" />}
                   <div className="min-w-0">
@@ -208,8 +215,11 @@ export const PublicationsPage: React.FC = () => {
                   </div>
                 </div>
               </Card>
+              </div>
             ))}
-          </div>
+              </div>
+            </section>
+          ))}
 
           <div className="mt-10">
             <CtaBand title="Read the work, then join it" text="Students and early-career researchers can join a project and work toward a publication."
