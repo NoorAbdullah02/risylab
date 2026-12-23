@@ -25,6 +25,8 @@ async function downloadFile(path: string, method = 'GET', filename = 'file.pdf')
 
 /* ---------------------------- applications --------------------------- */
 
+const payTone = (status: string): any => (status === 'paid' ? 'green' : status === 'refunded' ? 'red' : 'amber');
+
 export const Applications: React.FC<{ me: Me }> = ({ me }) => {
   const formIdFilter = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('formId') : null;
   const [status, setStatus] = useState(formIdFilter ? '' : 'pending');
@@ -84,7 +86,8 @@ export const Applications: React.FC<{ me: Me }> = ({ me }) => {
                   <tr key={row.id} className="hover:bg-slate-50">
                     <td className="px-3 py-2.5"><span className="code-chip">{row.code}</span></td>
                     <td className="px-3 py-2.5"><Person name={row.applicantName} /><span className="block pl-[2.625rem] text-xs text-slate-500">{row.applicantEmail}</span></td>
-                    <td className="px-3 py-2.5"><Tag tone={statusTone(row.status) as any}>{row.status.replaceAll('_', ' ')}</Tag></td>
+                    <td className="px-3 py-2.5"><Tag tone={statusTone(row.status) as any}>{row.status.replaceAll('_', ' ')}</Tag>
+                      {row.amount > 0 && <span className="mt-1 block"><Tag tone={payTone(row.paymentStatus)}>৳{row.amount} {row.paymentStatus === 'pending' ? 'to check' : row.paymentStatus}</Tag></span>}</td>
                     <td className="px-3 py-2.5 text-xs text-slate-500">{formatDateTime(row.createdAt)}</td>
                     <td className="px-3 py-2.5 text-right">
                       <div className="flex justify-end gap-1.5">
@@ -125,6 +128,20 @@ const ApplicationModal: React.FC<{ application: any; canReview: boolean; onClose
   const answers = application.data || {};
   const labels = Object.fromEntries((application.fields || []).map((field: any) => [field.name, field.label]));
 
+  const markPayment = async (paymentStatus: string) => {
+    setBusy(true);
+    setError('');
+    try {
+      await adminApi(`/submissions/${application.id}/payment`, { method: 'PATCH', body: JSON.stringify({ paymentStatus }) });
+      setSaved(paymentStatus === 'paid' ? 'Marked paid. A confirmation email was queued.' : 'Payment updated.');
+      onSaved();
+    } catch (problem: any) {
+      setError(problem.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const save = async () => {
     setBusy(true);
     setError('');
@@ -145,6 +162,17 @@ const ApplicationModal: React.FC<{ application: any; canReview: boolean; onClose
         <p><span className="font-semibold">{application.applicantName}</span> · {application.applicantEmail}</p>
         <p>Received {formatDateTime(application.createdAt)}</p>
       </div>
+
+      {application.amount > 0 && (
+        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-slate-700">
+          <div className="mr-auto">
+            <p className="font-semibold">৳{application.amount} by {application.paymentMethod} <Tag tone={payTone(application.paymentStatus)}>{application.paymentStatus}</Tag></p>
+            <p className="text-xs">From {application.paymentSender} · TrxID <code className="font-mono font-bold">{application.paymentRef}</code></p>
+          </div>
+          {canReview && application.paymentStatus !== 'paid' && <Btn busy={busy} onClick={() => markPayment('paid')}>Mark paid</Btn>}
+          {canReview && application.paymentStatus === 'paid' && <Btn tone="ghost" busy={busy} onClick={() => markPayment('refunded')}>Mark refunded</Btn>}
+        </div>
+      )}
 
       <div className="space-y-3">
         {Object.entries(answers).map(([key, value]) => (

@@ -4,6 +4,7 @@ import { Container, Section, PageHero, Badge, Card, Loading, Empty, ErrorBox, Pr
 import { Link } from '../router';
 import { DynamicField, isFilled, isShown } from '../components/DynamicField';
 import { themeStyle } from '../lib/formThemes';
+import { PaymentBox, emptyPayment } from '../components/PaymentBox';
 import MemberCardPreview from '../components/MemberCardPreview';
 import { api, useApi, ApiError } from '../lib/api';
 import { formatDateTime } from '../lib/format';
@@ -247,6 +248,7 @@ export const JoinPage: React.FC = () => {
   const [error, setError] = useState('');
   const [details, setDetails] = useState<string[]>([]);
 
+  const [payment, setPayment] = useState(emptyPayment);
   const set = (name: string, value: any) => setAnswers((current) => ({ ...current, [name]: value }));
 
   const sections: string[] = Array.from(new Set<string>((config?.fields || []).map((field: any) => field.section)));
@@ -266,7 +268,7 @@ export const JoinPage: React.FC = () => {
     try {
       const response = await api<{ code: string; title: string; message: string }>(`/forms/${config.slug}/submit`, {
         method: 'POST',
-        body: JSON.stringify({ answers }),
+        body: JSON.stringify({ answers, payment: config.payment ? { ...payment, method: payment.method || Object.keys(config.payment.numbers)[0] } : undefined }),
       });
       setResult(response);
       setState('done');
@@ -399,6 +401,8 @@ export const JoinPage: React.FC = () => {
                   ))}
                 </div>
               </div>
+
+              {config.payment && step === sections.length - 1 && <PaymentBox info={config.payment} value={payment} onChange={setPayment} />}
 
               {state === 'error' && (
                 <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
@@ -762,6 +766,7 @@ export const FormPage: React.FC<{ slug: string }> = ({ slug }) => {
   const [message, setMessage] = useState('');
   const [details, setDetails] = useState<string[]>([]);
 
+  const [payment, setPayment] = useState(emptyPayment);
   const set = (name: string, value: any) => setAnswers((current) => ({ ...current, [name]: value }));
 
   const submit = async (event: React.FormEvent) => {
@@ -769,7 +774,7 @@ export const FormPage: React.FC<{ slug: string }> = ({ slug }) => {
     setState('busy');
     setDetails([]);
     try {
-      const result = await api<{ message: string }>(`/forms/${slug}/submit`, { method: 'POST', body: JSON.stringify({ answers }) });
+      const result = await api<{ message: string }>(`/forms/${slug}/submit`, { method: 'POST', body: JSON.stringify({ answers, payment: form.payment ? { ...payment, method: payment.method || Object.keys(form.payment.numbers)[0] } : undefined }) });
       setMessage(result.message || 'Thank you.');
       setState('done');
     } catch (problem: any) {
@@ -793,7 +798,7 @@ export const FormPage: React.FC<{ slug: string }> = ({ slug }) => {
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{form.confirmationMessage || message}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link to="/" className="btn-primary">Back to the home page</Link>
-              <button type="button" className="btn-outline" onClick={() => { setAnswers({}); setState('idle'); }}>Send another response</button>
+              <button type="button" className="btn-outline" onClick={() => { setAnswers({}); setPayment(emptyPayment); setState('idle'); }}>Send another response</button>
             </div>
           </div>
         </Container>
@@ -817,7 +822,7 @@ export const FormPage: React.FC<{ slug: string }> = ({ slug }) => {
   const answered = needed.filter((field) => isFilled(answers[field.name])).length;
   const percent = needed.length ? Math.round((answered / needed.length) * 100) : 0;
   const clear = () => {
-    if (window.confirm('Clear everything you have typed in this form?')) { setAnswers({}); setState('idle'); }
+    if (window.confirm('Clear everything you have typed in this form?')) { setAnswers({}); setPayment(emptyPayment); setState('idle'); }
   };
 
   return (
@@ -845,6 +850,8 @@ export const FormPage: React.FC<{ slug: string }> = ({ slug }) => {
                   ))}
                 </React.Fragment>
               ))}
+
+              {form.payment && <PaymentBox info={form.payment} value={payment} onChange={setPayment} />}
 
               {state === 'error' && (
                 <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">

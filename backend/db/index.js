@@ -47,6 +47,14 @@ async function ensureTables() {
   // Added after the first migration; safe to run on every start.
   await pool.query(`ALTER TABLE forms ADD COLUMN IF NOT EXISTS theme TEXT NOT NULL DEFAULT ''`);
 
+  await pool.query(`ALTER TABLE forms ADD COLUMN IF NOT EXISTS fee INTEGER NOT NULL DEFAULT 0`);
+  await pool.query(`ALTER TABLE form_submissions
+    ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'free',
+    ADD COLUMN IF NOT EXISTS payment_method TEXT NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS payment_sender TEXT NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS payment_ref TEXT NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS amount INTEGER NOT NULL DEFAULT 0`);
+
   // Create bkash_payments if not exists (idempotent).
   await pool.query(`CREATE TABLE IF NOT EXISTS bkash_payments (
     id TEXT PRIMARY KEY,

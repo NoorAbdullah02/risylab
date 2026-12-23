@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { paymentAccounts } from '../lib/formPayment.js';
 import { and, asc, count, desc, eq, gte, inArray, like, or, sql } from 'drizzle-orm';
 import { existsSync, mkdirSync, renameSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
@@ -356,6 +357,7 @@ const RESOURCES = {
       requireLogin: { type: 'bool' },
       publish: { type: 'bool' },
       theme: { type: 'text', max: 20 },
+      fee: { type: 'int', min: 0, max: 100000, fallback: 0 },
     },
   },
 };
@@ -587,6 +589,25 @@ router.get('/submissions/:recordId', requirePermission('applications.read'), wra
   res.json({ data: { ...jsonFields(row), formTitle: form?.title || '', fields } });
 }));
 
+router.patch('/submissions/:recordId/payment', requirePermission('applications.review'), wrap(async (req, res) => {
+  const row = (await db.select().from(formSubmissions).where(eq(formSubmissions.id, req.params.recordId)))[0];
+  if (!row) throw notFound('Application not found.');
+  if (row.paymentStatus === 'free') throw bad('This response has no payment.');
+  const paymentStatus = oneOf(req.body.paymentStatus, ['pending', 'paid', 'refunded'], 'Payment status');
+  await db.update(formSubmissions).set({ paymentStatus, updatedAt: now() }).where(eq(formSubmissions.id, row.id));
+  audit(req, 'applications.payment', 'submission', row.id, paymentStatus);
+  if (paymentStatus === 'paid' && row.paymentStatus !== 'paid' && row.applicantEmail) {
+    const form = (await db.select().from(forms).where(eq(forms.id, row.formId)))[0];
+    await sendMail({
+      to: row.applicantEmail,
+      subject: `Payment confirmed: ${form?.title || 'your form'}`,
+      category: 'application',
+      body: emailTemplate('Your payment is confirmed', [`We received your payment of ৳${row.amount}.`, `Your reference: <strong>${row.code}</strong>`]),
+    });
+  }
+  res.json({ ok: true, paymentStatus });
+}));
+
 router.patch('/submissions/:recordId', requirePermission('applications.review'), wrap(async (req, res) => {
   const row = (await db.select().from(formSubmissions).where(eq(formSubmissions.id, req.params.recordId)))[0];
   if (!row) throw notFound('Application not found.');
@@ -774,7 +795,8 @@ router.get('/forms/:formId/fields', requirePermission('forms.read'), wrap(async 
   const rows = (await db.select().from(formFields).where(eq(formFields.formId, form.id)).orderBy(asc(formFields.sortOrder)));
   res.json({
     data: rows.map(jsonFields),
-    form: { id: form.id, title: form.title, description: form.description || '', slug: form.slug, publish: !!form.publish, theme: form.theme },
+    form: { id: form.id, title: form.title, description: form.description || '', slug: form.slug, publish: !!form.publish, theme: form.theme, fee: form.fee },
+    accounts: (await paymentAccounts()).numbers,
   });
 }));
 

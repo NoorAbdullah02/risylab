@@ -57,16 +57,24 @@ async function main() {
   };
   const made = await send('/api/admin/forms', 'POST', { title: `Form test ${Date.now()}`, theme: 'teal', publish: false }, 201);
   const base = `/api/admin/forms/${made.data.id}`;
+  const before = (await send('/api/admin/settings', 'GET', null, 200)).data;
+  const oldNumber = (Array.isArray(before) ? before.find((row) => row.key === 'payment_bkash')?.value : before?.payment_bkash) || '';
   try {
+    await send('/api/admin/settings', 'PUT', { payment_bkash: '01700000000' }, 200);
     await send(`${base}/fields`, 'POST', { label: 'Score', type: 'rating', required: true }, 201);
     await send(`${base}/fields`, 'POST', { label: 'Arrival', type: 'time' }, 201);
-    await send(base, 'PATCH', { publish: true }, 200);
+    await send(base, 'PATCH', { publish: true, fee: 50 }, 200);
     const shown = await send(`/api/forms/${made.data.slug}`, 'GET', null, 200);
-    if (shown.data.theme !== 'teal' || !shown.data.open) throw new Error('own form is not shown as saved');
-    await send(`/api/forms/${made.data.slug}/submit`, 'POST', { answers: { score: '9' } }, 400);
-    await send(`/api/forms/${made.data.slug}/submit`, 'POST', { answers: { score: '4', arrival: '10:30' } }, 201);
+    if (shown.data.theme !== 'teal' || !shown.data.open || shown.data.payment?.fee !== 50) throw new Error('own form is not shown as saved');
+    const refused = await send(`/api/forms/${made.data.slug}/submit`, 'POST', { answers: { score: '9' } }, 400);
+    if (!/TrxID/.test(JSON.stringify(refused))) throw new Error('a paid form accepted no transaction id');
+    const done = await send(`/api/forms/${made.data.slug}/submit`, 'POST', { answers: { score: '4', arrival: '10:30' }, payment: { method: 'bKash', sender: '01800000000', trxId: `T${Date.now()}` } }, 201);
+    const found = (await send(`/api/admin/submissions?formId=${made.data.id}`, 'GET', null, 200)).data.find((row) => row.code === done.code);
+    if (found?.paymentStatus !== 'pending' || found.amount !== 50) throw new Error('payment was not recorded');
+    await send(`/api/admin/submissions/${found.id}/payment`, 'PATCH', { paymentStatus: 'paid' }, 200);
     console.log('OK own form');
   } finally {
+    await send('/api/admin/settings', 'PUT', { payment_bkash: oldNumber }, 200);
     await send(base, 'DELETE', null, 200);
   }
   console.log('admin tests passed');

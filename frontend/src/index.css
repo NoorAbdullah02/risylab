@@ -1137,3 +1137,24 @@ body:has(.admin-shell)::after { background: linear-gradient(90deg, #4f46e5, #06b
 .tpl-teal { --t: #0d9488; }
 .tpl-purple { --t: #7c3aed; }
 .tpl-orange { --t: #ea580c; }
+
+/* ---- Payment on forms ---- */
+.gform-pay { min-width: 0; overflow: hidden; border-radius: 1.25rem; border: 1px solid #e2e8f0; background: #fff; padding: 0 1.5rem 1.4rem; box-shadow: 0 26px 50px -36px rgba(15, 23, 42, 0.6); }
+.dark .gform-pay { border-color: #1e293b; background: #0f172a; }
+.gform-pay-head { display: flex; align-items: center; justify-content: space-between; margin: 0 -1.5rem; padding: 1.1rem 1.5rem; color: #fff; background: linear-gradient(120deg, var(--fa, #1b2d52), color-mix(in srgb, var(--fa2, #c9973f) 60%, var(--fa, #1b2d52))); }
+.gform-steps { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 1rem; font-size: 0.75rem; font-weight: 700; color: #475569; }
+.dark .gform-steps { color: #cbd5e1; }
+.gform-steps li { display: flex; align-items: center; gap: 0.4rem; }
+.gform-steps span { display: inline-flex; width: 1.35rem; height: 1.35rem; align-items: center; justify-content: center; border-radius: 999px; background: color-mix(in srgb, var(--fa2, #c9973f) 20%, transparent); }
+.gform-bkash { --pay: #e2136e; }
+.gform-nagad { --pay: #e8590c; }
+.gform-method { display: flex; align-items: center; gap: 0.65rem; border-radius: 0.9rem; border: 2px solid #e2e8f0; padding: 0.7rem 0.9rem; font-weight: 800; color: #334155; transition: border-color 0.2s, background-color 0.2s, transform 0.2s; }
+.dark .gform-method { border-color: #334155; color: #e2e8f0; }
+.gform-method:hover { transform: translateY(-2px); border-color: var(--pay); }
+.gform-method[aria-pressed='true'] { border-color: var(--pay); background: color-mix(in srgb, var(--pay) 9%, transparent); color: var(--pay); }
+.gform-logo { display: inline-flex; width: 2.1rem; height: 2.1rem; align-items: center; justify-content: center; border-radius: 0.6rem; background: var(--pay); font-size: 1rem; color: #fff; }
+.gform-number { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.85rem; border-radius: 0.9rem; border: 2px dashed color-mix(in srgb, var(--pay) 45%, transparent); background: color-mix(in srgb, var(--pay) 5%, transparent); padding: 0.85rem 1.1rem; }
+.gform .gform-pay input.field { border: 1.5px solid transparent; border-radius: 0.75rem; background: #f6f4ee; font-weight: 400; }
+.dark .gform .gform-pay input.field { background: #1e293b; }
+.gform .gform-pay input.field:focus { border-color: var(--fa2, #c9973f); }
+@media (prefers-reduced-motion: reduce) { .gform-method:hover { transform: none; } }

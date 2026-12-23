@@ -332,6 +332,32 @@ const FormPreview: React.FC<{ title: string; description: string; theme: string;
 };
 
 /** The coloured card at the top: title and description, edited in place. */
+const FeeCard: React.FC<{ form: any; accounts: Record<string, string> }> = ({ form, accounts }) => {
+  const [fee, setFee] = useState<number>(form.fee || 0);
+  const autosave = useAutosave(fee, () => adminApi(`/forms/${form.id}`, { method: 'PATCH', body: JSON.stringify({ fee }) }));
+  const numbers = Object.entries(accounts);
+  return (
+    <div className="gf-card !pt-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="mr-auto text-sm font-semibold text-slate-900">Take a payment</span>
+        {fee > 0 && (
+          <label className="flex items-center gap-2 text-sm text-slate-600">Amount ৳
+            <input type="number" min={1} max={100000} value={fee} aria-label="Fee in taka"
+              onChange={(event) => setFee(Math.min(100000, Math.max(1, Math.round(Number(event.target.value)) || 1)))} className="gf-line w-24" />
+          </label>
+        )}
+        <button type="button" role="switch" aria-checked={fee > 0} aria-label="Take a payment" onClick={() => setFee(fee > 0 ? 0 : 100)}>
+          <span className={`gf-switch block ${fee > 0 ? 'gf-switch-on' : ''}`} aria-hidden="true" />
+        </button>
+      </div>
+      {fee > 0 && (numbers.length
+        ? <p className="mt-2 text-xs text-slate-500">People send money to {numbers.map(([name, number]) => `${name} ${number}`).join(' or ')} and give the TrxID. Check it, then mark it paid under View responses.</p>
+        : <div className="mt-2"><Notice tone="error">No bKash or Nagad number is set, so the form stays closed. <Link to="/admin/settings" className="font-semibold underline">Add one in Settings</Link>.</Notice></div>)}
+      <SaveState state={autosave.state} error={autosave.error} />
+    </div>
+  );
+};
+
 const TitleCard: React.FC<{ form: any }> = ({ form }) => {
   const [title, setTitle] = useState<string>(form.title || '');
   const [description, setDescription] = useState<string>(form.description || '');
@@ -358,7 +384,7 @@ const TitleCard: React.FC<{ form: any }> = ({ form }) => {
 };
 
 export const FormFields: React.FC<{ formId: string; fallbackTitle?: string }> = ({ formId, fallbackTitle }) => {
-  const { data, loading, error, reload } = useAdminApi<{ data: any[]; form: any }>(`/forms/${formId}/fields`);
+  const { data, loading, error, reload } = useAdminApi<{ data: any[]; form: any; accounts: Record<string, string> }>(`/forms/${formId}/fields`);
   const [tab, setTab] = useState<'questions' | 'preview'>('questions');
   const [activeId, setActiveId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -448,6 +474,7 @@ export const FormFields: React.FC<{ formId: string; fallbackTitle?: string }> = 
             {/* Kept mounted while previewing, so nothing typed is lost. */}
             <div className={tab === 'questions' ? 'space-y-3' : 'hidden'}>
               <TitleCard form={form} />
+              <FeeCard form={form} accounts={data.accounts || {}} />
               {fields.map((row: any, index: number) => (
                 <React.Fragment key={row.id}>
                   {sections.length > 1 && (index === 0 || fields[index - 1].section !== row.section) && <p className="gf-section">{row.section || 'Details'}</p>}

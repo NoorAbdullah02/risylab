@@ -6,6 +6,7 @@ import { db, schema, STORAGE_DIR, setting, json } from '../db/index.js';
 import { rateLimit, randomToken, createCode, audit } from '../lib/auth.js';
 import { publicUrl, qrDataUrl } from '../lib/documents.js';
 import * as bkash from '../lib/bkash.js';
+import { paymentAccounts } from '../lib/formPayment.js';
 import { sendMail, emailTemplate, mailerStatus, escapeHtml } from '../lib/mail.js';
 import {
   wrap, text, email, int, notFound, bad, conflict, pagination, paged, jsonFields, notify, notificationsForStaff,
@@ -972,6 +973,9 @@ router.get('/forms/:slug', wrap(async (req, res) => {
       : form.maxSubmissions > 0 && submitted >= form.maxSubmissions ? 'This form has reached its submission limit.'
         : '';
 
+  const accounts = form.fee > 0 ? await paymentAccounts() : null;
+  const noAccount = accounts && !Object.keys(accounts.numbers).length;
+
   res.json({
     data: {
       id: form.id,
@@ -987,8 +991,9 @@ router.get('/forms/:slug', wrap(async (req, res) => {
       submissions: submitted,
       requireLogin: !!form.requireLogin,
       theme: form.theme,
-      open: !closedReason,
-      closedReason,
+      payment: accounts && !noAccount ? { fee: form.fee, ...accounts } : null,
+      open: !closedReason && !noAccount,
+      closedReason: closedReason || (noAccount ? 'Payment is not set up for this form yet.' : ''),
       fields,
     },
   });
@@ -1077,6 +1082,25 @@ router.post('/forms/:slug/submit', rateLimit({ windowMs: 60 * 60_000, max: 6, me
     clean[field.name] = value;
   }
 
+  // The amount always comes from the form, never from the browser.
+  let payment = {};
+  if (form.fee > 0) {
+    const sent = req.body.payment && typeof req.body.payment === 'object' ? req.body.payment : {};
+    const { numbers } = await paymentAccounts();
+    const method = String(sent.method || '');
+    const sender = String(sent.sender || '').replace(/[\s-]/g, '');
+    const ref = String(sent.trxId || '').trim().toUpperCase();
+    if (!numbers[method]) errors.push('Choose how you sent the money.');
+    if (!/^(\+?88)?01[3-9]\d{8}$/.test(sender)) errors.push('Enter the mobile number you paid from.');
+    if (!/^[A-Z0-9]{6,20}$/.test(ref)) errors.push('Enter the transaction ID (TrxID) from your payment message.');
+    else {
+      const used = (await db.select({ id: formSubmissions.id }).from(formSubmissions)
+        .where(and(eq(formSubmissions.paymentRef, ref), sql`${formSubmissions.status} != 'rejected'`)))[0];
+      if (used) errors.push('This transaction ID has already been used.');
+    }
+    payment = { paymentStatus: 'pending', paymentMethod: method, paymentSender: sender, paymentRef: ref, amount: form.fee };
+  }
+
   if (errors.length) throw bad('Please check the form.', errors);
 
   const name = clean.full_name || clean.name || 'Applicant';
@@ -1109,6 +1133,7 @@ router.post('/forms/:slug/submit', rateLimit({ windowMs: 60 * 60_000, max: 6, me
     userId: req.user?.id || null,
     data: JSON.stringify(clean),
     status: 'pending',
+    ...payment,
   });
 
   notificationsForStaff('New application', `${name} submitted “${form.title}”.`, '/admin/applications');
@@ -1122,6 +1147,7 @@ router.post('/forms/:slug/submit', rateLimit({ windowMs: 60 * 60_000, max: 6, me
       body: emailTemplate(form.confirmationTitle, [
         `Hello ${escapeHtml(name)},`,
         form.confirmationMessage,
+        payment.paymentRef ? `We received your transaction ID ${payment.paymentRef}. We will check the payment and email you.` : '',
         `Your reference: <strong>${code}</strong>`,
       ], { label: 'Visit RisyLab', url: publicUrl('/') }),
     });
