@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { paymentAccounts } from '../lib/formPayment.js';
+import { certificateFile } from '../lib/certificateFile.js';
 import { CHOICE_TYPES, readRules } from '../lib/formRules.js';
 import { csvColumns, summarise } from '../lib/formSummary.js';
 import { and, asc, count, desc, eq, gte, inArray, like, or, sql } from 'drizzle-orm';
@@ -16,9 +17,9 @@ import {
   bad, bool, conflict, csv, dateTime, email, int, isoDate, jsonFields, list, notFound,
   oneOf, paged, pagination, sendCsv, text, wrap,
 } from '../lib/util.js';
-import { certificatePdf, memberCardPdf, publicUrl, qrDataUrl } from '../lib/documents.js';
+import { memberCardPdf, publicUrl, qrDataUrl } from '../lib/documents.js';
 import { emailTemplate, mailerStatus, outboxStats, retryFailedEmails, sendMail } from '../lib/mail.js';
-import { automationStatus, runAutomation } from '../lib/automation.js';
+import { automationStatus, issueEventCertificates, runAutomation } from '../lib/automation.js';
 import { mediaUpload, resourceUpload } from '../lib/upload.js';
 import { bumpDataVersion } from '../lib/dataVersion.js';
 import { cloudinaryConfigured, cloudinaryPublicId, destroyFromCloudinary, uploadToCloudinary } from '../lib/cloudinary.js';
@@ -1005,14 +1006,49 @@ router.get('/certificates/:recordId/pdf', requirePermission('certificates.read')
   const row = (await db.select().from(certificates).where(eq(certificates.id, req.params.recordId)))[0];
   if (!row) throw notFound('Certificate not found.');
   if (row.status !== 'valid') throw conflict('This certificate is revoked. A PDF is not available.');
-  const template = row.templateId
-    ? (await db.select().from(certificateTemplates).where(eq(certificateTemplates.id, row.templateId)))[0]
-    : {};
-  const file = await certificatePdf({
-    cert_no: row.certNo, type: row.type, title: row.title, recipient_name: row.recipientName,
-    issued_on: row.issuedOn, signatory: row.signatory, signatory_title: row.signatoryTitle,
-  }, template || {});
-  res.download(file, `${row.certNo}.pdf`);
+  res.download(await certificateFile(row), `${row.certNo}.pdf`);
+}));
+
+/* ------------------------------ event door ---------------------------- */
+
+const findEvent = async (eventId) => {
+  const event = (await db.select().from(events).where(eq(events.id, eventId)))[0];
+  if (!event) throw notFound('Event not found.');
+  return event;
+};
+
+router.get('/events/:eventId/attendance', requirePermission('events.attendance'), wrap(async (req, res) => {
+  const event = await findEvent(req.params.eventId);
+  const rows = await db.select().from(eventRegistrations).where(eq(eventRegistrations.eventId, event.id)).orderBy(asc(eventRegistrations.name));
+  const issued = (await db.select({ email: certificates.recipientEmail }).from(certificates).where(eq(certificates.eventId, event.id))).map((row) => row.email);
+  res.json({
+    event: { id: event.id, title: event.title, certificateEnabled: !!event.certificateEnabled },
+    data: rows.map((row) => ({ id: row.id, name: row.name, email: row.email, status: row.status, ticketCode: row.ticketCode, checkedInAt: row.checkedInAt, certificate: issued.includes(row.email) })),
+  });
+}));
+
+router.post('/events/:eventId/checkin', requirePermission('events.attendance'), wrap(async (req, res) => {
+  const event = await findEvent(req.params.eventId);
+  // A scanner or a pasted link may carry more than the code itself.
+  const code = String(req.body.code || '').toUpperCase().match(/RISY-TKT-[A-Z0-9]+/)?.[0];
+  if (!code) throw bad('That is not a ticket code.');
+  const row = (await db.select().from(eventRegistrations)
+    .where(and(eq(eventRegistrations.eventId, event.id), eq(eventRegistrations.ticketCode, code))))[0];
+  if (!row) throw notFound('No ticket with this code for this event.');
+  if (row.checkedInAt) return res.json({ ok: true, already: true, name: row.name });
+  if (row.status === 'cancelled') throw conflict(`${row.name}: this registration was cancelled.`);
+  if (row.status === 'waitlisted' && !req.body.force) return res.json({ ok: false, waitlisted: true, name: row.name });
+  await db.update(eventRegistrations).set({ status: 'attended', checkedInAt: now() }).where(eq(eventRegistrations.id, row.id));
+  audit(req, 'registration.checkin', 'event', row.id, row.name);
+  res.json({ ok: true, name: row.name });
+}));
+
+router.post('/events/:eventId/certificates', requirePermission('certificates.issue'), wrap(async (req, res) => {
+  const event = await findEvent(req.params.eventId);
+  if (!event.certificateEnabled) throw bad('Certificates are turned off for this event. Edit the event to turn them on.');
+  const issued = await issueEventCertificates(event);
+  audit(req, 'certificates.issue', 'event', event.id, String(issued));
+  res.json({ ok: true, issued });
 }));
 
 /* ------------------------------------------------------------------ *

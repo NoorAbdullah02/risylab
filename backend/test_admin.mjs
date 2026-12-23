@@ -48,13 +48,13 @@ async function main() {
     if (data === null || data === undefined) throw new Error(`${p} empty body`);
     console.log('OK', r.status, p);
   }
-  // Own form: create, colour it, ask a rating and a time, publish, answer it, then remove it.
   const send = async (url, method, body, expected) => {
     const r = await fetch(`${BASE}${url}`, { method, headers: { ...H, 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
     const data = await r.json().catch(() => ({}));
     if (r.status !== expected) throw new Error(`${method} ${url} -> ${r.status}: ${JSON.stringify(data).slice(0, 160)}`);
     return data;
   };
+  // Own form: create, colour it, ask a rating and a time, publish, answer it, then remove it.
   const made = await send('/api/admin/forms', 'POST', { title: `Form test ${Date.now()}`, theme: 'teal', publish: false }, 201);
   const base = `/api/admin/forms/${made.data.id}`;
   const before = (await send('/api/admin/settings', 'GET', null, 200)).data;
@@ -91,6 +91,26 @@ async function main() {
   } finally {
     await send('/api/admin/settings', 'PUT', { payment_bkash: oldNumber }, 200);
     await send(base, 'DELETE', null, 200);
+  }
+  // Event door: register, check in by code, issue the certificate and download it.
+  const event = (await send('/api/admin/events', 'POST', { title: `Door test ${Date.now()}`, startsAt: new Date(Date.now() + 86400000).toISOString(), status: 'registration_open', publish: true, certificateEnabled: true }, 201)).data;
+  try {
+    const mail = `door${Date.now()}@example.com`;
+    const joined = await send(`/api/events/${event.slug}/register`, 'POST', { name: 'Door Tester', email: mail }, 201);
+    const again = await send(`/api/events/${event.slug}/register`, 'POST', { name: 'Someone Else', email: mail }, 200);
+    if (again.ticket) throw new Error('a ticket was handed to whoever typed the email');
+    const desk = `/api/admin/events/${event.id}`;
+    await send(`${desk}/checkin`, 'POST', { code: 'RISY-TKT-NOTREAL' }, 404);
+    await send(`${desk}/checkin`, 'POST', { code: joined.ticket.toLowerCase() }, 200);
+    if (!(await send(`${desk}/checkin`, 'POST', { code: joined.ticket }, 200)).already) throw new Error('second scan was not noticed');
+    if ((await send(`${desk}/certificates`, 'POST', {}, 200)).issued !== 1) throw new Error('certificate was not issued');
+    const ticket = (await send(`/api/tickets/${joined.ticket}`, 'GET', null, 200)).data;
+    if (!ticket.checkedIn || !ticket.qr.startsWith('data:image/png') || !ticket.certificate) throw new Error('ticket page is incomplete');
+    const pdf = await fetch(`${BASE}${ticket.certificate.pdf}`);
+    if (!pdf.ok || !(await pdf.text()).startsWith('%PDF')) throw new Error('certificate PDF did not download');
+    console.log('OK event door');
+  } finally {
+    await send(`/api/admin/events/${event.id}`, 'DELETE', null, 200);
   }
   console.log('admin tests passed');
 }

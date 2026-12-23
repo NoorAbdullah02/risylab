@@ -36,6 +36,7 @@ const PostPage = lazy(() => import('./pages/ContentPages').then((m) => ({ defaul
 
 const ContactPage = lazy(() => import('./pages/MiscPages').then((m) => ({ default: m.ContactPage })));
 const JoinPage = lazy(() => import('./pages/MiscPages').then((m) => ({ default: m.JoinPage })));
+const TicketPage = lazy(() => import('./pages/TicketPage').then((m) => ({ default: m.TicketPage })));
 const FormPage = lazy(() => import('./pages/MiscPages').then((m) => ({ default: m.FormPage })));
 const NewsletterConfirmPage = lazy(() => import('./pages/MiscPages').then((m) => ({ default: m.NewsletterConfirmPage })));
 const FaqPage = lazy(() => import('./pages/MiscPages').then((m) => ({ default: m.FaqPage })));
@@ -87,6 +88,7 @@ const routes: Route[] = [
   { pattern: '/webinars/:slug/register', title: 'Register for a webinar', render: (params) => <WebinarRegisterPage slug={params.slug} /> },
   { pattern: '/webinars/:slug', title: 'Webinar', render: (params) => <WebinarPage slug={params.slug} /> },
   { pattern: '/events', title: 'Events', description: 'Workshops, competitions and events from RisyLab.', render: () => <EventsPage /> },
+  { pattern: '/tickets/:code', title: 'Your ticket', render: (params) => <TicketPage code={params.code} /> },
   { pattern: '/events/:slug', title: 'Event', render: (params) => <EventPage slug={params.slug} /> },
   { pattern: '/workshops', title: 'Workshops', render: () => <EventsPage category="workshop" title="Workshops" /> },
   { pattern: '/competitions', title: 'Competitions', render: () => <EventsPage category="competition" title="Competitions" /> },

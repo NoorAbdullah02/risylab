@@ -8,6 +8,7 @@ import { publicUrl, qrDataUrl } from '../lib/documents.js';
 import * as bkash from '../lib/bkash.js';
 import { paymentAccounts } from '../lib/formPayment.js';
 import { answerProblem } from '../lib/formRules.js';
+import { certificateFile } from '../lib/certificateFile.js';
 import { sendMail, emailTemplate, mailerStatus, escapeHtml } from '../lib/mail.js';
 import {
   wrap, text, email, int, notFound, bad, conflict, pagination, paged, jsonFields, notify, notificationsForStaff,
@@ -608,7 +609,7 @@ router.get('/events/:slug', wrap(async (req, res) => {
   res.json({ data: publicEvent(row, taken) });
 }));
 
-router.post('/events/:slug/register', rateLimit({ windowMs: 60 * 60_000, max: 15 }), wrap(async (req, res) => {
+router.post('/events/:slug/register', rateLimit({ windowMs: 60 * 60_000, max: 60 }), wrap(async (req, res) => {
   const event = (await db.select().from(events).where(and(eq(events.slug, req.params.slug), eq(events.publish, true))))[0];
   if (!event) throw notFound('Event not found.');
   if (!['registration_open', 'upcoming'].includes(event.status)) throw bad('Registration is not open for this event.');
@@ -623,7 +624,16 @@ router.post('/events/:slug/register', rateLimit({ windowMs: 60 * 60_000, max: 15
     .select()
     .from(eventRegistrations)
     .where(and(eq(eventRegistrations.eventId, event.id), eq(eventRegistrations.email, mail))))[0];
-  if (existing) return res.json({ ok: true, message: 'You are already registered for this event.', ticket: existing.ticketCode });
+  if (existing) {
+    // The ticket goes only to its own inbox: knowing someone's email must not reveal it.
+    await sendMail({
+      to: existing.email,
+      subject: `Your ticket: ${event.title}`,
+      category: 'event_registration',
+      body: emailTemplate('Your ticket', [`Hello ${escapeHtml(existing.name)},`, `Ticket code: <strong>${existing.ticketCode}</strong>`], { label: 'Open ticket', url: publicUrl(`/tickets/${existing.ticketCode}`) }),
+    });
+    return res.json({ ok: true, message: 'You are already registered. We emailed your ticket again.' });
+  }
 
   const takenRows = await db
     .select({ n: count() })
@@ -659,7 +669,7 @@ router.post('/events/:slug/register', rateLimit({ windowMs: 60 * 60_000, max: 15
       `Start: ${event.startsAt} UTC. Location: ${event.location || 'To be announced'}.`,
       `Ticket code: <strong>${ticket}</strong>`,
       'Show the QR code on your ticket at the entrance.',
-    ], { label: 'Open ticket', url: publicUrl(`/events/${event.slug}`) }),
+    ], { label: 'Open ticket', url: publicUrl(`/tickets/${ticket}`) }),
   });
 
   res.status(201).json({ ok: true, ticket, waitlisted: full, message: full ? 'You are on the waitlist.' : 'Your ticket is ready.' });
@@ -927,6 +937,30 @@ router.get('/verify/card/:token', wrap(async (req, res) => {
 router.get('/verify/card/:token/qr', wrap(async (req, res) => {
   const url = publicUrl(`/verify/card/${req.params.token}`);
   res.json({ dataUrl: await qrDataUrl(url, 320), url });
+}));
+
+router.get('/tickets/:code', wrap(async (req, res) => {
+  const row = (await db.select().from(eventRegistrations).where(eq(eventRegistrations.ticketCode, String(req.params.code).toUpperCase())))[0];
+  if (!row) throw notFound('Ticket not found.');
+  const event = (await db.select().from(events).where(eq(events.id, row.eventId)))[0];
+  const certificate = (await db.select().from(certificates)
+    .where(and(eq(certificates.eventId, row.eventId), eq(certificates.recipientEmail, row.email), eq(certificates.status, 'valid'))))[0];
+  res.set('Cache-Control', 'private, no-store');
+  res.json({
+    data: {
+      code: row.ticketCode, name: row.name, status: row.status, checkedIn: !!row.checkedInAt,
+      event: { title: event.title, slug: event.slug, startsAt: event.startsAt, location: event.location },
+      qr: await qrDataUrl(row.ticketCode, 420),
+      certificate: certificate ? { certNo: certificate.certNo, pdf: `/api/certificates/${certificate.token}/pdf` } : null,
+    },
+  });
+}));
+
+// Only the long random token opens the file; certificate numbers are guessable.
+router.get('/certificates/:token/pdf', rateLimit({ windowMs: 10 * 60_000, max: 30 }), wrap(async (req, res) => {
+  const row = (await db.select().from(certificates).where(eq(certificates.token, req.params.token)))[0];
+  if (!row || row.status !== 'valid') throw notFound('Certificate not found.');
+  res.download(await certificateFile(row), `${row.certNo}.pdf`);
 }));
 
 router.get('/verify/certificate/:certNo', wrap(async (req, res) => {

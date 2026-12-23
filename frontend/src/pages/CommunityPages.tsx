@@ -76,6 +76,7 @@ const SignupBox: React.FC<SignupProps> = ({ endpoint, label, fee = 0 }) => {
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
   const [bkashBusy, setBkashBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [ticket, setTicket] = useState('');
   const [details, setDetails] = useState<string[]>([]);
 
   const submit = async (event: React.FormEvent) => {
@@ -83,8 +84,9 @@ const SignupBox: React.FC<SignupProps> = ({ endpoint, label, fee = 0 }) => {
     setState('busy');
     setDetails([]);
     try {
-      const result = await api<{ message: string }>(endpoint, { method: 'POST', body: JSON.stringify({ ...form, paymentRef }) });
+      const result = await api<{ message: string; ticket?: string }>(endpoint, { method: 'POST', body: JSON.stringify({ ...form, paymentRef }) });
       setMessage(result.message);
+      setTicket(result.ticket || '');
       setState('done');
     } catch (problem: any) {
       setMessage(problem.message);
@@ -126,14 +128,21 @@ const SignupBox: React.FC<SignupProps> = ({ endpoint, label, fee = 0 }) => {
         </div>
         <div className="p-5">
           <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{message}</p>
+          {ticket && <Link to={`/tickets/${ticket}`} className="btn-primary mt-3 w-full justify-center">Open your ticket (QR)</Link>}
           <div className="ticket-tear my-4 pt-4">
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">Ticket holder</p>
             <p className="mt-1 break-words font-heading text-xl font-semibold text-slate-900 dark:text-white">{form.name}</p>
           </div>
           <ul className="mt-4 space-y-2 text-xs text-slate-500">
             {price > 0 && <li className="flex gap-2"><Receipt className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" /> We check your TrxID and confirm the seat by email.</li>}
-            <li className="flex gap-2"><Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" /> The join link goes to your email before the session.</li>
-            <li className="flex gap-2"><Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" /> Join 5 minutes early so we can let you in.</li>
+            {endpoint.startsWith('/events/') ? (
+              <li className="flex gap-2"><Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" /> Your ticket is in your email. Show its QR code at the entrance.</li>
+            ) : (
+              <>
+                <li className="flex gap-2"><Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" /> The join link goes to your email before the session.</li>
+                <li className="flex gap-2"><Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" /> Join 5 minutes early so we can let you in.</li>
+              </>
+            )}
           </ul>
         </div>
       </Card>

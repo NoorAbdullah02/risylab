@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Download, ExternalLink, ListChecks, Pencil, Plus, Search, Trash2, Upload } from 'lucide-react';
+import { Download, ExternalLink, ListChecks, ScanLine, Pencil, Plus, Search, Trash2, Upload } from 'lucide-react';
 import { adminApi, useAdminApi } from './api';
 import { Field, Resource, statusTone } from './resources';
 import { Btn, EmptyRow, Loading, Modal, Notice, PageTitle, Panel, Tag, Person } from './ui';
@@ -326,6 +326,9 @@ export const ResourcePage: React.FC<{ resource: Resource }> = ({ resource }) => 
                   {resource.key === 'members' && (
                     <button type="button" onClick={() => downloadCard(row)} className="rounded-lg border border-slate-200 p-2 text-slate-500"><Download className="h-4 w-4" /></button>
                   )}
+                  {resource.key === 'events' && (
+                    <a href={`/admin/events/${row.id}/checkin`} title="Check-in" aria-label="Check-in" className="rounded-lg border border-slate-200 p-2 text-slate-500"><ScanLine className="h-4 w-4" /></a>
+                  )}
                   {resource.key === 'forms' && (
                     <a href={`/admin/forms/${row.id}/fields`} title="Edit questions" aria-label="Edit questions" className="rounded-lg border border-slate-200 p-2 text-slate-500"><ListChecks className="h-4 w-4" /></a>
                   )}
@@ -367,6 +370,10 @@ export const ResourcePage: React.FC<{ resource: Resource }> = ({ resource }) => 
                       {resource.key === 'members' && (
                         <button type="button" onClick={() => downloadCard(row)} title="Download member card"
                           className="inline-flex rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand"><Download className="h-4 w-4" /></button>
+                      )}
+                      {resource.key === 'events' && (
+                        <a href={`/admin/events/${row.id}/checkin`} title="Check-in" aria-label="Check-in"
+                          className="inline-flex rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand"><ScanLine className="h-4 w-4" /></a>
                       )}
                       {resource.key === 'forms' && (
                         <a href={`/admin/forms/${row.id}/fields`} title="Edit questions" aria-label="Edit questions"

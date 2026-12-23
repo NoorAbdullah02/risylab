@@ -88,10 +88,31 @@ async function issueOne({ title, recipientName, recipientEmail, memberId, webina
         title,
         `Certificate ID: ${certNo}`,
         'You can check it at any time with this ID.',
+        `<a href="${publicUrl(`/api/certificates/${record.token}/pdf`)}">Download the PDF</a>`,
       ], { url: publicUrl(`/verify/certificate/${certNo}`), label: 'Verify certificate' }),
     });
   }
   return 1;
+}
+
+/** A certificate for everyone checked in at this event who does not have one yet. */
+export async function issueEventCertificates(event) {
+  let issued = 0;
+  const rows = await db.select().from(eventRegistrations)
+    .where(and(eq(eventRegistrations.eventId, event.id), isNotNull(eventRegistrations.checkedInAt)));
+  for (const row of rows) {
+    const already = (await db.select().from(certificates)
+      .where(and(eq(certificates.eventId, event.id), eq(certificates.recipientEmail, row.email))))[0];
+    if (already) continue;
+    issued += await issueOne({
+      title: `Participation in ${event.title}`,
+      recipientName: row.name,
+      recipientEmail: row.email,
+      memberId: row.memberId,
+      eventId: event.id,
+    });
+  }
+  return issued;
 }
 
 /** Give a participation certificate to everyone who attended a finished session. */
@@ -119,22 +140,7 @@ async function issueCertificates() {
 
   const finishedEvents = (await db.select().from(events)
     .where(and(eq(events.status, 'completed'), eq(events.certificateEnabled, true))));
-  for (const event of finishedEvents) {
-    const rows = await db.select().from(eventRegistrations)
-      .where(and(eq(eventRegistrations.eventId, event.id), isNotNull(eventRegistrations.checkedInAt)));
-    for (const row of rows) {
-      const already = await db.select().from(certificates)
-        .where(and(eq(certificates.eventId, event.id), eq(certificates.recipientEmail, row.email)))[0];
-      if (already) continue;
-      issued += await issueOne({
-        title: `Participation in ${event.title}`,
-        recipientName: row.name,
-        recipientEmail: row.email,
-        memberId: row.memberId,
-        eventId: event.id,
-      });
-    }
-  }
+  for (const event of finishedEvents) issued += await issueEventCertificates(event);
 
   return issued;
 }

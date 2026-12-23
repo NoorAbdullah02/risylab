@@ -1173,3 +1173,13 @@ a.gf-btn:hover, button.gf-btn:hover:not(:disabled) { filter: brightness(0.96); }
 .dark .gform-score { border-color: #334155; color: #e2e8f0; }
 .dark .gform-score-on { color: #fff; }
 .gform .gform-q .field-chip input[type='text'] { width: auto; height: auto; }
+
+/* ---- Event door and tickets ---- */
+.gf-scan { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem; border-radius: 0.85rem; padding: 0.85rem 1rem; font-size: 1rem; font-weight: 700; }
+.gf-scan-ok { background: #d1fae5; color: #065f46; }
+.gf-scan-bad { background: #fee2e2; color: #991b1b; }
+.ticket { overflow: hidden; border-radius: 1.4rem; border: 1px solid #e2e8f0; background: #fff; box-shadow: 0 30px 60px -36px rgba(15, 23, 42, 0.65); }
+.dark .ticket { border-color: #1e293b; background: #0f172a; }
+.ticket-head { border-bottom: 3px dashed #c9973f; background: linear-gradient(120deg, #111d38, #1b2d52 55%, #3b6ea8); padding: 1.5rem; color: #fff; }
+.ticket-head h1 { color: #fff; }
+@media print { body * { visibility: hidden; } .ticket, .ticket * { visibility: visible; } .ticket { position: absolute; inset: 0 0 auto 0; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; } .ticket a, .ticket button { display: none; } }
