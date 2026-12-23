@@ -149,7 +149,7 @@ const ApplicationModal: React.FC<{ application: any; canReview: boolean; onClose
       <div className="space-y-3">
         {Object.entries(answers).map(([key, value]) => (
           <div key={key} className="rounded-lg border border-slate-200 p-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{labels[key] || key}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{labels[key] || key.replaceAll('_', ' ')}</p>
             {typeof value === 'string' && /^(\/media\/|https?:\/\/)/.test(value) && /photo|image|picture/i.test(key) ? (
               <a href={value} target="_blank" rel="noreferrer" className="mt-1.5 inline-block">
                 <img src={value} alt="Applicant photo" className="h-24 w-24 rounded-xl object-cover ring-1 ring-slate-200 transition hover:ring-brand" />
@@ -1156,8 +1156,8 @@ export const Audit: React.FC = () => {
             {(data?.data || []).map((row) => (
               <tr key={row.id}>
                 <td className="px-3 py-2.5 text-xs text-slate-500">{formatDateTime(row.createdAt)}</td>
-                <td className="px-3 py-2.5 text-xs">{row.actorEmail}</td>
-                <td className="px-3 py-2.5 font-mono text-xs">{row.action}</td>
+                <td className="px-3 py-2.5 text-xs"><Person name={row.actorEmail} /></td>
+                <td className="whitespace-nowrap px-3 py-2.5"><Tag tone={/delete|revoke|reject/i.test(row.action) ? 'red' : /create|approve|issue/i.test(row.action) ? 'green' : 'blue'}>{String(row.action).replaceAll('.', ' · ')}</Tag></td>
                 <td className="px-3 py-2.5 text-xs">{row.entity}{row.entityId ? ` · ${row.entityId.slice(0, 8)}` : ''}</td>
                 <td className="max-w-[320px] truncate px-3 py-2.5 text-xs text-slate-500">{row.detail}</td>
               </tr>

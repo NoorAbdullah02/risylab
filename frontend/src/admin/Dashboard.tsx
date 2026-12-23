@@ -4,18 +4,21 @@ import {
 } from 'lucide-react';
 import { useAdminApi } from './api';
 import { Link } from '../router';
-import { PageTitle, Panel, Notice, Loading, Btn } from './ui';
+import { PageTitle, Panel, Notice, Loading } from './ui';
+import { CountUp } from '../components/ui';
 import { formatDateTime } from '../lib/format';
 
 export const Dashboard: React.FC = () => {
   const { data, loading, error } = useAdminApi<any>('/dashboard');
+  // Visitor trend for the last fortnight; staff without analytics access simply do not see it.
+  const traffic = useAdminApi<any>('/analytics?days=14');
 
   if (loading) return <Loading />;
   if (error) return <Notice tone="error">{error}</Notice>;
 
   const counts = data?.counts || {};
   const cards = [
-    { label: 'Members', value: counts.members, hint: `${counts.activeMembers} active`, to: '/admin/members', Icon: Users, tone: 'from-[#1b2d52] to-[#0b1224] text-white' },
+    { label: 'Members', value: counts.members, hint: `${counts.activeMembers} active`, to: '/admin/members', Icon: Users, tone: 'from-[#4f46e5] to-[#312e81] text-white' },
     { label: 'Applications', value: counts.applications, hint: `${counts.submissionTotal} total`, to: '/admin/applications', Icon: ClipboardList },
     { label: 'Certificates', value: counts.certificates, hint: 'valid', to: '/admin/certificates', Icon: FileBadge },
     { label: 'Webinars', value: counts.webinars, hint: 'all sessions', to: '/admin/webinars', Icon: CalendarDays },
@@ -32,12 +35,20 @@ export const Dashboard: React.FC = () => {
     { n: data?.mail?.failed, label: 'failed emails', to: '/admin/outbox' },
   ].filter((item) => item.n > 0);
 
+  const views: { day: string; views: number }[] = Array.from({ length: 14 }, (_, index) => {
+    const day = new Date(Date.now() - (13 - index) * 86400000).toISOString().slice(0, 10);
+    return { day, views: Number(traffic.data?.daily?.find((row: any) => row.day === day)?.views || 0) };
+  });
+  const peak = Math.max(1, ...views.map((item) => item.views));
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+
   const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
     <>
       <PageTitle
-        title="Dashboard"
+        title={greeting}
         subtitle={`${today} · the state of the platform right now.`}
         actions={
           <>
@@ -82,20 +93,37 @@ export const Dashboard: React.FC = () => {
         {cards.map(({ label, value, hint, to, Icon, tone }) => (
           <Link key={label} to={to}
             className={`group relative overflow-hidden rounded-2xl border p-4 transition duration-300 hover:-translate-y-0.5 ${
-              tone ? `border-[#e2bd74]/50 bg-gradient-to-br ${tone} shadow-[0_20px_44px_-24px_rgba(11,18,36,0.9)]` : 'shadow-soft border-slate-200/80 bg-white hover:border-[#c9973f]/60 hover:shadow-soft-lg'
+              tone ? `border-transparent bg-gradient-to-br ${tone} shadow-[0_20px_44px_-24px_rgba(49,46,129,0.9)]` : 'shadow-soft border-slate-200/80 bg-white hover:border-[#4f46e5]/50 hover:shadow-soft-lg'
             }`}>
             <div className="relative flex items-center justify-between">
-              <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${tone ? 'bg-[#e2bd74]/20 text-[#f6e3b4]' : 'bg-[#c9973f]/10 text-[#8a601c]'}`}>
+              <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${tone ? 'bg-white/20 text-white' : 'bg-[#4f46e5]/10 text-[#4338ca]'}`}>
                 <Icon className="h-4 w-4" />
               </span>
               <ArrowUpRight className={`h-3.5 w-3.5 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${tone ? 'text-white/70' : 'text-slate-300'}`} />
             </div>
-            <p className={`relative mt-3 text-[26px] font-black leading-none tabular-nums ${tone ? 'text-white' : 'text-slate-900'}`}>{value ?? '—'}</p>
+            <p className={`relative mt-3 text-[26px] font-black leading-none tabular-nums ${tone ? 'text-white' : 'text-slate-900'}`}>{typeof value === 'number' ? <CountUp value={value} /> : value ?? '—'}</p>
             <p className={`relative mt-1.5 text-xs font-bold uppercase tracking-wide ${tone ? 'text-white/90' : 'text-slate-600'}`}>{label}</p>
             <p className={`relative text-[11px] ${tone ? 'text-white/70' : 'text-slate-400'}`}>{hint}</p>
           </Link>
         ))}
       </div>
+
+      {traffic.data && (
+        <Panel className="mt-5 p-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Visitors, last 14 days</p>
+            <p className="text-sm font-black tabular-nums text-slate-900">{views.reduce((sum, item) => sum + item.views, 0)} <span className="text-xs font-semibold text-slate-500">page views</span></p>
+          </div>
+          <div className="mt-4 flex h-28 items-end gap-1.5" role="img" aria-label="Daily page views">
+            {views.map((item, index) => (
+              <div key={item.day} className="group relative h-full flex-1" title={`${item.day}: ${item.views}`}>
+                <span className={`spark-bar ${index === views.length - 1 ? 'spark-today' : ''}`} style={{ height: `${Math.max(3, (item.views / peak) * 100)}%`, animationDelay: `${index * 40}ms` }} />
+              </div>
+            ))}
+          </div>
+          <div className="mt-2 flex justify-between text-[10px] text-slate-400"><span>{views[0].day}</span><span>Today</span></div>
+        </Panel>
+      )}
 
       <Panel className="mt-5 flex flex-wrap items-center gap-2 p-3">
         <span className="px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">Quick actions</span>

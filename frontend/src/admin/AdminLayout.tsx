@@ -191,9 +191,9 @@ export const AdminLayout: React.FC<{ me: Me; onSignOut: () => void; children: Re
       {open && <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-sm lg:hidden" />}
 
       <aside
-        className={`dark obsidian admin-side fixed inset-y-0 left-0 z-40 flex w-[272px] flex-col overflow-hidden text-slate-200 shadow-[0_0_60px_-24px_rgba(11,18,36,0.8)] transition-transform duration-300 ease-out lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`admin-side fixed inset-y-0 left-0 z-40 flex w-[272px] flex-col overflow-hidden border-r border-slate-200 bg-white text-slate-700 shadow-[0_0_40px_-28px_rgba(15,23,42,0.45)] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 transition-transform duration-300 ease-out lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}
       >
-        <div className="h-1 w-full bg-gradient-to-r from-[#c9973f] via-[#f6e3b4] to-[#c9973f]" />
+        <div className="h-1 w-full bg-gradient-to-r from-[#4f46e5] via-[#06b6d4] to-[#10b981]" />
         <div className="relative shrink-0 px-4 pb-4 pt-5">
           <div className="relative flex items-center justify-between">
             <Link to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2.5">
@@ -201,7 +201,7 @@ export const AdminLayout: React.FC<{ me: Me; onSignOut: () => void; children: Re
                 <img src="/icon-192.png" alt="" className="h-9 w-9 rounded-xl object-cover" />
               </span>
               <span>
-                <span className="block text-sm font-black tracking-tight text-slate-900">Risy<span className="bg-gradient-to-r from-[#f6e3b4] to-[#d9a94f] bg-clip-text text-transparent">Lab</span></span>
+                <span className="block text-sm font-black tracking-tight text-slate-900">Risy<span className="bg-gradient-to-r from-[#4f46e5] to-[#0891b2] bg-clip-text text-transparent">Lab</span></span>
                 <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Admin panel</span>
               </span>
             </Link>
@@ -222,7 +222,7 @@ export const AdminLayout: React.FC<{ me: Me; onSignOut: () => void; children: Re
         <nav ref={navRef} className="admin-scroll min-h-0 flex-1 space-y-4 overflow-y-auto px-3 pb-4">
           {!visible.length && <p className="px-3 py-4 text-xs text-slate-400">No page matches “{find}”.</p>}
           {visible.map((group) => (
-            <div key={group.title}>
+            <div key={group.title} data-group={group.title}>
               <p className="side-heading">{group.title}</p>
               <ul className="space-y-0.5">
                 {group.items.map((item) => {
@@ -244,16 +244,16 @@ export const AdminLayout: React.FC<{ me: Me; onSignOut: () => void; children: Re
           ))}
         </nav>
 
-        <div className="shrink-0 space-y-3 border-t border-white/10 p-3">
-          <Link to="/" onClick={() => setOpen(false)} className="flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-medium text-slate-300 transition hover:bg-white/5 hover:text-[#f6e3b4]">
+        <div className="shrink-0 space-y-3 border-t border-slate-200 p-3 dark:border-slate-800">
+          <Link to="/" onClick={() => setOpen(false)} className="flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#4338ca] dark:text-slate-300">
             <span className="flex items-center gap-2"><Globe className="h-3.5 w-3.5" /> View public site</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
 
-          <div className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/5 p-2.5">
+          <div className="flex items-center gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-700 dark:bg-slate-800">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-strong to-brand text-[11px] font-bold text-white shadow-[0_4px_10px_-4px_rgba(37,99,235,0.7)]">{initials(me.name)}</span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-xs font-semibold text-slate-900">{me.name}</span>
+              <span className="block truncate text-xs font-semibold text-slate-900 dark:text-white">{me.name}</span>
               <span className="block truncate text-[10px] uppercase tracking-wide text-slate-400">{me.role.replace('_', ' ')}</span>
             </span>
             <button type="button" onClick={signOut} title="Sign out" aria-label="Sign out" className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">

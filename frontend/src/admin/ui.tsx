@@ -16,13 +16,13 @@ export const Person: React.FC<{ name?: string; photo?: string }> = ({ name, phot
 };
 
 export const PageTitle: React.FC<{ title: string; subtitle?: string; actions?: React.ReactNode }> = ({ title, subtitle, actions }) => (
-  <div className="dark obsidian relative mb-6 flex flex-wrap items-end justify-between gap-3 overflow-hidden rounded-3xl px-5 py-6 sm:px-7">
-    <span className="pointer-events-none absolute -right-14 -top-24 h-60 w-60 rounded-full border border-[#e2bd74]/20" aria-hidden="true" />
-    <span className="pointer-events-none absolute -right-28 -top-40 h-96 w-96 rounded-full border border-[#e2bd74]/10" aria-hidden="true" />
+  <div className="dark admin-hero relative mb-6 flex flex-wrap items-end justify-between gap-3 overflow-hidden rounded-3xl px-5 py-6 sm:px-7">
+    <span className="pointer-events-none absolute -right-14 -top-24 h-60 w-60 rounded-full border border-white/25" aria-hidden="true" />
+    <span className="pointer-events-none absolute -right-28 -top-40 h-96 w-96 rounded-full border border-white/15" aria-hidden="true" />
     <div className="relative min-w-0">
-      <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#e2bd74]">Admin</p>
+      <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-cyan-200">Admin</p>
       <h1 className="mt-1 text-2xl font-black tracking-tight text-white sm:text-3xl">{title}</h1>
-      {subtitle && <p className="mt-1.5 max-w-2xl text-sm text-slate-300">{subtitle}</p>}
+      {subtitle && <p className="mt-1.5 max-w-2xl text-sm text-indigo-100">{subtitle}</p>}
     </div>
     {actions && <div className="relative flex flex-wrap items-center gap-2">{actions}</div>}
   </div>
