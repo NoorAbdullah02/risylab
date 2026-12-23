@@ -15,7 +15,7 @@ type Message = {
   sources?: string[];
   rated?: 'up' | 'down';
 };
-type Reply = { reply: string; suggestions?: Chip[]; source?: 'ai' | 'rules'; sources?: string[] };
+type Reply = { reply: string; suggestions?: Chip[]; source?: 'ai' | 'rules'; sources?: string[]; to?: string };
 
 const GREETING: Message = {
   role: 'assistant',
@@ -181,7 +181,7 @@ const MessageBubble: React.FC<{
 };
 
 export const ChatWidget: React.FC = () => {
-  const { path } = useRouter();
+  const { path, navigate } = useRouter();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>(() => {
     try {
@@ -370,6 +370,14 @@ export const ChatWidget: React.FC = () => {
     try {
       const result = await api<Reply>('/chat', { method: 'POST', body: JSON.stringify({ message, history, page: path }) });
       setMessages((list) => [...list, { role: 'assistant', content: result.reply, suggestions: result.suggestions, source: result.source, sources: result.sources, timestamp: Date.now() }]);
+      // A command such as "take me to the join page" opens that page.
+      if (result.to?.startsWith('/')) {
+        window.setTimeout(() => {
+          navigate(result.to!);
+          // On a phone the panel covers the page, so it steps aside.
+          if (window.innerWidth < 640) setOpen(false);
+        }, 700);
+      }
     } catch (problem: any) {
       setMessages((list) => [...list, { role: 'assistant', content: problem?.status === 429 ? 'Too many messages just now. Please wait a minute and try again.' : 'I could not answer that. Please use the contact page: /contact', timestamp: Date.now() }]);
     } finally {
@@ -407,10 +415,10 @@ export const ChatWidget: React.FC = () => {
           onClick={toggle}
           aria-label="Ask RisyLab, the website assistant"
           title="Ask RisyLab"
-          className="chat-launcher group launcher fixed bottom-5 right-0 z-30 inline-flex h-14 w-4 items-center justify-center rounded-l-xl border border-r-0 border-white/25 bg-brand-strong text-white shadow-[0_14px_30px_-16px_rgba(37,99,235,0.85)] transition hover:bg-brand sm:bottom-6"
+          className="chat-launcher group launcher fixed bottom-5 right-3 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#e2bd74]/50 bg-brand-strong text-white shadow-[0_14px_30px_-16px_rgba(37,99,235,0.85)] transition hover:bg-brand sm:bottom-6"
         >
-          <span className="relative flex h-5 w-4 items-center justify-center">
-            <MessageSquare className="h-3.5 w-3.5" />
+          <span className="relative flex h-5 w-5 items-center justify-center">
+            <MessageSquare className="h-4 w-4" />
             {nudge && <span className="absolute -right-0.5 -top-1 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-brand" />}
           </span>
         </button>

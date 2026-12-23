@@ -394,14 +394,29 @@ const DEFAULT_SUGGESTIONS = chips(
 
 const NAV_VERB = /^(take me|open|go to|show me|link me|navigate|bring me)/i;
 
-const fallback = async (message) => {
-  const nav = NAV_VERB.test(message.trim()) ? NAVIGATE.find((item) => item.match.test(message)) : undefined;
-  if (nav) {
-    return {
-      reply: `Here is the ${nav.label}: ${nav.to}`,
-      suggestions: DEFAULT_SUGGESTIONS.slice(0, 2),
-    };
+/** "Open / take me to / register me" is an order, not a question: the widget goes there. */
+const command = async (message) => {
+  const order = message.trim();
+  if (/^register me\b/i.test(order)) {
+    const { webinar } = await nextUp();
+    const to = webinar ? `/webinars/${webinar.slug}/register` : '/webinars';
+    return { reply: webinar ? `Opening the registration form for ${webinar.title}. Fill it in to book your seat: ${to}` : webinarLine(webinar), to, suggestions: DEFAULT_SUGGESTIONS.slice(0, 2) };
   }
+  const nav = NAV_VERB.test(order) ? NAVIGATE.find((item) => item.match.test(order)) : undefined;
+  return nav ? { reply: `Here is the ${nav.label}: ${nav.to}`, to: nav.to, suggestions: DEFAULT_SUGGESTIONS.slice(0, 2) } : null;
+};
+
+/* Used when a Bangla question has to be answered without the AI model. */
+const BANGLA = [
+  { match: /(join|apply|member|সদস্য|জয়েন|যোগ দ|ফি)/i, reply: 'সদস্য হওয়া ফ্রি।\n\n১. /join পেজের ফর্ম পূরণ করুন।\n২. একজন অ্যাডমিন আবেদন যাচাই করবেন।\n৩. অনুমোদনের পর সদস্য আইডি ও কার্ড পাবেন।' },
+  { match: /(certificate|verify|card|সার্টিফিকেট|যাচাই|কার্ড)/i, reply: 'প্রতিটি সদস্য কার্ড ও সার্টিফিকেটে একটি কোড থাকে। লগইন ছাড়াই /verify পেজে কোডটি লিখে যাচাই করুন।' },
+  { match: /(contact|phone|email|যোগাযোগ)/i, reply: 'টিমের সাথে যোগাযোগ করুন /contact পেজ থেকে।' },
+  { match: /(webinar|ওয়েবিনার|সেশন)/i, reply: 'সাপ্তাহিক ওয়েবিনারের তারিখ ও রেজিস্ট্রেশন /webinars পেজে আছে।' },
+];
+
+const fallback = async (message) => {
+  const bangla = /[\u0980-\u09FF]/.test(message) ? BANGLA.find((item) => item.match.test(message)) : undefined;
+  if (bangla) return { reply: bangla.reply, suggestions: DEFAULT_SUGGESTIONS };
   const rule = RULES.find((item) => item.match.test(message));
   if (rule) return await rule.reply();
   return {
@@ -501,6 +516,9 @@ router.post(
       });
       return res.json(payload);
     };
+
+    const order = await command(message);
+    if (order) return answer({ ...order, source: 'rules', sources: [] });
 
     if (!PROVIDERS().key) {
       const fallbackReply = await fallback(message);
