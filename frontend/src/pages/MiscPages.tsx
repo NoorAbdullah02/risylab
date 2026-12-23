@@ -897,7 +897,7 @@ export const ForgotPasswordPage: React.FC = () => {
     <Section className="bg-white dark:bg-slate-950"><Container className="max-w-md">
       <PageHero title="Forgot password" subtitle="Enter your email and we will send a reset link." />
       {state === 'done' ? (
-        <Card className="p-6 text-center"><p className="text-sm text-slate-600 dark:text-slate-300">{message}</p><Link to="/login" className="mt-4 inline-block text-sm font-semibold text-brand-strong hover:underline">Back to sign in</Link></Card>
+        <Card className="p-6 text-center"><p className="text-sm text-slate-600 dark:text-slate-300">{message}</p><Link to="/admin/login" className="mt-4 inline-block text-sm font-semibold text-brand-strong hover:underline">Back to sign in</Link></Card>
       ) : (
         <form onSubmit={submit} className="space-y-4">
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com"
@@ -934,7 +934,7 @@ export const ResetPasswordPage: React.FC = () => {
     <Section className="bg-white dark:bg-slate-950"><Container className="max-w-md">
       <PageHero title="Reset password" subtitle="Choose a new password for your account." />
       {state === 'done' ? (
-        <Card className="p-6 text-center"><p className="text-sm text-slate-600 dark:text-slate-300">{message}</p><Link to="/login" className="mt-4 inline-block text-sm font-semibold text-brand-strong hover:underline">Sign in</Link></Card>
+        <Card className="p-6 text-center"><p className="text-sm text-slate-600 dark:text-slate-300">{message}</p><Link to="/admin/login" className="mt-4 inline-block text-sm font-semibold text-brand-strong hover:underline">Sign in</Link></Card>
       ) : (
         <form onSubmit={submit} className="space-y-4">
           <input type="password" required minLength={10} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="New password (min 10 chars)"
