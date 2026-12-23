@@ -767,10 +767,38 @@ export const FormPage: React.FC<{ slug: string }> = ({ slug }) => {
   const [details, setDetails] = useState<string[]>([]);
 
   const [payment, setPayment] = useState(emptyPayment);
+  const [pageNo, setPageNo] = useState(0);
+  const formRef = useRef<HTMLFormElement>(null);
   const set = (name: string, value: any) => setAnswers((current) => ({ ...current, [name]: value }));
+
+  // A heading marked "new page" splits the form.
+  const pages: any[][] = [[]];
+  for (const field of (form?.fields || []) as any[]) {
+    if (field.type === 'heading' && field.validation?.newPage && pages[pages.length - 1].length) pages.push([]);
+    pages[pages.length - 1].push(field);
+  }
+  const current = Math.min(pageNo, pages.length - 1);
+  const lastPage = current === pages.length - 1;
+  const goTo = (next: number) => {
+    setState('idle');
+    setPageNo(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const next = () => {
+    if (!formRef.current?.reportValidity()) return;
+    const missing = pages[current].filter((field) => field.required && isShown(field, answers) && !isFilled(answers[field.name]));
+    if (missing.length) {
+      setMessage('Please answer the required questions.');
+      setDetails(missing.map((field) => field.label));
+      setState('error');
+      return;
+    }
+    goTo(current + 1);
+  };
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (!lastPage) { next(); return; }
     setState('busy');
     setDetails([]);
     try {
@@ -798,7 +826,7 @@ export const FormPage: React.FC<{ slug: string }> = ({ slug }) => {
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{form.confirmationMessage || message}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link to="/" className="btn-primary">Back to the home page</Link>
-              <button type="button" className="btn-outline" onClick={() => { setAnswers({}); setPayment(emptyPayment); setState('idle'); }}>Send another response</button>
+              <button type="button" className="btn-outline" onClick={() => { setAnswers({}); setPayment(emptyPayment); setState('idle'); setPageNo(0); }}>Send another response</button>
             </div>
           </div>
         </Container>
@@ -816,20 +844,22 @@ export const FormPage: React.FC<{ slug: string }> = ({ slug }) => {
   }
 
   const fields: any[] = form.fields || [];
-  const sections = Array.from(new Set(fields.map((field) => field.section || 'Details')));
-  const shown = fields.filter((field) => isShown(field, answers));
+  const onPage = pages[current];
+  const sections = Array.from(new Set(onPage.map((field) => field.section || 'Details')));
+  const manySections = new Set(fields.map((field) => field.section || 'Details')).size > 1;
+  const shown = fields.filter((field) => field.type !== 'heading' && isShown(field, answers));
   const needed = shown.some((field) => field.required) ? shown.filter((field) => field.required) : shown;
   const answered = needed.filter((field) => isFilled(answers[field.name])).length;
   const percent = needed.length ? Math.round((answered / needed.length) * 100) : 0;
   const clear = () => {
-    if (window.confirm('Clear everything you have typed in this form?')) { setAnswers({}); setPayment(emptyPayment); setState('idle'); }
+    if (window.confirm('Clear everything you have typed in this form?')) { setAnswers({}); setPayment(emptyPayment); setState('idle'); setPageNo(0); }
   };
 
   return (
     <>
       <Section className="gform-page pt-28 sm:pt-32">
         <Container className="max-w-2xl">
-            <form onSubmit={submit} className="gform space-y-3" style={themeStyle(form.theme)}>
+            <form ref={formRef} onSubmit={submit} className="gform space-y-3" style={themeStyle(form.theme)}>
               <div className="gform-title">
                 <span className="gform-mark">RisyLab form</span>
                 <h1>{form.title}</h1>
@@ -838,20 +868,20 @@ export const FormPage: React.FC<{ slug: string }> = ({ slug }) => {
               </div>
               <div className="gform-progress" role="progressbar" aria-label="Form progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
                 <div className="gform-track"><span style={{ width: `${percent}%` }} /></div>
-                <p>{answered} of {needed.length} answered</p>
+                <p>{pages.length > 1 ? `Page ${current + 1} of ${pages.length} · ` : ''}{answered} of {needed.length} answered</p>
               </div>
               {sections.map((section) => (
                 <React.Fragment key={String(section)}>
-                  {sections.length > 1 && <h2 className="gform-section">{String(section)}</h2>}
-                  {fields.filter((field) => (field.section || 'Details') === section && isShown(field, answers)).map((field) => (
-                    <div key={field.id} className={`gform-q ${isFilled(answers[field.name]) ? 'gform-done' : ''}`}>
+                  {manySections && <h2 className="gform-section">{String(section)}</h2>}
+                  {onPage.filter((field) => (field.section || 'Details') === section && isShown(field, answers)).map((field) => (
+                    <div key={field.id} className={field.type === 'heading' ? 'gform-head' : `gform-q ${isFilled(answers[field.name]) ? 'gform-done' : ''}`}>
                       <DynamicField field={field} value={answers[field.name] ?? ''} set={set} />
                     </div>
                   ))}
                 </React.Fragment>
               ))}
 
-              {form.payment && <PaymentBox info={form.payment} value={payment} onChange={setPayment} />}
+              {form.payment && lastPage && <PaymentBox info={form.payment} value={payment} onChange={setPayment} />}
 
               {state === 'error' && (
                 <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
@@ -861,11 +891,18 @@ export const FormPage: React.FC<{ slug: string }> = ({ slug }) => {
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
-                <button type="submit" disabled={state === 'busy'} className="gform-submit">
-                  {state === 'busy' && <Loader2 className="h-4 w-4 animate-spin" />}
-                  {state === 'busy' ? 'Sending…' : 'Submit'}
-                  {state !== 'busy' && <ArrowRight className="h-4 w-4" />}
-                </button>
+                <div className="flex gap-2">
+                  {current > 0 && <button type="button" onClick={() => goTo(current - 1)} className="btn-outline"><ArrowLeft className="h-4 w-4" /> Back</button>}
+                  {!lastPage ? (
+                    <button key="next" type="button" onClick={next} className="gform-submit">Next <ArrowRight className="h-4 w-4" /></button>
+                  ) : (
+                    <button key="send" type="submit" disabled={state === 'busy'} className="gform-submit">
+                      {state === 'busy' && <Loader2 className="h-4 w-4 animate-spin" />}
+                      {state === 'busy' ? 'Sending…' : 'Submit'}
+                      {state !== 'busy' && <ArrowRight className="h-4 w-4" />}
+                    </button>
+                  )}
+                </div>
                 <button type="button" onClick={clear} className="text-sm font-semibold text-slate-500 hover:text-red-600">Clear form</button>
               </div>
               {form.deadline && <p className="text-center text-xs text-slate-500">Closes {formatDateTime(form.deadline)}.</p>}

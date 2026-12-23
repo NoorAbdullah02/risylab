@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import { paymentAccounts } from '../lib/formPayment.js';
+import { CHOICE_TYPES, readRules } from '../lib/formRules.js';
+import { csvColumns, summarise } from '../lib/formSummary.js';
 import { and, asc, count, desc, eq, gte, inArray, like, or, sql } from 'drizzle-orm';
 import { existsSync, mkdirSync, renameSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,7 +16,7 @@ import {
   bad, bool, conflict, csv, dateTime, email, int, isoDate, jsonFields, list, notFound,
   oneOf, paged, pagination, sendCsv, text, wrap,
 } from '../lib/util.js';
-import { certificatePdf, memberCardPdf, publicUrl } from '../lib/documents.js';
+import { certificatePdf, memberCardPdf, publicUrl, qrDataUrl } from '../lib/documents.js';
 import { emailTemplate, mailerStatus, outboxStats, retryFailedEmails, sendMail } from '../lib/mail.js';
 import { automationStatus, runAutomation } from '../lib/automation.js';
 import { mediaUpload, resourceUpload } from '../lib/upload.js';
@@ -759,7 +761,7 @@ router.patch('/registrations/:kind/:recordId', wrap(async (req, res) => {
 
 /* ------------------------------ form fields --------------------------- */
 
-const FIELD_TYPES = ['text', 'email', 'phone', 'number', 'date', 'textarea', 'select', 'radio', 'checkbox', 'consent', 'photo', 'rating', 'time'];
+const FIELD_TYPES = ['text', 'email', 'phone', 'number', 'date', 'textarea', 'select', 'radio', 'checkbox', 'consent', 'photo', 'rating', 'time', 'scale', 'heading'];
 
 const fieldName = (label, taken) => {
   const base = String(label || 'field').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'field';
@@ -775,7 +777,7 @@ const readField = (body, taken, existing) => {
   const options = Array.isArray(body.options)
     ? body.options.map((option) => clean(option)).filter(Boolean).slice(0, 30)
     : toList(body.options);
-  if (['select', 'radio', 'checkbox'].includes(type) && options.length === 0) {
+  if (CHOICE_TYPES.includes(type) && options.length === 0) {
     throw bad('Add at least one choice for this field.');
   }
   const conditional = (body.conditional && typeof body.conditional === 'object' && !Array.isArray(body.conditional))
@@ -788,8 +790,9 @@ const readField = (body, taken, existing) => {
     section: text(body.section, { max: 80 }) || 'Details',
     placeholder: text(body.placeholder, { max: 160 }),
     help: text(body.help, { max: 300 }),
-    required: bool(body.required),
+    required: type === 'heading' ? 0 : bool(body.required),
     options: JSON.stringify(options),
+    ...(body.validation !== undefined ? { validation: JSON.stringify(readRules(type, body.validation)) } : {}),
     conditional: JSON.stringify(conditional.field ? conditional : {}),
     sortOrder: int(body.sortOrder, { min: 0, max: 999, fallback: 0 }),
   };
@@ -806,9 +809,38 @@ router.get('/forms/:formId/fields', requirePermission('forms.read'), wrap(async 
   const rows = (await db.select().from(formFields).where(eq(formFields.formId, form.id)).orderBy(asc(formFields.sortOrder)));
   res.json({
     data: rows.map(jsonFields),
-    form: { id: form.id, title: form.title, description: form.description || '', slug: form.slug, publish: !!form.publish, theme: form.theme, fee: form.fee },
+    form: { id: form.id, title: form.title, description: form.description || '', slug: form.slug, publish: !!form.publish, theme: form.theme, fee: form.fee, deadline: form.deadline, maxSubmissions: form.maxSubmissions, onePerEmail: !!form.onePerEmail, confirmationMessage: form.confirmationMessage },
     accounts: (await paymentAccounts()).numbers,
   });
+}));
+
+const formAnswers = async (formId) => {
+  const form = await findForm(formId);
+  const fields = (await db.select().from(formFields).where(eq(formFields.formId, form.id)).orderBy(asc(formFields.sortOrder)));
+  const rows = (await db.select().from(formSubmissions).where(eq(formSubmissions.formId, form.id)).orderBy(desc(formSubmissions.createdAt)).limit(5000));
+  return { form, fields, rows };
+};
+
+router.get('/forms/:formId/summary', requirePermission('applications.read'), wrap(async (req, res) => {
+  const { fields, rows } = await formAnswers(req.params.formId);
+  res.json({ total: rows.length, data: summarise(fields, rows) });
+}));
+
+router.get('/forms/:formId/export', requirePermission('applications.read'), wrap(async (req, res) => {
+  const { form, fields, rows } = await formAnswers(req.params.formId);
+  audit(req, 'applications.export', 'form', form.id, String(rows.length));
+  sendCsv(res, `${form.slug}-responses.csv`, csv(rows, [
+    { label: 'Code', key: 'code' }, { label: 'Received', key: 'createdAt' }, { label: 'Status', key: 'status' },
+    ...csvColumns(fields),
+    { label: 'Payment', key: 'paymentStatus' }, { label: 'Amount', key: 'amount' }, { label: 'Method', key: 'paymentMethod' },
+    { label: 'Paid from', key: 'paymentSender' }, { label: 'TrxID', key: 'paymentRef' },
+  ]));
+}));
+
+router.get('/forms/:formId/qr', requirePermission('forms.read'), wrap(async (req, res) => {
+  const form = await findForm(req.params.formId);
+  const url = publicUrl(`/forms/${form.slug}`);
+  res.json({ url, image: await qrDataUrl(url, 640) });
 }));
 
 router.post('/forms/:formId/fields', requirePermission('forms.write'), wrap(async (req, res) => {

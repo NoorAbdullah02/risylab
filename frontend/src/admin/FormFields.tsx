@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlignLeft, ArrowDown, ArrowUp, AtSign, Calendar, Check, CheckSquare, ChevronDownCircle, CircleDot, Copy, ExternalLink, Eye,
-  Clock, GripHorizontal, Hash, Link2, ListPlus, Loader2, MoreVertical, Phone, PlusCircle, ShieldCheck, Star, Trash2, Type, Upload, X,
+  Clock, Download, GripHorizontal, Heading, QrCode, SlidersHorizontal, Hash, Link2, ListPlus, Loader2, MoreVertical, Phone, PlusCircle, ShieldCheck, Star, Trash2, Type, Upload, X,
 } from 'lucide-react';
 import { adminApi, useAdminApi } from './api';
-import { Btn, Loading, Notice, PageTitle, Panel } from './ui';
+import { downloadFile } from './download';
+import { Btn, Loading, Modal, Notice, PageTitle, Panel } from './ui';
 import { Link } from '../router';
 import { DynamicField, isFilled, isShown } from '../components/DynamicField';
 import { FORM_THEMES, themeStyle } from '../lib/formThemes';
@@ -26,13 +27,15 @@ const TYPES = [
   { value: 'consent', label: 'Agreement box', Icon: ShieldCheck },
   { value: 'rating', label: 'Star rating', Icon: Star },
   { value: 'time', label: 'Time', Icon: Clock },
+  { value: 'scale', label: 'Rating scale', Icon: SlidersHorizontal },
+  { value: 'heading', label: 'Heading / note', Icon: Heading },
 ];
 
 const CHOICE = ['select', 'radio', 'checkbox'];
 
 type Draft = {
   label: string; type: string; section: string; placeholder: string; help: string;
-  required: boolean; options: string[]; showIfField: string; showIfValue: string;
+  required: boolean; options: string[]; showIfField: string; showIfValue: string; validation: Record<string, any>;
 };
 
 const draftFromRow = (row: any): Draft => ({
@@ -45,6 +48,7 @@ const draftFromRow = (row: any): Draft => ({
   options: Array.isArray(row.options) ? row.options : [],
   showIfField: row.conditional?.field || '',
   showIfValue: row.conditional?.equals || '',
+  validation: row.validation && !Array.isArray(row.validation) ? row.validation : {},
 });
 
 const payload = (draft: Draft) => ({
@@ -114,6 +118,16 @@ const AnswerLine: React.FC<{ draft: Draft }> = ({ draft }) => {
       </ul>
     );
   }
+  if (draft.type === 'heading') return draft.validation.newPage ? <p className="gf-pagebreak">Starts a new page</p> : null;
+  if (draft.type === 'scale') {
+    return (
+      <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+        {draft.validation.low}
+        {Array.from({ length: draft.validation.scale || 5 }, (_, i) => <span key={i} className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-300">{i + 1}</span>)}
+        {draft.validation.high}
+      </p>
+    );
+  }
   const text = draft.type === 'textarea' ? 'Long answer text' : draft.type === 'photo' ? 'Photo upload'
     : draft.type === 'consent' ? '☐ I agree' : draft.type === 'date' ? 'Day, month, year' : draft.type === 'time' ? 'Hour : minute' : draft.type === 'rating' ? '☆ ☆ ☆ ☆ ☆' : draft.placeholder || 'Short answer text';
   return <p className={`mt-4 border-b border-dotted border-slate-300 pb-1 text-sm text-slate-400 ${draft.type === 'textarea' ? 'w-4/5' : 'w-1/2'}`}>{text}</p>;
@@ -131,13 +145,17 @@ const Editor: React.FC<{
     set({ options: [...draft.options, `Option ${draft.options.length + 1}`] });
     window.setTimeout(() => { const inputs = list.current?.querySelectorAll('input'); inputs?.[inputs.length - 1]?.select(); }, 30);
   };
+  const rules = draft.validation;
+  const setRule = (key: string, value: any) => set({ validation: { ...rules, [key]: value === '' || value === false ? undefined : value } });
+  const isHeading = draft.type === 'heading';
+  const limited = ['text', 'textarea', 'number', 'checkbox'].includes(draft.type);
   const TypeIcon = TYPES.find((item) => item.value === draft.type)?.Icon || Type;
 
   return (
     <div>
       <div className="flex flex-col gap-3 sm:flex-row">
         <input autoFocus value={draft.label} onChange={(event) => set({ label: event.target.value })} aria-label="Question"
-          onKeyDown={(event) => { if (event.key === 'Enter') onEnter?.(); }} placeholder="Question" className="gf-line gf-question flex-1" />
+          onKeyDown={(event) => { if (event.key === 'Enter') onEnter?.(); }} placeholder={isHeading ? 'Heading' : 'Question'} className="gf-line gf-question flex-1" />
         <label className="relative flex shrink-0 items-center sm:w-56">
           <TypeIcon className="pointer-events-none absolute left-3 h-4 w-4 text-slate-500" />
           <select value={draft.type} onChange={(event) => setType(event.target.value)} aria-label="Answer type" className={`${inputClass} !pl-9`}>
@@ -163,9 +181,33 @@ const Editor: React.FC<{
             <ListPlus className="h-4 w-4" /> Add option
           </button>
         </div>
-      ) : <AnswerLine draft={draft} />}
+      ) : isHeading ? null : <AnswerLine draft={draft} />}
 
-      {more && (
+      {CHOICE.includes(draft.type) && (
+        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-slate-600">
+          <label className="flex items-center gap-2"><input type="checkbox" checked={!!rules.other} onChange={(event) => setRule('other', event.target.checked)} /> Add an “Other” answer</label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={!!rules.shuffle} onChange={(event) => setRule('shuffle', event.target.checked)} /> Shuffle the choices</label>
+        </div>
+      )}
+      {draft.type === 'scale' && (
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <label className="text-xs font-semibold text-slate-600">From 1 to
+            <select value={rules.scale || 5} onChange={(event) => setRule('scale', Number(event.target.value))} className={`${inputClass} mt-1`}>
+              {[3, 4, 5, 6, 7, 8, 9, 10].map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </label>
+          <label className="text-xs font-semibold text-slate-600">Label for 1<input value={rules.low || ''} onChange={(event) => setRule('low', event.target.value)} placeholder="Poor" className={`${inputClass} mt-1`} /></label>
+          <label className="text-xs font-semibold text-slate-600">Label for the highest<input value={rules.high || ''} onChange={(event) => setRule('high', event.target.value)} placeholder="Excellent" className={`${inputClass} mt-1`} /></label>
+        </div>
+      )}
+      {isHeading && (
+        <div className="mt-3 space-y-3">
+          <textarea rows={2} value={draft.help} onChange={(event) => set({ help: event.target.value })} aria-label="Note under the heading" placeholder="Note under the heading (optional)" className={inputClass} />
+          <label className="flex items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" checked={!!rules.newPage} onChange={(event) => setRule('newPage', event.target.checked)} /> Start a new page here (Next and Back buttons)</label>
+        </div>
+      )}
+
+      {more && !isHeading && (
         <div className="mt-4 grid gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-2">
           <label className="text-xs font-semibold text-slate-600">Description
             <input value={draft.help} onChange={(event) => set({ help: event.target.value })} placeholder="Shown under the question" className={`${inputClass} mt-1`} />
@@ -177,6 +219,12 @@ const Editor: React.FC<{
           <label className="text-xs font-semibold text-slate-600">Placeholder
             <input value={draft.placeholder} onChange={(event) => set({ placeholder: event.target.value })} className={`${inputClass} mt-1`} />
           </label>
+          {limited && (['min', 'max'] as const).map((key) => (
+            <label key={key} className="text-xs font-semibold text-slate-600">
+              {key === 'min' ? 'At least' : 'At most'} {draft.type === 'checkbox' ? '(choices)' : draft.type === 'number' ? '(value)' : '(characters)'}
+              <input type="number" value={rules[key] ?? ''} onChange={(event) => setRule(key, event.target.value === '' ? '' : Number(event.target.value))} className={`${inputClass} mt-1`} />
+            </label>
+          ))}
           <div className="text-xs font-semibold text-slate-600">Show only if…
             <select value={draft.showIfField} aria-label="Show only if question" className={`${inputClass} mt-1`}
               onChange={(event) => set({ showIfField: event.target.value, showIfValue: event.target.value ? draft.showIfValue : '' })}>
@@ -188,9 +236,9 @@ const Editor: React.FC<{
         </div>
       )}
 
-      <button type="button" onClick={() => setMore(!more)} aria-expanded={more} className="mt-3 flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-[#4338ca]">
+      {!isHeading && <button type="button" onClick={() => setMore(!more)} aria-expanded={more} className="mt-3 flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-[#4338ca]">
         <MoreVertical className="h-3.5 w-3.5" /> {more ? 'Fewer settings' : 'More settings'}
-      </button>
+      </button>}
     </div>
   );
 };
@@ -251,7 +299,7 @@ const FieldCard: React.FC<{
             <button type="button" onClick={duplicate} title="Duplicate" aria-label="Duplicate" className="gf-icon"><Copy className="h-4 w-4" /></button>
             <button type="button" onClick={remove} title="Delete" aria-label="Delete" className="gf-icon hover:!text-red-600"><Trash2 className="h-4 w-4" /></button>
             <span className="mx-2 h-6 w-px bg-slate-200" />
-            <Required on={draft.required} onChange={(required) => setDraft({ ...draft, required })} />
+            {draft.type !== 'heading' && <Required on={draft.required} onChange={(required) => setDraft({ ...draft, required })} />}
           </div>
         </>
       ) : (
@@ -269,9 +317,9 @@ const FieldCard: React.FC<{
 
 /** A question not yet on the form. It is created once it has a title, which also fixes its answer key. */
 const NewField: React.FC<{
-  formId: string; allFields: any[]; sections: string[]; section: string; onDone: (id?: string) => void;
-}> = ({ formId, allFields, sections, section, onDone }) => {
-  const [draft, setDraft] = useState<Draft>({ label: '', type: 'radio', section, placeholder: '', help: '', required: false, options: ['Option 1'], showIfField: '', showIfValue: '' });
+  formId: string; allFields: any[]; sections: string[]; section: string; type: string; onDone: (id?: string) => void;
+}> = ({ formId, allFields, sections, section, type, onDone }) => {
+  const [draft, setDraft] = useState<Draft>({ label: '', type, section, validation: {}, placeholder: '', help: '', required: false, options: CHOICE.includes(type) ? ['Option 1'] : [], showIfField: '', showIfValue: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const box = useRef<HTMLDivElement>(null);
@@ -296,7 +344,7 @@ const NewField: React.FC<{
       {error && <div className="mt-2"><Notice tone="error">{error}</Notice></div>}
       <div className="mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 pt-3">
         <span className="mr-auto text-[11px] text-slate-400">Type the question, then add it.</span>
-        <Required on={draft.required} onChange={(required) => setDraft({ ...draft, required })} />
+        {draft.type !== 'heading' && <Required on={draft.required} onChange={(required) => setDraft({ ...draft, required })} />}
         <Btn tone="ghost" onClick={() => onDone()}>Discard</Btn>
         <Btn busy={busy} onClick={add} disabled={!draft.label.trim()}>Add to form</Btn>
       </div>
@@ -320,7 +368,7 @@ const FormPreview: React.FC<{ title: string; description: string; theme: string;
         <React.Fragment key={section}>
           {sections.length > 1 && <h3 className="gform-section">{section}</h3>}
           {fields.filter((field) => (field.section || 'Details') === section && isShown(field, answers)).map((field) => (
-            <div key={field.id} className={`gform-q ${isFilled(answers[field.name]) ? 'gform-done' : ''}`}>
+            <div key={field.id} className={field.type === 'heading' ? 'gform-head' : `gform-q ${isFilled(answers[field.name]) ? 'gform-done' : ''}`}>
               <DynamicField field={field} value={answers[field.name] ?? ''} set={set} />
             </div>
           ))}
@@ -358,6 +406,98 @@ const FeeCard: React.FC<{ form: any; accounts: Record<string, string> }> = ({ fo
   );
 };
 
+const DHAKA = 6 * 3600_000;
+const toLocal = (utc: string) => {
+  const time = new Date(/Z$/.test(utc) ? utc : `${utc.replace(' ', 'T')}Z`).getTime();
+  return utc && Number.isFinite(time) ? new Date(time + DHAKA).toISOString().slice(0, 16) : '';
+};
+
+/** Closing date, seats and the message shown after sending. */
+const RulesCard: React.FC<{ form: any }> = ({ form }) => {
+  const [rules, setRules] = useState({
+    deadline: toLocal(form.deadline || ''), maxSubmissions: Number(form.maxSubmissions || 0),
+    onePerEmail: !!form.onePerEmail, confirmationMessage: form.confirmationMessage || '',
+  });
+  const autosave = useAutosave(rules, () => adminApi(`/forms/${form.id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ ...rules, deadline: rules.deadline ? `${new Date(new Date(`${rules.deadline}:00Z`).getTime() - DHAKA).toISOString().slice(0, 19)}Z` : '' }),
+  }));
+  return (
+    <details className="gf-card !pt-4">
+      <summary className="cursor-pointer text-sm font-semibold text-slate-900">Closing date, seats and after-submit message</summary>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <label className="text-xs font-semibold text-slate-600">Closes (Dhaka time)
+          <input type="datetime-local" value={rules.deadline} onChange={(event) => setRules({ ...rules, deadline: event.target.value })} className={`${inputClass} mt-1`} />
+        </label>
+        <label className="text-xs font-semibold text-slate-600">Seats (0 = no limit)
+          <input type="number" min={0} max={100000} value={rules.maxSubmissions} onChange={(event) => setRules({ ...rules, maxSubmissions: Math.max(0, Math.round(Number(event.target.value)) || 0) })} className={`${inputClass} mt-1`} />
+        </label>
+        <label className="text-xs font-semibold text-slate-600 sm:col-span-2">Message after sending
+          <textarea rows={2} value={rules.confirmationMessage} onChange={(event) => setRules({ ...rules, confirmationMessage: event.target.value })} className={`${inputClass} mt-1`} />
+        </label>
+        <label className="flex items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" checked={rules.onePerEmail} onChange={(event) => setRules({ ...rules, onePerEmail: event.target.checked })} /> One response per email</label>
+      </div>
+      <SaveState state={autosave.state} error={autosave.error} />
+    </details>
+  );
+};
+
+/** A QR code of the form's link, for posters and slides. */
+const QrBox: React.FC<{ formId: string; title: string; onClose: () => void }> = ({ formId, title, onClose }) => {
+  const { data, error } = useAdminApi<{ url: string; image: string }>(`/forms/${formId}/qr`);
+  return (
+    <Modal title="Share with a QR code" onClose={onClose}>
+      {error && <Notice tone="error">{error}</Notice>}
+      {!data && !error && <Loading />}
+      {data && (
+        <div className="text-center">
+          <img src={data.image} alt={`QR code for ${title}`} className="mx-auto w-64" />
+          <p className="mt-2 break-all text-xs text-slate-500">{data.url}</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <a href={data.image} download={`${title}-qr.png`} className="gf-btn gf-btn-main"><Download className="h-4 w-4" /> Download</a>
+            <a href={`https://wa.me/?text=${encodeURIComponent(`${title} ${data.url}`)}`} target="_blank" rel="noreferrer" className="gf-btn">WhatsApp</a>
+            <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(data.url)}`} target="_blank" rel="noreferrer" className="gf-btn">Facebook</a>
+          </div>
+        </div>
+      )}
+    </Modal>
+  );
+};
+
+/** Totals for every question, and the spreadsheet download. */
+const Summary: React.FC<{ formId: string; slug: string }> = ({ formId, slug }) => {
+  const { data, loading, error } = useAdminApi<{ total: number; data: any[] }>(`/forms/${formId}/summary`);
+  const [problem, setProblem] = useState('');
+  return (
+    <div className="space-y-3">
+      <div className="gf-card flex flex-wrap items-center gap-3 !pt-4">
+        <p className="mr-auto text-2xl font-bold text-slate-900">{data?.total ?? '—'} <span className="text-sm font-semibold text-slate-500">responses</span></p>
+        <Link to={`/admin/applications?formId=${formId}`} className="gf-btn">Open each response</Link>
+        <button type="button" className="gf-btn gf-btn-main" onClick={() => downloadFile(`/forms/${formId}/export`, 'GET', `${slug}-responses.csv`).catch((failed: any) => setProblem(failed.message))}>
+          <Download className="h-4 w-4" /> Download CSV
+        </button>
+      </div>
+      {(error || problem) && <Notice tone="error">{error || problem}</Notice>}
+      {loading && !data && <Loading />}
+      {data?.total === 0 && <p className="py-6 text-center text-sm text-slate-500">No responses yet.</p>}
+      {!!data?.total && data.data.map((question) => (
+        <div key={question.name} className="gf-card !pt-4">
+          <p className="text-sm font-semibold text-slate-900">{question.label}</p>
+          <p className="text-xs text-slate-500">{question.answered} answered{question.average !== null && question.average !== undefined ? ` · average ${question.average}` : ''}</p>
+          {question.counts?.map((item: any) => (
+            <div key={item.label} className="mt-2 flex items-center gap-3 text-xs">
+              <span className="w-32 shrink-0 truncate text-slate-700">{item.label}</span>
+              <span className="gf-bar"><span style={{ width: `${question.answered ? (item.n / question.answered) * 100 : 0}%` }} /></span>
+              <span className="w-8 text-right font-bold text-slate-700">{item.n}</span>
+            </div>
+          ))}
+          {question.latest?.map((text: string, index: number) => <p key={index} className="mt-1.5 rounded-lg bg-slate-50 px-3 py-1.5 text-sm text-slate-700">{text}</p>)}
+        </div>
+      ))}
+    </div>
+  );
+};
+
 const TitleCard: React.FC<{ form: any }> = ({ form }) => {
   const [title, setTitle] = useState<string>(form.title || '');
   const [description, setDescription] = useState<string>(form.description || '');
@@ -385,9 +525,10 @@ const TitleCard: React.FC<{ form: any }> = ({ form }) => {
 
 export const FormFields: React.FC<{ formId: string; fallbackTitle?: string }> = ({ formId, fallbackTitle }) => {
   const { data, loading, error, reload } = useAdminApi<{ data: any[]; form: any; accounts: Record<string, string> }>(`/forms/${formId}/fields`);
-  const [tab, setTab] = useState<'questions' | 'preview'>('questions');
+  const [tab, setTab] = useState<'questions' | 'preview' | 'responses'>('questions');
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState('');
+  const [qr, setQr] = useState(false);
   const [notice, setNotice] = useState('');
   const drag = useRef<number | null>(null);
 
@@ -416,7 +557,7 @@ export const FormFields: React.FC<{ formId: string; fallbackTitle?: string }> = 
     const latest = await adminApi<{ data: any[]; form: any }>(`/forms/${formId}/fields`);
     await createForm(
       { title: `${latest.form.title} (copy)`, description: latest.form.description, theme: latest.form.theme },
-      latest.data.map(({ name, label, type, section, placeholder, help, required, options, conditional }) => ({ name, label, type, section, placeholder, help, required: !!required, options, conditional })),
+      latest.data.map(({ name, label, type, section, placeholder, help, required, options, conditional, validation }) => ({ name, label, type, section, placeholder, help, required: !!required, options, conditional, validation })),
     );
   });
   const activeSection = fields.find((field: any) => field.id === activeId)?.section || sections[sections.length - 1] || 'Details';
@@ -461,6 +602,7 @@ export const FormFields: React.FC<{ formId: string; fallbackTitle?: string }> = 
             <div className={`gf-publish ${form.publish ? 'gf-live' : ''}`}>
               <span className="mr-auto text-sm font-semibold">{form.publish ? 'Published: people can answer it now' : 'Not published yet: only you can see it'}</span>
               <button type="button" onClick={copyLink} className="gf-btn"><Link2 className="h-4 w-4" /> {copied ? 'Copied' : 'Copy link'}</button>
+              <button type="button" onClick={() => setQr(true)} className="gf-btn"><QrCode className="h-4 w-4" /> QR &amp; share</button>
               <button type="button" onClick={copyForm} disabled={busy} className="gf-btn"><Copy className="h-4 w-4" /> Make a copy</button>
               <button type="button" onClick={publish} disabled={busy || (!form.publish && !fields.length)} title={fields.length ? undefined : 'Add a question first'} className="gf-btn gf-btn-main">{form.publish ? 'Close form' : 'Publish'}</button>
             </div>
@@ -468,6 +610,7 @@ export const FormFields: React.FC<{ formId: string; fallbackTitle?: string }> = 
               <div className="segmented" role="group" aria-label="Form view">
                 <button type="button" aria-pressed={tab === 'questions'} onClick={() => setTab('questions')}>Questions</button>
                 <button type="button" aria-pressed={tab === 'preview'} onClick={() => { setTab('preview'); reload(); }}><Eye className="mr-1 inline h-3.5 w-3.5" />Preview</button>
+                <button type="button" aria-pressed={tab === 'responses'} onClick={() => setTab('responses')}>Responses</button>
               </div>
             </div>
 
@@ -475,24 +618,29 @@ export const FormFields: React.FC<{ formId: string; fallbackTitle?: string }> = 
             <div className={tab === 'questions' ? 'space-y-3' : 'hidden'}>
               <TitleCard form={form} />
               <FeeCard form={form} accounts={data.accounts || {}} />
+              <RulesCard form={form} />
               {fields.map((row: any, index: number) => (
                 <React.Fragment key={row.id}>
                   {sections.length > 1 && (index === 0 || fields[index - 1].section !== row.section) && <p className="gf-section">{row.section || 'Details'}</p>}
                   <FieldCard formId={formId} row={row} allFields={fields} sections={sections} index={index} total={fields.length}
-                    active={activeId === row.id && !adding} onActivate={() => { setActiveId(row.id); setAdding(false); }}
+                    active={activeId === row.id && !adding} onActivate={() => { setActiveId(row.id); setAdding(''); }}
                     onChanged={reload} onError={setNotice} move={move} drag={drag} />
                 </React.Fragment>
               ))}
               {adding ? (
-                <NewField formId={formId} allFields={fields} sections={sections} section={activeSection}
-                  onDone={(id) => { setAdding(false); if (id) { setActiveId(id); reload(); } }} />
+                <NewField formId={formId} allFields={fields} sections={sections} section={activeSection} type={adding}
+                  onDone={(id) => { setAdding(''); if (id) { setActiveId(id); reload(); } }} />
               ) : (
-                <div className="sticky bottom-4 z-10 flex justify-center pt-2">
-                  <button type="button" onClick={() => setAdding(true)} className="gf-add"><PlusCircle className="h-5 w-5" /> Add question</button>
+                <div className="sticky bottom-4 z-10 flex justify-center gap-2 pt-2">
+                  <button type="button" onClick={() => setAdding('radio')} className="gf-add"><PlusCircle className="h-5 w-5" /> Add question</button>
+                  <button type="button" onClick={() => setAdding('heading')} className="gf-add"><Heading className="h-5 w-5" /> Heading / page</button>
                 </div>
               )}
               <p className="pt-2 text-center text-xs text-slate-500">{fields.length} question{fields.length === 1 ? '' : 's'}</p>
             </div>
+
+            {tab === 'responses' && <Summary formId={formId} slug={form.slug} />}
+            {qr && <QrBox formId={formId} title={form.title} onClose={() => setQr(false)} />}
 
             {tab === 'preview' && <FormPreview title={form.title || fallbackTitle || ''} description={form.description || ''} theme={form.theme} fields={fields} />}
           </>

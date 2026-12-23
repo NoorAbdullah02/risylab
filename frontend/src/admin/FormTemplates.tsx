@@ -4,7 +4,7 @@ import { adminApi } from './api';
 import { Notice } from './ui';
 import { navigate } from '../router';
 
-type Question = { label: string; type: string; required?: boolean; options?: string[]; section?: string };
+type Question = { label: string; type: string; required?: boolean; options?: string[]; section?: string; help?: string; validation?: Record<string, any> };
 
 const name: Question = { label: 'Full name', type: 'text', required: true };
 const email: Question = { label: 'Email', type: 'email', required: true };
@@ -12,12 +12,19 @@ const phone: Question = { label: 'Phone', type: 'phone' };
 
 const TEMPLATES = [
   {
-    key: 'event', title: 'Event sign-up', about: 'Reserve a seat for a workshop or meetup.', theme: 'blue', Icon: CalendarCheck,
-    questions: [name, email, phone, { label: 'Institution', type: 'text' }, { label: 'How did you hear about us?', type: 'radio', options: ['Facebook', 'A friend', 'University notice', 'Other'] }],
+    key: 'event', title: 'Event registration', about: 'Two pages: your details, then the event questions.', theme: 'blue', Icon: CalendarCheck,
+    questions: [
+      name, email, { ...phone, required: true }, { label: 'Institution', type: 'text', required: true }, { label: 'Department', type: 'text' },
+      { label: 'About the event', type: 'heading', help: 'A few things that help us prepare.', validation: { newPage: true } },
+      { label: 'T-shirt size', type: 'radio', options: ['S', 'M', 'L', 'XL', 'XXL'] },
+      { label: 'Food preference', type: 'radio', options: ['Regular', 'Vegetarian'], validation: { other: true } },
+      { label: 'How did you hear about us?', type: 'checkbox', options: ['Facebook', 'A friend', 'University notice'], validation: { other: true } },
+      { label: 'I will attend the whole event.', type: 'consent', required: true },
+    ],
   },
   {
     key: 'feedback', title: 'Session feedback', about: 'Star rating and what to improve.', theme: 'teal', Icon: MessageSquareHeart,
-    questions: [{ label: 'How was the session?', type: 'rating', required: true }, { label: 'What did you like most?', type: 'textarea' }, { label: 'What should we improve?', type: 'textarea' }, { label: 'Would you join again?', type: 'radio', required: true, options: ['Yes', 'No', 'Maybe'] }],
+    questions: [{ label: 'How was the session?', type: 'rating', required: true }, { label: 'How likely are you to recommend it?', type: 'scale', validation: { scale: 10, low: 'Not likely', high: 'Very likely' } }, { label: 'What did you like most?', type: 'textarea' }, { label: 'What should we improve?', type: 'textarea' }, { label: 'Would you join again?', type: 'radio', required: true, options: ['Yes', 'No', 'Maybe'] }],
   },
   {
     key: 'team', title: 'Volunteer call', about: 'Collect people for a team or project.', theme: 'purple', Icon: Users,
@@ -73,7 +80,7 @@ export const FormTemplates: React.FC = () => {
             <span className="tpl-icon">{busy === key ? <Loader2 className="h-4 w-4 animate-spin" /> : <Icon className="h-4 w-4" />}</span>
             <span className="mt-2 block text-sm font-bold text-slate-900">{label}</span>
             <span className="block text-xs text-slate-500">{about}</span>
-            <span className="mt-2 block text-[11px] font-semibold text-slate-400">{questions.length} question{questions.length === 1 ? '' : 's'}</span>
+            <span className="mt-2 block text-[11px] font-semibold text-slate-400">{questions.filter((q) => q.type !== 'heading').length} question{questions.length === 1 ? '' : 's'}</span>
           </button>
         ))}
       </div>

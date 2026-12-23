@@ -7,6 +7,7 @@ import { rateLimit, randomToken, createCode, audit } from '../lib/auth.js';
 import { publicUrl, qrDataUrl } from '../lib/documents.js';
 import * as bkash from '../lib/bkash.js';
 import { paymentAccounts } from '../lib/formPayment.js';
+import { answerProblem } from '../lib/formRules.js';
 import { sendMail, emailTemplate, mailerStatus, escapeHtml } from '../lib/mail.js';
 import {
   wrap, text, email, int, notFound, bad, conflict, pagination, paged, jsonFields, notify, notificationsForStaff,
@@ -1018,7 +1019,7 @@ router.post('/forms/:slug/submit', rateLimit({ windowMs: 60 * 60_000, max: 40, m
     const conditional = json(field.conditional, {});
     const active = !conditional.field
       || String(answers[conditional.field] ?? '').toLowerCase() === String(conditional.equals ?? '').toLowerCase();
-    if (!active) continue;
+    if (!active || field.type === 'heading') continue;
 
     let value = answers[field.name];
     if (field.type === 'checkbox') {
@@ -1068,16 +1069,8 @@ router.post('/forms/:slug/submit', rateLimit({ windowMs: 60 * 60_000, max: 40, m
     if (field.type === 'phone' && !/^[+0-9 ()-]{6,20}$/.test(String(value))) errors.push(`${field.label} is not a valid phone number.`);
     if (field.type === 'number' && !Number.isFinite(Number(value))) errors.push(`${field.label} must be a number.`);
     if (field.type === 'date' && Number.isNaN(new Date(String(value)).getTime())) errors.push(`${field.label} is not a valid date.`);
-    if (field.type === 'rating' && !/^[1-5]$/.test(String(value))) errors.push(`${field.label} must be 1 to 5.`);
-    if (field.type === 'time' && !/^\d{2}:\d{2}$/.test(String(value))) errors.push(`${field.label} is not a valid time.`);
-    if (['select', 'radio'].includes(field.type)) {
-      const options = json(field.options, []);
-      if (options.length && !options.includes(String(value))) errors.push(`${field.label} has an invalid choice.`);
-    }
-    if (field.type === 'checkbox') {
-      const options = json(field.options, []);
-      if (options.length && value.some((item) => !options.includes(item))) errors.push(`${field.label} has an invalid choice.`);
-    }
+    const problem = answerProblem(field, value, json(field.options, []), json(field.validation, {}));
+    if (problem) errors.push(problem);
     if (value === false && field.type === 'consent') errors.push(`${field.label} must be accepted.`);
     if (String(value).length > 5000) errors.push(`${field.label} is too long.`);
     clean[field.name] = value;

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Download, ExternalLink, FileBadge, Plus, RefreshCw, XCircle } from 'lucide-react';
 import { adminApi, can, Me, useAdminApi } from './api';
+import { downloadFile } from './download';
 import { Btn, EmptyRow, Loading, Modal, Notice, PageTitle, Panel, Tag, Person } from './ui';
 import { Link } from '../router';
 import { formatDateTime, formatDate } from '../lib/format';
@@ -8,20 +9,6 @@ import { statusTone } from './resources';
 
 const cookie = () => document.cookie.split('; ').find((part) => part.startsWith('risy_csrf='))?.split('=')[1] || '';
 
-async function downloadFile(path: string, method = 'GET', filename = 'file.pdf') {
-  const response = await fetch(`/api/admin${path}`, { method, credentials: 'same-origin', headers: { 'x-csrf-token': cookie() } });
-  if (!response.ok) {
-    const payload = await response.json().catch(() => null);
-    throw new Error(payload?.error || 'The file could not be created.');
-  }
-  const blob = await response.blob();
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(url);
-}
 
 /* ---------------------------- applications --------------------------- */
 
