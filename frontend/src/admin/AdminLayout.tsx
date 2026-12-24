@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { Link, useRouter } from '../router';
 import { can, logout, Me, adminApi } from './api';
+import { BrandMark } from '../components/BrandMark';
 
 type NavItem = { to: string; label: string; icon: React.ComponentType<{ className?: string }>; permission: string };
 
@@ -197,11 +198,9 @@ export const AdminLayout: React.FC<{ me: Me; onSignOut: () => void; children: Re
         <div className="relative shrink-0 px-4 pb-4 pt-5">
           <div className="relative flex items-center justify-between">
             <Link to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2.5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-strong to-brand shadow-[0_8px_18px_-8px_rgba(37,99,235,0.6)] ring-1 ring-white/40">
-                <img src="/icon-192.png" alt="" className="h-9 w-9 rounded-xl object-cover" />
-              </span>
+              <BrandMark size={40} className="rounded-2xl shadow-[0_8px_18px_-8px_rgba(37,99,235,0.6)] ring-1 ring-white/40" />
               <span>
-                <span className="block text-sm font-black tracking-tight text-slate-900">Risy<span className="bg-gradient-to-r from-[#4f46e5] to-[#0891b2] bg-clip-text text-transparent">Lab</span></span>
+                <span className="block font-heading text-base font-semibold tracking-tight text-slate-900">Risy<span className="bg-gradient-to-r from-[#4f46e5] to-[#0891b2] bg-clip-text text-transparent">Lab</span></span>
                 <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Admin panel</span>
               </span>
             </Link>

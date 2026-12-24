@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck, BarChart3, FileBadge, Users } from 'lucide-react';
 import { login, Me } from './api';
-const logo = '/icon-192.png';
+import { BrandMark } from '../components/BrandMark';
 
 const highlights = [
   { Icon: Users, title: 'Members and applications', text: 'Review applications, issue cards and keep profiles current.' },
@@ -35,7 +35,7 @@ export const AdminLogin: React.FC<{ onDone: (me: Me) => void }> = ({ onDone }) =
       <section className="dark obsidian relative hidden overflow-hidden text-slate-200 lg:flex lg:flex-col lg:justify-between lg:p-10">
         <span className="pointer-events-none absolute -bottom-40 -right-32 h-[30rem] w-[30rem] rounded-full border border-[#e2bd74]/20" aria-hidden="true" />
         <div className="relative flex items-center gap-3">
-          <img src={logo} alt="RisyLab" className="h-11 w-11 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-slate-700" />
+          <BrandMark size={44} className="rounded-xl ring-1 ring-slate-200 dark:ring-slate-700" />
           <div>
             <p className="text-base font-black text-slate-900 dark:text-white">RisyLab</p>
             <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500">Research &amp; Innovation Society for Youth</p>
@@ -76,7 +76,7 @@ export const AdminLogin: React.FC<{ onDone: (me: Me) => void }> = ({ onDone }) =
       <section className="flex items-center justify-center px-4 py-10 sm:px-8">
         <div className="w-full max-w-sm rise">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <img src={logo} alt="RisyLab" className="h-10 w-10 rounded-xl object-cover" />
+            <BrandMark size={40} className="rounded-xl" />
             <div>
               <p className="font-black text-slate-900 dark:text-white">RisyLab</p>
               <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500">Admin dashboard</p>
