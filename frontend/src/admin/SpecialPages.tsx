@@ -835,6 +835,23 @@ export const Outbox: React.FC = () => {
   const [testState, setTestState] = useState<'idle' | 'busy'>('idle');
   const [testMessage, setTestMessage] = useState('');
   const [failedOnly, setFailedOnly] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+
+  const retryFailed = async () => {
+    setRetrying(true);
+    setTestMessage('');
+    try {
+      const result = await adminApi<{ total: number; sent: number; failed: number; skipped: number }>('/outbox/retry-failed', { method: 'POST', body: JSON.stringify({}) });
+      setTestMessage(result.total
+        ? `Tried ${result.total} failed email(s): ${result.sent} sent, ${result.failed} still failing${result.skipped ? `, ${result.skipped} skipped (no email provider)` : ''}.`
+        : 'No failed emails to retry.');
+      reload();
+    } catch (problem: any) {
+      setTestMessage(problem.message);
+    } finally {
+      setRetrying(false);
+    }
+  };
 
   const sendTest = async () => {
     setTestState('busy');
@@ -860,6 +877,7 @@ export const Outbox: React.FC = () => {
         actions={
           <>
             <Btn tone="ghost" onClick={() => setFailedOnly((v) => !v)}>{failedOnly ? 'Show all' : 'Show failed only'}</Btn>
+            <Btn tone="ghost" busy={retrying} onClick={retryFailed}>Retry failed</Btn>
             <Btn busy={testState === 'busy'} onClick={sendTest}>Send test email</Btn>
           </>
         } />

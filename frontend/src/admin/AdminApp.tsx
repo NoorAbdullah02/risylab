@@ -6,6 +6,7 @@ import { AdminLogin } from './AdminLogin';
 import { Dashboard } from './Dashboard';
 import { ResourcePage } from './ResourcePage';
 import { CheckIn } from './CheckIn';
+import { Help } from './Help';
 import { FormFields } from './FormFields';
 import { RESOURCES } from './resources';
 import {
@@ -53,6 +54,7 @@ export const AdminApp: React.FC = () => {
   if (!slug) page = <Dashboard />;
   else if (slug === 'forms' && parts[2] === 'fields' && parts[1]) page = <FormFields key={parts[1]} formId={parts[1]} />;
   else if (slug === 'events' && parts[2] === 'checkin' && parts[1]) page = <CheckIn key={parts[1]} eventId={parts[1]} />;
+  else if (slug === 'help') page = <Help />;
   else if (slug === 'analytics') page = <Analytics />;
   else if (slug === 'applications') page = <Applications me={me} />;
   else if (slug === 'certificates') page = <Certificates me={me} />;

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight, BarChart3, Bell, BookOpen, CalendarClock, CalendarDays, ClipboardList, FileBadge, FileText, FlaskConical, FolderOpen,
   CornerDownLeft, GalleryHorizontal, Globe, LayoutDashboard, LogOut, Mail, Mailbox, Menu, MessageSquare, Search, Settings,
-  ShieldCheck, Sparkles, Users, UserSquare2, X, BookMarked, ListChecks,
+  ShieldCheck, Sparkles, Users, UserSquare2, X, BookMarked, ListChecks, LifeBuoy,
 } from 'lucide-react';
 import { Link, useRouter } from '../router';
 import { can, logout, Me, adminApi } from './api';
@@ -16,6 +16,7 @@ const groups: { title: string; items: NavItem[] }[] = [
     items: [
       { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, permission: 'dashboard.read' },
       { to: '/admin/analytics', label: 'Analytics', icon: BarChart3, permission: 'analytics.read' },
+      { to: '/admin/help', label: 'How to use this', icon: LifeBuoy, permission: '' },
     ],
   },
   {
@@ -119,7 +120,7 @@ export const AdminLayout: React.FC<{ me: Me; onSignOut: () => void; children: Re
 
   const needle = find.trim().toLowerCase();
   const visible = groups
-    .map((group) => ({ ...group, items: group.items.filter((item) => can(me, item.permission) && (!needle || `${item.label} ${group.title}`.toLowerCase().includes(needle))) }))
+    .map((group) => ({ ...group, items: group.items.filter((item) => (!item.permission || can(me, item.permission)) && (!needle || `${item.label} ${group.title}`.toLowerCase().includes(needle))) }))
     .filter((group) => group.items.length);
   const jump = (event: React.FormEvent) => {
     event.preventDefault();
