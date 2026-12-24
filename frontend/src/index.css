@@ -401,29 +401,40 @@ button:active:not(:disabled) {
 
 /* ---------------------------- design system --------------------------- */
 
-/* Small label above a heading. */
+/* Section label, styled like an annotation in a field notebook: an editorial
+   small-caps word opened by a short brass measurement rule with ticks. This is
+   a signature of the identity, not a generic tracked all-caps eyebrow. */
 .kicker {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #24507f;
+  gap: 0.6rem;
+  font-family: 'Fraunces', 'Poppins', serif;
+  font-optical-sizing: auto;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant: all-small-caps;
+  letter-spacing: 0.04em;
+  color: #1c3f66;
 }
-/* A small gold diamond opens every section label, like a journal mark. */
+/* The measurement rule: a 1.65rem baseline carrying three graduated ticks. */
 .kicker::before {
   content: '';
-  width: 7px;
-  height: 7px;
+  width: 1.65rem;
+  height: 0.6rem;
   flex: none;
-  background: #c9973f;
-  border-radius: 1.5px;
-  transform: rotate(45deg);
-  box-shadow: 0 0 0 3px rgba(201, 151, 63, 0.14);
+  background:
+    /* ticks */
+    repeating-linear-gradient(90deg, #bb8530 0 1.5px, transparent 1.5px 7px) left bottom / 100% 0.42rem no-repeat,
+    /* baseline */
+    linear-gradient(#bb8530, #bb8530) left bottom / 100% 1.5px no-repeat;
 }
-.dark .kicker { color: #9dbde0; }
+.kicker.justify-center { gap: 0.55rem; }
+.dark .kicker { color: #a9c7ea; }
+.dark .kicker::before {
+  background:
+    repeating-linear-gradient(90deg, #e0b968 0 1.5px, transparent 1.5px 7px) left bottom / 100% 0.42rem no-repeat,
+    linear-gradient(#e0b968, #e0b968) left bottom / 100% 1.5px no-repeat;
+}
 
 /* One button family for the whole site. */
 .btn-primary,
@@ -704,6 +715,22 @@ button:active:not(:disabled) {
   transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
 }
 .in .draw-rule, .draw-rule.in { transform: scaleX(1); }
+
+/* The section rule reads as a draughtsman's scale: an ink baseline carrying
+   brass graduation ticks, echoing the field-note label above it. */
+.measure-rule {
+  display: inline-block;
+  height: 0.55rem;
+  width: 5.5rem;
+  background:
+    repeating-linear-gradient(90deg, #bb8530 0 1.5px, transparent 1.5px 9px) center bottom / 100% 0.42rem no-repeat,
+    linear-gradient(90deg, transparent, #1c3f66 16%, #1c3f66 84%, transparent) center bottom / 100% 1.5px no-repeat;
+}
+.dark .measure-rule {
+  background:
+    repeating-linear-gradient(90deg, #e0b968 0 1.5px, transparent 1.5px 9px) center bottom / 100% 0.42rem no-repeat,
+    linear-gradient(90deg, transparent, #a9c7ea 16%, #a9c7ea 84%, transparent) center bottom / 100% 1.5px no-repeat;
+}
 
 /* 9. Glass surface used for floating stat bars. */
 .glass {

@@ -340,7 +340,7 @@ export const SectionHeading: React.FC<{
       <p className="mt-4 text-[15px] leading-relaxed text-slate-600 sm:text-[1.05rem] dark:text-slate-300">{subtitle}</p>
     )}
     {align === 'center' && (
-      <span className="draw-rule mt-5 inline-block h-1 w-16 rounded-full bg-gradient-to-r from-brand via-blue-400 to-gold" aria-hidden="true" />
+      <span className="draw-rule measure-rule mt-6" aria-hidden="true" />
     )}
   </div>
   );
