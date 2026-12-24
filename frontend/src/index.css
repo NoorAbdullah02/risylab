@@ -732,6 +732,14 @@ button:active:not(:disabled) {
     linear-gradient(90deg, transparent, #a9c7ea 16%, #a9c7ea 84%, transparent) center bottom / 100% 1.5px no-repeat;
 }
 
+/* The brass ring around the logo's waist node breathes slowly. */
+.brand-node-ring { transform-box: fill-box; transform-origin: center; animation: brand-node 3.4s ease-in-out infinite; }
+@keyframes brand-node {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.14); }
+}
+@media (prefers-reduced-motion: reduce) { .brand-node-ring { animation: none; } }
+
 /* 9. Glass surface used for floating stat bars. */
 .glass {
   background: rgba(255, 255, 255, 0.72);

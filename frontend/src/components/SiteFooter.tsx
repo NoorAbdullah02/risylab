@@ -3,7 +3,7 @@ import { Facebook, Instagram, Linkedin, Youtube, ArrowUp, Loader2, MapPin, Send 
 import { Container } from './ui';
 import { Link } from '../router';
 import { api } from '../lib/api';
-const logo = '/icon-192.png';
+import { BrandMark } from './BrandMark';
 import founderPhoto from '../../assets/img/team/mitul.webp';
 
 const columns = [
@@ -65,9 +65,9 @@ export const SiteFooter: React.FC = () => {
         <div className="grid gap-6 sm:gap-8 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <div className="flex items-center gap-2.5">
-              <img loading="lazy" decoding="async" src={logo} alt="" className="h-10 w-10 rounded-xl object-cover ring-1 ring-slate-200" />
+              <BrandMark size={40} className="shrink-0 rounded-xl ring-1 ring-slate-200 dark:ring-white/10" />
               <div className="min-w-0">
-                <p className="text-base font-black leading-tight tracking-tight text-slate-900 dark:text-white">Risy<span className="text-[#3b6ea8] dark:text-[#8ec0f5]">Lab</span></p>
+                <p className="font-heading text-lg font-semibold leading-tight tracking-tight text-slate-900 dark:text-white">Risy<span className="text-[#3b6ea8] dark:text-[#8ec0f5]">Lab</span></p>
                 <p className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-600 dark:text-slate-400">Research &amp; Innovation Society for Youth</p>
               </div>
             </div>

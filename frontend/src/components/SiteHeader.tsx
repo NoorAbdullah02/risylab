@@ -4,7 +4,7 @@ import { Search, ArrowUpRight, BookOpen, CalendarDays, ChevronDown, FlaskConical
 import { openPalette } from './CommandPalette';
 import { Container } from './ui';
 import { Link, useRouter } from '../router';
-const logo = '/icon-192.png';
+import { BrandMark } from './BrandMark';
 
 /** Each mobile-menu block slides in just after the one above it. */
 const menuChild = {
@@ -144,11 +144,10 @@ export const SiteHeader: React.FC = () => {
 
         <Container className={`flex items-center justify-between gap-4 transition-all duration-300 ${scrolled ? 'h-14' : 'h-16'}`}>
           <Link to="/" className="group flex shrink-0 items-center gap-2">
-            <span className="relative">
-              <img src={logo} alt="" className="h-9 w-9 rounded-xl object-cover ring-1 ring-black/5 transition duration-300 group-hover:-rotate-6 group-hover:scale-110 group-hover:shadow-[0_8px_18px_-10px_rgba(59,110,168,0.9)] dark:ring-white/10" />
-              <span className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-white/20" />
+            <span className="relative block transition duration-300 group-hover:-rotate-6 group-hover:scale-110">
+              <BrandMark size={36} className="rounded-xl shadow-[0_6px_16px_-10px_rgba(26,58,94,0.9)] ring-1 ring-black/5 transition duration-300 group-hover:shadow-[0_10px_22px_-10px_rgba(59,110,168,0.9)] dark:ring-white/10" />
             </span>
-            <span className="text-lg font-black tracking-tight text-slate-900 dark:text-white">Risy<span className="text-[#3b6ea8] dark:text-[#8ec0f5]">Lab</span></span>
+            <span className="font-heading text-xl font-semibold tracking-tight text-slate-900 dark:text-white">Risy<span className="text-[#3b6ea8] dark:text-[#8ec0f5]">Lab</span></span>
           </Link>
 
           <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main navigation">
@@ -247,8 +246,8 @@ export const SiteHeader: React.FC = () => {
           >
             <div className="safe-top flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-4 dark:border-slate-800">
               <span className="flex items-center gap-2">
-                <img src={logo} alt="" className="h-8 w-8 rounded-lg object-cover" />
-                <span className="text-lg font-black text-slate-900 dark:text-white">RisyLab</span>
+                <BrandMark size={32} className="rounded-lg" />
+                <span className="font-heading text-xl font-semibold text-slate-900 dark:text-white">RisyLab</span>
               </span>
               <div className="flex items-center gap-2">
                 <ThemeToggle labeled />
