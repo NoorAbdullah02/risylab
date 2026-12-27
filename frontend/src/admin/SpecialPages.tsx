@@ -6,6 +6,13 @@ import { Btn, EmptyRow, Loading, Modal, Notice, PageTitle, Panel, Tag, Person } 
 import { Link } from '../router';
 import { formatDateTime, formatDate } from '../lib/format';
 import { statusTone } from './resources';
+import { ColumnChart, Donut, RankBars, TrendChart, shortDay } from '../components/charts';
+
+/** Member statuses keep one colour everywhere they are drawn. */
+const STATUS_COLORS: Record<string, string> = {
+  active: '#10b981', pending: '#f59e0b', under_review: '#6366f1', suspended: '#94a3b8', inactive: '#94a3b8', rejected: '#f43f5e', alumni: '#0891b2',
+};
+const FALLBACK_COLORS = ['#6366f1', '#0891b2', '#f59e0b', '#10b981', '#f43f5e', '#94a3b8'];
 
 const cookie = () => document.cookie.split('; ').find((part) => part.startsWith('risy_csrf='))?.split('=')[1] || '';
 
@@ -537,7 +544,6 @@ export const Analytics: React.FC = () => {
   const chat = useAdminApi<any>('/chat/stats');
 
   const rows = data?.daily || [];
-  const max = Math.max(1, ...rows.map((row: any) => row.views));
   const daysFilled = React.useMemo(() => {
     const out: { day: string; views: number }[] = [];
     for (let i = days - 1; i >= 0; i -= 1) {
@@ -546,6 +552,11 @@ export const Analytics: React.FC = () => {
     }
     return out;
   }, [rows, days]);
+  const trend = React.useMemo(() => {
+    const total = daysFilled.reduce((sum, row) => sum + row.views, 0);
+    const best = daysFilled.reduce((top, row) => (row.views > top.views ? row : top), { day: '', views: 0 });
+    return { total, average: (total / Math.max(1, daysFilled.length)).toFixed(1).replace(/\.0$/, ''), best: best.views > 0 ? best : null };
+  }, [daysFilled]);
 
   return (
     <>
@@ -562,40 +573,37 @@ export const Analytics: React.FC = () => {
       {error && <Notice tone="error">{error}</Notice>}
       {data && (
         <div className="grid gap-4 lg:grid-cols-3">
-          <Panel className="p-5 lg:col-span-2">
-            <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Page views per day</p>
-            <div className="mt-4 flex h-44 items-end gap-1">
-              {daysFilled.map((row) => (
-                <div key={row.day} className="group relative flex-1" title={`${row.day}: ${row.views}`}>
-                  <div className="w-full rounded-t bg-brand/80 transition group-hover:bg-brand" style={{ height: `${Math.max(2, (row.views / max) * 160)}px` }} />
-                </div>
-              ))}
+          <Panel className="flex flex-col p-5 lg:col-span-2">
+            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+              <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Page views per day</p>
+              <dl className="flex gap-6">
+                {[
+                  { label: 'Total', value: String(trend.total) },
+                  { label: 'Daily average', value: trend.average },
+                  { label: 'Best day', value: trend.best ? `${trend.best.views} · ${shortDay(trend.best.day)}` : '—' },
+                ].map((item) => (
+                  <div key={item.label}>
+                    <dd className="text-lg font-black tabular-nums leading-none text-slate-900">{item.value}</dd>
+                    <dt className="mt-1 text-[11px] text-slate-500">{item.label}</dt>
+                  </div>
+                ))}
+              </dl>
             </div>
-            <div className="mt-2 flex justify-between text-[11px] text-slate-400">
-              <span>{daysFilled[0]?.day}</span><span>{daysFilled[daysFilled.length - 1]?.day}</span>
-            </div>
+            <TrendChart className="mt-5 flex-1" points={daysFilled.map((row) => ({ label: shortDay(row.day), value: row.views }))} />
           </Panel>
           <Panel className="p-5">
             <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Members by status</p>
-            <ul className="mt-3 space-y-2 text-sm">
-              {(data.membersByStatus || []).map((row: any) => (
-                <li key={row.status} className="flex items-center justify-between"><span className="capitalize text-slate-600">{row.status}</span><Tag tone={statusTone(row.status) as any}>{row.n}</Tag></li>
-              ))}
-            </ul>
-            <p className="mt-5 text-xs font-bold uppercase tracking-widest text-slate-500">Registrations</p>
-            <ul className="mt-2 space-y-1 text-sm text-slate-600">
-              {(data.registrations || []).map((row: any) => <li key={row.kind} className="flex justify-between capitalize">{row.kind}<span className="font-semibold">{row.n}</span></li>)}
-            </ul>
+            <Donut className="mt-4" centerLabel="members"
+              slices={(data.membersByStatus || []).map((row: any, index: number) => ({ label: String(row.status).replaceAll('_', ' '), value: Number(row.n), color: STATUS_COLORS[row.status] || FALLBACK_COLORS[index % FALLBACK_COLORS.length] }))} />
+            <p className="mt-6 text-xs font-bold uppercase tracking-widest text-slate-500">Registrations</p>
+            <RankBars className="mt-3" rows={(data.registrations || []).map((row: any) => ({ label: row.kind === 'webinar' ? 'Webinars' : 'Events', value: Number(row.n) }))} />
           </Panel>
           <Panel className="p-5 lg:col-span-3">
             <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Top pages</p>
-            {(data.topPages || []).length === 0 ? <p className="mt-3 text-sm text-slate-500">No page views recorded yet. Views are recorded by the public site tracker.</p> : (
-              <ul className="mt-3 divide-y divide-slate-100 text-sm">
-                {data.topPages.map((row: any) => (
-                  <li key={row.path} className="flex items-center justify-between py-2"><span className="font-mono text-xs text-slate-600">{row.path}</span><span className="font-semibold">{row.views}</span></li>
-                ))}
-              </ul>
-            )}
+            <div className="mt-4">
+              <RankBars mono rows={(data.topPages || []).map((row: any) => ({ label: row.path, value: Number(row.views) }))}
+                empty="No page views recorded yet. Views are recorded by the public site tracker." />
+            </div>
           </Panel>
         </div>
       )}
@@ -638,18 +646,8 @@ export const Analytics: React.FC = () => {
                 {(chat.data.last7Days || []).length === 0 ? (
                   <p className="mt-3 text-sm text-slate-500">No questions recorded yet. They appear here as soon as a visitor uses the assistant.</p>
                 ) : (
-                  <div className="mt-3 flex h-24 items-end gap-1.5">
-                    {chat.data.last7Days.map(([day, n]: [string, number]) => {
-                      const peak = Math.max(1, ...chat.data.last7Days.map((row: [string, number]) => row[1]));
-                      return (
-                        <div key={day} className="flex flex-1 flex-col items-center gap-1" title={`${day}: ${n}`}>
-                          <span className="text-[10px] font-semibold text-slate-500">{n}</span>
-                          <div className="w-full rounded-t bg-gradient-to-t from-brand to-brand-strong/70" style={{ height: `${Math.max(4, (n / peak) * 56)}px` }} />
-                          <span className="text-[9px] text-slate-400">{day.slice(5)}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
+                  <ColumnChart className="mt-3" tone="indigo" height={112} unit="questions" highlight="last"
+                    items={chat.data.last7Days.map(([day, n]: [string, number]) => ({ label: shortDay(day), value: n }))} />
                 )}
               </div>
 

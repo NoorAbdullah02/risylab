@@ -7,6 +7,7 @@ import { Link } from '../router';
 import { PageTitle, Panel, Notice, Loading } from './ui';
 import { CountUp } from '../components/ui';
 import { formatDateTime } from '../lib/format';
+import { TrendChart, shortDay } from '../components/charts';
 
 export const Dashboard: React.FC = () => {
   const { data, loading, error } = useAdminApi<any>('/dashboard');
@@ -40,7 +41,6 @@ export const Dashboard: React.FC = () => {
     const day = new Date(Date.now() - (13 - index) * 86400000).toISOString().slice(0, 10);
     return { day, views: Number(traffic.data?.daily?.find((row: any) => row.day === day)?.views || 0) };
   });
-  const peak = Math.max(1, ...views.map((item) => item.views));
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
@@ -115,14 +115,7 @@ export const Dashboard: React.FC = () => {
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Visitors, last 14 days</p>
             <p className="text-sm font-black tabular-nums text-slate-900">{views.reduce((sum, item) => sum + item.views, 0)} <span className="text-xs font-semibold text-slate-500">page views</span></p>
           </div>
-          <div className="mt-4 flex h-28 items-end gap-1.5" role="img" aria-label="Daily page views">
-            {views.map((item, index) => (
-              <div key={item.day} className="group relative h-full flex-1" title={`${item.day}: ${item.views}`}>
-                <span className={`spark-bar ${index === views.length - 1 ? 'spark-today' : ''}`} style={{ height: `${Math.max(3, (item.views / peak) * 100)}%`, animationDelay: `${index * 40}ms` }} />
-              </div>
-            ))}
-          </div>
-          <div className="mt-2 flex justify-between text-[10px] text-slate-400"><span>{views[0].day}</span><span>Today</span></div>
+          <TrendChart className="mt-3" height={168} points={views.map((item) => ({ label: shortDay(item.day), value: item.views }))} />
         </Panel>
       )}
 

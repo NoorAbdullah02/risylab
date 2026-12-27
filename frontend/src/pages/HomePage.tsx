@@ -13,6 +13,7 @@ import { Link, navigate } from '../router';
 import { useApi, ListResponse } from '../lib/api';
 import { formatDateTime } from '../lib/format';
 import { useScrollFx } from '../lib/useScrollFx';
+import { ColumnChart } from '../components/charts';
 
 const goJoin = () => navigate('/join');
 
@@ -90,6 +91,18 @@ export const HomePage: React.FC = () => {
   const latest = allPublications[0];
   const memberTotal = members.data?.pagination?.total ?? '—';
   const projectTotal = projects.data?.data?.length ?? '—';
+
+  // Publications per year, from the records themselves. Drawn only when there is a trend to show.
+  const byYear = React.useMemo(() => {
+    const counts = new Map<number, number>();
+    for (const item of allPublications) {
+      const year = new Date(item.publishedOn).getFullYear();
+      if (Number.isFinite(year)) counts.set(year, (counts.get(year) || 0) + 1);
+    }
+    const years = [...counts.keys()].sort((a, b) => a - b);
+    if (years.length < 2) return [];
+    return Array.from({ length: years[years.length - 1] - years[0] + 1 }, (_, i) => ({ label: String(years[0] + i), value: counts.get(years[0] + i) || 0 }));
+  }, [allPublications]);
 
   const stats = [
     { icon: Users, value: memberTotal, label: 'Members', to: '/members' },
@@ -196,6 +209,12 @@ export const HomePage: React.FC = () => {
                   <StatTile key={label} to={to} icon={Icon} value={value} label={label} index={index} />
                 ))}
               </div>
+              {byYear.length > 1 && (
+                <div className="relative mt-6 rounded-2xl border border-slate-200/70 bg-white/70 p-4 dark:border-slate-800 dark:bg-slate-900/60">
+                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">Publications by year</p>
+                  <ColumnChart className="mt-3" tone="navy" unit="publications" highlight="max" height={118} items={byYear} />
+                </div>
+              )}
             </div>
 
             <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-brand-soft via-white to-[#faf7f0] p-6 shadow-soft sm:p-9 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950">

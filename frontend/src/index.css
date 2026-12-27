@@ -1218,3 +1218,17 @@ a.gf-btn:hover, button.gf-btn:hover:not(:disabled) { filter: brightness(0.96); }
 .ticket-head { border-bottom: 3px dashed #c9973f; background: linear-gradient(120deg, #111d38, #1b2d52 55%, #3b6ea8); padding: 1.5rem; color: #fff; }
 .ticket-head h1 { color: #fff; }
 @media print { body * { visibility: hidden; } .ticket, .ticket * { visibility: visible; } .ticket { position: absolute; inset: 0 0 auto 0; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; } .ticket a, .ticket button { display: none; } }
+
+/* ---- Charts: each one draws itself in once ---- */
+.chart-line { stroke-dasharray: 1; animation: chart-draw 1.1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes chart-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.chart-area { animation: chart-fade 0.9s ease 0.3s both; }
+@keyframes chart-fade { from { opacity: 0; } }
+.chart-bar { transform-origin: bottom; animation: chart-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes chart-rise { from { transform: scaleY(0); } }
+.chart-hbar { transform-origin: left; animation: chart-grow 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes chart-grow { from { transform: scaleX(0); } }
+.chart-donut { animation: chart-fade 0.8s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  .chart-line, .chart-area, .chart-bar, .chart-hbar, .chart-donut { animation: none; }
+}
